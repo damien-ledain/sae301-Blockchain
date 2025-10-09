@@ -1,0 +1,31 @@
+// Serveur.h
+#ifndef SERVEUR_H
+#define SERVEUR_H
+
+#include <pthread.h>
+#include <arpa/inet.h>
+
+#define PORT 65432
+#define MAX_CLIENTS 10
+
+typedef struct {
+    int idClient;
+    int socketClient;
+    pthread_t threadId;
+} Client;
+
+extern Client clients[MAX_CLIENTS];
+extern int nbClients;
+extern pthread_mutex_t lock;
+extern int server_fd;
+extern pthread_t worker_thread;
+extern pthread_t command_thread;
+
+// Fonctions accessibles ailleurs
+void stopServeur();
+int get_socket_by_id(int id);
+int get_free_id();
+void remove_client(int id);
+
+#endif
+

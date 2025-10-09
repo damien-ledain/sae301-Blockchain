@@ -1,0 +1,144 @@
+// Serveur.c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <arpa/inet.h>
+
+#include "Serveur.h"
+#include "Thread.h"
+#include "Blockchain.h"
+#include "BDD.h"
+
+// Compilation : gcc Serveur.c Thread.c Blockchain.c BDD.c -o serveur -lcrypto -I/usr/include/postgresql -lpq -pthread
+
+Client clients[MAX_CLIENTS];
+int nbClients = 0;
+pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+int server_fd;
+pthread_t worker_thread;
+pthread_t command_thread;
+
+// ========== GESTION CLIENTS ==========
+
+void stopServeur() {
+    // Fais quitter tous les clients et ferme le serveur
+    pthread_mutex_lock(&lock);
+    for (int i = 0; i < nbClients; i++) {
+        char msg[] = "Serveur fermé. Déconnexion...\n";
+        send(clients[i].socketClient, msg, strlen(msg), 0);
+        close(clients[i].socketClient);
+    }
+    nbClients = 0;
+    pthread_mutex_unlock(&lock);
+    printf("Arrêt du serveur...\n");
+    close(server_fd);
+    exit(0);
+}
+
+int get_socket_by_id(int id) {
+    pthread_mutex_lock(&lock);
+    for (int i = 0; i < nbClients; i++) {
+        if (clients[i].idClient == id) {
+            int sock = clients[i].socketClient;
+            pthread_mutex_unlock(&lock);
+            return sock;
+        }
+    }
+    pthread_mutex_unlock(&lock);
+    return -1;
+}
+
+int get_free_id() {
+    for (int i = 1; i <= MAX_CLIENTS; i++) {
+        int used = 0;
+        for (int j = 0; j < nbClients; j++) {
+            if (clients[j].idClient == i) {
+                used = 1;
+                break;
+            }
+        }
+        if (!used) return i;
+    }
+    return -1;
+}
+
+int verificationConnexion(struct sockaddr_in address, int addrlen) {
+    int *new_socket = malloc(sizeof(int));
+    if (!new_socket) {
+        perror("malloc failed");
+        return 0;
+    }
+
+    *new_socket = accept(server_fd, (struct sockaddr *)&address, (socklen_t *)&addrlen);
+    if (*new_socket < 0) {
+        perror("accept failed");
+        free(new_socket);
+        return 0;
+    }
+
+    pthread_mutex_lock(&lock);
+    if (nbClients >= MAX_CLIENTS) {
+        pthread_mutex_unlock(&lock);
+        char *msg = "Connexion refusée : trop de clients connectés.\n";
+        send(*new_socket, msg, strlen(msg), 0);
+        close(*new_socket);
+        free(new_socket);
+        printf("Nouvelle connexion client refusée (trop de clients)\n");
+        return 0;
+    }
+    pthread_mutex_unlock(&lock);
+
+    printf("Nouvelle connexion client acceptée\n");
+    creerThread(handle_client, new_socket);
+    return 1;
+}
+
+
+void remove_client(int id) {
+    pthread_mutex_lock(&lock);
+    for (int i = 0; i < nbClients; i++) {
+        if (clients[i].idClient == id) {
+            clients[i] = clients[nbClients - 1];
+            nbClients--;
+            break;
+        }
+    }
+    pthread_mutex_unlock(&lock);
+}
+
+// ========== MAIN SERVEUR ==========
+
+int main() {
+    struct sockaddr_in address;
+    int addrlen = sizeof(address);
+    int *new_socket;
+
+    server_fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (server_fd == -1) { perror("socket failed"); exit(EXIT_FAILURE); }
+
+    int opt = 1;
+    setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = INADDR_ANY;
+    address.sin_port = htons(PORT);
+
+    if (bind(server_fd, (struct sockaddr *)&address, sizeof(address)) < 0) { perror("bind failed"); exit(EXIT_FAILURE); }
+    if (listen(server_fd, 5) < 0) { perror("listen failed"); exit(EXIT_FAILURE); }
+
+    printf("Serveur en attente sur le port %d...\n", PORT);
+
+    worker_thread = creerThread(server_worker, NULL);
+    command_thread = creerThread(command_listener, NULL);
+
+    while (1) {
+        // Nouvelle connexion client
+        verificationConnexion(address, addrlen);
+    }
+
+    close(server_fd);
+    return 0;
+}
+
