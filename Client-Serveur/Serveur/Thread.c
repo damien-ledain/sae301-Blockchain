@@ -25,12 +25,70 @@ pthread_t creerThread(void* (*fonction)(void*), void* arg) {
     return tid;
 }
 
+// Lit une ligne depuis le socket, jusqu'à '\n', supprime '\r' si présent
+int read_line(int sock, char* buf, int maxlen) {
+    int i = 0;
+    char c;
+    while (i < maxlen - 1) {
+        int r = read(sock, &c, 1);
+        if (r <= 0) return 0; // déconnexion ou erreur
+        if (c == '\n') break;
+        buf[i++] = c;
+    }
+    buf[i] = 0;
+    int len = strlen(buf);
+    if (len > 0 && buf[len-1] == '\r') buf[len-1] = 0;
+    return 1; // succès
+}
+
+// Détecter Image + envoie
+int traiter_Image(int client_socket) {
+    char line[1024];
+
+    // Lire le nom du fichier
+    if (!read_line(client_socket, line, sizeof(line))) return -1;
+    char fileName[256];
+    strncpy(fileName, line, sizeof(fileName));
+
+    // Lire la taille du fichier
+    if (!read_line(client_socket, line, sizeof(line))) return -1;
+    long fileSize = atol(line);
+
+    printf("Nom fichier : %s\n", fileName);
+    printf("Taille fichier : %ld\n", fileSize);
+
+    // Allouer mémoire pour le binaire
+    unsigned char *fileData = malloc(fileSize);
+    if (!fileData) {
+        printf("Erreur allocation mémoire\n");
+        return -1;
+    }
+
+    // Lire tous les octets du fichier
+    long totalRead = 0;
+    while (totalRead < fileSize) {
+        int r = read(client_socket, fileData + totalRead, fileSize - totalRead);
+        if (r <= 0) {
+            printf("Erreur lecture fichier\n");
+            free(fileData);
+            return -1;
+        }
+        totalRead += r;
+    }
+
+    printf("Image reçue: %s (%ld octets)\n", fileName, fileSize);
+
+    // Ici tu peux faire l'INSERT BYTEA avec fileName et fileData
+
+    free(fileData);
+    return 0;
+}
+
 // ========== THREAD CLIENT ==========
 
 void* handle_client(void* arg) {
     int client_socket = *(int*)arg;
     free(arg);
-    char buffer[1024];
     int myId;
 
     pthread_mutex_lock(&lock);
@@ -41,33 +99,43 @@ void* handle_client(void* arg) {
     nbClients++;
     pthread_mutex_unlock(&lock);
 
+    // Envoyer l'ID au client
     char msg[64];
     snprintf(msg, sizeof(msg), "Ton ID est %d\n", myId);
     send(client_socket, msg, strlen(msg), 0);
 
+    char line[1024];
     while (1) {
-        int valread = read(client_socket, buffer, sizeof(buffer) - 1);
-        if (valread <= 0) {
+        if (!read_line(client_socket, line, sizeof(line))) {
             printf("Client %d déconnecté.\n", myId);
             remove_client(myId);
             break;
         }
 
-        buffer[valread] = '\0';
-        buffer[strcspn(buffer, "\r\n")] = 0;
-
-        if (strcmp(buffer, "quit") == 0) {
+        // Quitter si demandé
+        if (strcmp(line, "quit") == 0) {
             printf("Client %d a demandé à quitter.\n", myId);
             remove_client(myId);
             break;
         }
 
-        printf("Message reçu de %d: %s\n", myId, buffer);
+        // Détecter IMAGE
+        if (strcmp(line, "IMAGE") == 0) {
+            printf("Commande IMAGE détectée\n");
+            if (traiter_Image(client_socket) < 0) {
+                printf("Erreur lors de la réception de l'image\n");
+                break;
+            }
+            continue; // retour au début de la boucle
+        }
+
+        // Messages texte classiques
+        printf("Message reçu de %d: %s\n", myId, line);
 
         int destId;
-        char *token = strtok(buffer, " ");
+        char *token = strtok(line, " ");
         if (token != NULL && sscanf(token, "%d", &destId) == 1) {
-            char *msgStart = buffer + strlen(token) + 1;
+            char *msgStart = line + strlen(token) + 1;
             if (strlen(msgStart) > 0) {
                 int destSocket = get_socket_by_id(destId);
                 if (destSocket != -1) {
@@ -88,9 +156,10 @@ void* handle_client(void* arg) {
         }
     }
 
-    close(client_socket);
+    close(client_socket); // ferme le socket directement
     return NULL;
 }
+
 
 // ========== THREAD COMMANDE SERVEUR ==========
 

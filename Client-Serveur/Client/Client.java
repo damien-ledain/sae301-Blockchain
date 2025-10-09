@@ -62,9 +62,44 @@ public class Client {
                     try { finalSocket.close(); } catch (IOException ignored) {}
                     break;
                 }
+
                 if (message.equalsIgnoreCase("image")) {
-                    System.out.println("Envoie de l'image");
+                    // Demander le chemin du fichier
+                    System.out.print("Chemin de l’image (.png) : ./images_a_envoyer/MarioPied.png\n");
+                    String path = "./images_a_envoyer/MarioPied.png";
+
+                    try {
+                        File file = new File(path);
+                        FileInputStream fis = new FileInputStream(file);
+                        OutputStream socketOut = finalSocket.getOutputStream();
+                        
+                        finalOut.println("IMAGE");
+                        System.out.println("IMAGE");
+                        finalOut.flush(); // obligatoire !
+                        finalOut.println(file.getName());
+                        System.out.println(file.getName());
+                        finalOut.flush(); // obligatoire !
+                        long fileSize = file.length();
+                        finalOut.println(fileSize);
+                        System.out.println(fileSize);
+                        finalOut.flush(); // obligatoire !
+                        
+                        // Envoi du contenu en binaire
+                        byte[] buffer = new byte[4096];
+                        int read;
+                        while ((read = fis.read(buffer)) != -1) {
+                            socketOut.write(buffer, 0, read);
+                        }
+                        socketOut.flush();
+                        fis.close();
+
+                        System.out.println("Image envoyée (" + fileSize + " bytes).");
+                    } catch (IOException e) {
+                        System.out.println("Erreur lors de l'envoi de l'image : " + e.getMessage());
+                    }
+                    continue; // ne pas envoyer le mot "image" en tant que texte
                 }
+
                 finalOut.println(message);
             }
         } catch (IOException e) {
