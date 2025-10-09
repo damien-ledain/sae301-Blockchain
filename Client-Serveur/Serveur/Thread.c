@@ -92,24 +92,6 @@ void* handle_client(void* arg) {
     return NULL;
 }
 
-// ========== THREAD CALCUL SERVEUR ==========
-
-void do_server_calculations() {
-    long somme = 0;
-    for (int i = 1; i <= 1000; i++) {
-        somme += i;
-    }
-    printf("[Worker] Somme calculée = %ld\n", somme);
-}
-
-void* server_worker(void* arg) {
-    while (1) {
-        do_server_calculations();
-        sleep(1000);
-    }
-    return NULL;
-}
-
 // ========== THREAD COMMANDE SERVEUR ==========
 
 void* command_listener(void* arg) {
@@ -123,6 +105,22 @@ void* command_listener(void* arg) {
         }
         else if (strcmp(cmd, "show thread") == 0) {
             affichageDesThreads();
+        }
+        else if (strcmp(cmd, "show Blockchain") == 0) {
+            afficheBlockchain(bc);
+        }
+        else if (strcmp(cmd, "creer Bloc") == 0) {
+            char data[256];
+            printf("Entrez les données du bloc : ");
+            if (fgets(data, sizeof(data), stdin)) {
+                data[strcspn(data, "\r\n")] = 0; // retirer \n
+                CreerBlocArgs* args = malloc(sizeof(CreerBlocArgs));
+                args->bc = bc;
+                strncpy(args->data, data, 256); // copie de data
+                creerThread(creerBloc, args); // Lancement de la création du bloc et de son thread
+            } else {
+                printf("Erreur lors de la saisie des données du bloc.\n");
+            }
         }
         else if (strcmp(cmd, "connect BDD") == 0) {
             conn = connexionBDD();
@@ -148,7 +146,6 @@ void* command_listener(void* arg) {
 void affichageDesThreads() {
     printf("\n===== THREADS ACTIFS =====\n");
     printf("Thread principal (main) : %lu\n", (unsigned long)pthread_self());
-    printf("Thread worker (calculs) : %lu\n", (unsigned long)worker_thread);
     printf("Thread commande         : %lu\n", (unsigned long)command_thread);
 
     pthread_mutex_lock(&lock);

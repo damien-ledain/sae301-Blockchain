@@ -21,9 +21,14 @@ typedef struct {
     int length;
 } Blockchain;
 
+typedef struct {
+    Blockchain* bc;
+    char data[256];
+} CreerBlocArgs;
+
 // Fonctions principales
 Blockchain* creerBlockchain();
-Block* creerBloc(Blockchain* bc, const char* data);
+void* creerBloc(void* arg);
 void afficheBlockchain(Blockchain* bc);
 int verificationBlockchain(Blockchain* bc);
 void libereBlockchain(Blockchain* bc);

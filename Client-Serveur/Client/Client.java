@@ -62,6 +62,9 @@ public class Client {
                     try { finalSocket.close(); } catch (IOException ignored) {}
                     break;
                 }
+                if (message.equalsIgnoreCase("image")) {
+                    System.out.println("Envoie de l'image");
+                }
                 finalOut.println(message);
             }
         } catch (IOException e) {

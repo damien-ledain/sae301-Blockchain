@@ -17,7 +17,8 @@ Client clients[MAX_CLIENTS];
 int nbClients = 0;
 pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 int server_fd;
-pthread_t worker_thread;
+Blockchain* bc;
+pthread_t creer_bloc_thread;
 pthread_t command_thread;
 
 // ========== GESTION CLIENTS ==========
@@ -130,8 +131,10 @@ int main() {
 
     printf("Serveur en attente sur le port %d...\n", PORT);
 
-    worker_thread = creerThread(server_worker, NULL);
     command_thread = creerThread(command_listener, NULL);
+    
+    // Créer Blockchain
+    bc = creerBlockchain();
 
     while (1) {
         // Nouvelle connexion client

@@ -5,6 +5,8 @@
 #include <pthread.h>
 #include <arpa/inet.h>
 
+#include "Blockchain.h"
+
 #define PORT 65432
 #define MAX_CLIENTS 10
 
@@ -18,7 +20,8 @@ extern Client clients[MAX_CLIENTS];
 extern int nbClients;
 extern pthread_mutex_t lock;
 extern int server_fd;
-extern pthread_t worker_thread;
+extern Blockchain* bc;
+extern pthread_t creer_bloc_thread;
 extern pthread_t command_thread;
 
 // Fonctions accessibles ailleurs

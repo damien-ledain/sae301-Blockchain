@@ -66,13 +66,17 @@ Blockchain* creerBlockchain() {
 }
 
 // Création d’un nouveau bloc
-Block* creerBloc(Blockchain* bc, const char* data) {
+void* creerBloc(void* arg) {
+    // Récupérations des arguments
+    CreerBlocArgs* args = (CreerBlocArgs*)arg;
+    Blockchain* bc = args->bc;
+    
     Block* newBlock = malloc(sizeof(Block));
     if (!newBlock) return NULL;
 
     newBlock->index = bc->length;
     newBlock->timestamp = time(NULL);
-    strncpy(newBlock->data, data, sizeof(newBlock->data) - 1);
+    strncpy(newBlock->data, args->data, sizeof(newBlock->data) - 1);
     newBlock->data[sizeof(newBlock->data) - 1] = '\0';
     strncpy(newBlock->prevHash, bc->tail->hash, sizeof(newBlock->prevHash) - 1);
     newBlock->prevHash[sizeof(newBlock->prevHash) - 1] = '\0';
@@ -83,8 +87,8 @@ Block* creerBloc(Blockchain* bc, const char* data) {
     bc->tail->next = newBlock;
     bc->tail = newBlock;
     bc->length++;
-
-    return newBlock;
+    
+    free(args);
 }
 
 // Vérifie la validité de la blockchain
@@ -138,7 +142,10 @@ void afficheBlockchain(Blockchain* bc) {
         printf("PrevHash  : %s\n", current->prevHash);
         printf("Nonce     : %d\n", current->nonce);
         printf("Hash      : %s\n", current->hash);
-        printf("=================\n\n");
+        printf("=================\n");
+        if(current->next){
+            printf("        |        \n");
+        }
         current = current->next;
     }
 }
