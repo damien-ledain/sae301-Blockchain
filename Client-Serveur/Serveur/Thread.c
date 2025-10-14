@@ -44,6 +44,10 @@ int read_line(int sock, char* buf, int maxlen) {
 // Détecter Image + envoie
 int traiter_Image(int client_socket) {
     char line[1024];
+    
+    // Lire l'identifiant de l'image
+    if (!read_line(client_socket, line, sizeof(line))) return -1;
+    int idImage = atoi(line);
 
     // Lire le nom du fichier
     if (!read_line(client_socket, line, sizeof(line))) return -1;
@@ -53,7 +57,8 @@ int traiter_Image(int client_socket) {
     // Lire la taille du fichier
     if (!read_line(client_socket, line, sizeof(line))) return -1;
     long fileSize = atol(line);
-
+    
+    printf("ID de l'image : %d\n", idImage);
     printf("Nom fichier : %s\n", fileName);
     printf("Taille fichier : %ld\n", fileSize);
 
@@ -76,13 +81,41 @@ int traiter_Image(int client_socket) {
         totalRead += r;
     }
 
-    printf("Image reçue: %s (%ld octets)\n", fileName, fileSize);
+    printf("ID : %d Image reçue: %s (%ld octets)\n", idImage, fileName, fileSize);
 
     // Ici tu peux faire l'INSERT BYTEA avec fileName et fileData
-    inserer_image_simple(conn, fileName, fileSize, fileData);
+    inserer_image_simple(conn, idImage, fileName, fileSize, fileData);
 
     free(fileData);
     return 0;
+}
+
+// Récupérer image de BDD + envoie au client
+int recuperer_envoie_Image(int imageId) {
+    char *nom;
+    long taille;
+    unsigned char *data;
+    
+    if (recuperer_image(conn, 1, &nom, &taille, &data) == 0) {
+        printf("Image récupérée : %s (%ld octets)\n", nom, taille);
+
+        // Exemple : écrire sur le disque
+        FILE *f = fopen(nom, "wb");
+        if (f) {
+            fwrite(data, 1, taille, f);
+            fclose(f);
+            printf("Image écrite sur le disque.\n");
+        }
+
+        free(nom);
+        PQfreemem(data);
+        
+        return 0;
+    }
+    else{
+        printf("Image non récupérée...\n");
+        return -1;
+    }
 }
 
 // ========== THREAD CLIENT ==========
@@ -125,6 +158,16 @@ void* handle_client(void* arg) {
             printf("Commande IMAGE détectée\n");
             if (traiter_Image(client_socket) < 0) {
                 printf("Erreur lors de la réception de l'image\n");
+                break;
+            }
+            continue; // retour au début de la boucle
+        }
+        
+        // recupère une image de BDD
+        if (strcmp(line, "recup image") == 0) {
+            printf("Commande recup image détectée\n");
+            if (recuperer_envoie_Image(1) < 0) {
+                printf("Erreur lors de la récupération de l'image\n");
                 break;
             }
             continue; // retour au début de la boucle

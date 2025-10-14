@@ -64,6 +64,10 @@ public class Client {
                 }
 
                 if (message.equalsIgnoreCase("image")) {
+                    // Demander l'id de l'image
+                    System.out.print("Entrez l'id de l'image : ");
+                    String idLine = console.readLine();
+                    int idImage = Integer.parseInt(idLine.trim());
                     // Demander le chemin du fichier
                     System.out.print("Chemin de l’image (.png) : ./images_a_envoyer/MarioPied.png\n");
                     String path = "./images_a_envoyer/MarioPied.png";
@@ -75,6 +79,9 @@ public class Client {
                         
                         finalOut.println("IMAGE");
                         System.out.println("IMAGE");
+                        finalOut.flush(); // obligatoire !
+                        finalOut.println(idImage);
+                        System.out.println(idImage);
                         finalOut.flush(); // obligatoire !
                         finalOut.println(file.getName());
                         System.out.println(file.getName());
