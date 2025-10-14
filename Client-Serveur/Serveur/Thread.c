@@ -79,6 +79,7 @@ int traiter_Image(int client_socket) {
     printf("Image reçue: %s (%ld octets)\n", fileName, fileSize);
 
     // Ici tu peux faire l'INSERT BYTEA avec fileName et fileData
+    inserer_image_simple(conn, fileName, fileSize, fileData);
 
     free(fileData);
     return 0;

@@ -3,9 +3,10 @@
 #define THREAD_H
 
 #include <pthread.h>
+#include <libpq-fe.h>
 
 // variables
-//extern PGconn *conn;
+extern PGconn *conn;
 
 void* handle_client(void* arg);
 void* server_worker(void* arg);

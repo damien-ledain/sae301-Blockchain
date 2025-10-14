@@ -79,6 +79,39 @@ void requeteBDD(PGconn *conn, const char *requete) {
     PQclear(res);
 }
 
+void inserer_image_simple(PGconn *conn, const char *fileName, long fileSize, unsigned char *fileData) {
+    if(checkConnection(conn) != 1) {
+        printf("Problème de connexion BDD\n");
+        return;
+    }
+
+    // Convertir le contenu binaire en texte SQL
+    size_t escapedLen;
+    unsigned char *escapedData = PQescapeByteaConn(conn, fileData, fileSize, &escapedLen);
+    if (!escapedData) {
+        fprintf(stderr, "Erreur PQescapeByteaConn\n");
+        return;
+    }
+
+    // Construire la chaîne de requête à la main
+    char requete[escapedLen + 1024]; // + un peu de marge
+    sprintf(requete,
+    "INSERT INTO Test_Image (nom, taille, data) VALUES ('%s', %ld, '%s');", fileName, fileSize, escapedData);
+
+    //printf("Requête : %s\n", requete); // pour voir ce que ça donne
+
+    // Exécuter la requête
+    PGresult *res = PQexec(conn, requete);
+    if (PQresultStatus(res) != PGRES_COMMAND_OK) {
+        fprintf(stderr, "Erreur insertion : %s", PQerrorMessage(conn));
+    } else {
+        printf("Image insérée avec succès !\n");
+    }
+
+    PQfreemem(escapedData);
+    PQclear(res);
+}
+
 void viderBDD(PGconn *conn) {
     if(checkConnection(conn) != 1) {
         printf("Problème de connexion BDD\n");
