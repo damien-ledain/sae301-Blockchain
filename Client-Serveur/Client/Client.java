@@ -106,6 +106,24 @@ public class Client {
                     }
                     continue; // ne pas envoyer le mot "image" en tant que texte
                 }
+                
+                if (message.equalsIgnoreCase("recup image")) {
+                    // Demander l'id de l'image
+                    System.out.print("Entrez l'id de l'image : ");
+                    
+                    
+                    String idLine = console.readLine();
+                    int idImage = Integer.parseInt(idLine.trim());
+                    
+                    // Envoie 
+                    finalOut.println("RECUP IMAGE");
+                    finalOut.println(idImage);
+                    finalOut.flush(); // obligatoire !
+                    
+                    System.out.println("Demande recevoir image envoyé avec l'id : " + idImage);
+                    
+                    continue;
+                }
 
                 finalOut.println(message);
             }

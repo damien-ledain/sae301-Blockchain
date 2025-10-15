@@ -84,20 +84,27 @@ int traiter_Image(int client_socket) {
     printf("ID : %d Image reçue: %s (%ld octets)\n", idImage, fileName, fileSize);
 
     // Ici tu peux faire l'INSERT BYTEA avec fileName et fileData
-    inserer_image_simple(conn, idImage, fileName, fileSize, fileData);
+    if(inserer_image_simple(conn, idImage, fileName, fileSize, fileData) < 0){
+        char err[] = "Erreur insertion image\n";
+        send(client_socket, err, strlen(err), 0);
+    }
+    else{
+        char message[] = "Image insérée avec succès !\n";
+        send(client_socket, message, strlen(message), 0);
+    }
 
     free(fileData);
     return 0;
 }
 
 // Récupérer image de BDD + envoie au client
-int recuperer_envoie_Image(int imageId) {
+int recuperer_envoie_Image(int client_socket, int imageId) {
     char *nom;
     long taille;
     unsigned char *data;
     
-    if (recuperer_image(conn, 1, &nom, &taille, &data) == 0) {
-        printf("Image récupérée : %s (%ld octets)\n", nom, taille);
+    if (recuperer_image(conn, imageId, &nom, &taille, &data) == 0) {
+        printf("ID : %d Image récupérée : %s (%ld octets)\n", imageId, nom, taille);
 
         // Exemple : écrire sur le disque
         FILE *f = fopen(nom, "wb");
@@ -106,6 +113,9 @@ int recuperer_envoie_Image(int imageId) {
             fclose(f);
             printf("Image écrite sur le disque.\n");
         }
+        
+        char message[] = "Image bien récupérée de la BDD\n";
+        send(client_socket, message, strlen(message), 0);
 
         free(nom);
         PQfreemem(data);
@@ -114,6 +124,8 @@ int recuperer_envoie_Image(int imageId) {
     }
     else{
         printf("Image non récupérée...\n");
+        char err[] = "Image non récupérée...\n";
+        send(client_socket, err, strlen(err), 0);
         return -1;
     }
 }
@@ -164,11 +176,22 @@ void* handle_client(void* arg) {
         }
         
         // recupère une image de BDD
-        if (strcmp(line, "recup image") == 0) {
-            printf("Commande recup image détectée\n");
-            if (recuperer_envoie_Image(1) < 0) {
+        if (strcmp(line, "RECUP IMAGE") == 0) {
+            printf("Commande RECUP IMAGE détectée\n");
+            
+            // Lire l'id de l'image envoyé juste après
+            char idLine[64];
+            if (!read_line(client_socket, idLine, sizeof(idLine))) {
+                printf("Erreur lecture ID image\n");
+                continue;
+            }
+
+            int idImage = atoi(idLine);
+            printf("ID image demandé : %d\n", idImage);
+            
+            if (recuperer_envoie_Image(client_socket, idImage) < 0) {
                 printf("Erreur lors de la récupération de l'image\n");
-                break;
+                continue;
             }
             continue; // retour au début de la boucle
         }

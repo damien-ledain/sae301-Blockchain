@@ -79,38 +79,56 @@ void requeteBDD(PGconn *conn, const char *requete) {
     PQclear(res);
 }
 
-void inserer_image_simple(PGconn *conn, int idImage, const char *fileName, long fileSize, unsigned char *fileData) {
-    if(checkConnection(conn) != 1) {
+int inserer_image_simple(PGconn *conn, int idImage, const char *fileName, long fileSize, unsigned char *fileData) {
+    if (checkConnection(conn) != 1) {
         printf("Problème de connexion BDD\n");
-        return;
+        return -1;
     }
 
-    // Convertir le contenu binaire en texte SQL
+    // Convertir le contenu binaire en texte SQL échappé
     size_t escapedLen;
-    unsigned char *escapedData = PQescapeByteaConn(conn, idImage, fileData, fileSize, &escapedLen);
+    unsigned char *escapedData = PQescapeByteaConn(conn, fileData, fileSize, &escapedLen);
     if (!escapedData) {
         fprintf(stderr, "Erreur PQescapeByteaConn\n");
-        return;
+        return -1;
     }
 
-    // Construire la chaîne de requête à la main
-    char requete[escapedLen + 1024]; // + un peu de marge
-    sprintf(requete,
-    "INSERT INTO Test_Image (id, nom, taille, data) VALUES (%d, '%s', %ld, '%s');", idImage, fileName, fileSize, escapedData);
+    // Construire la requête SQL complète
+    char *requete = malloc(escapedLen + 512);
+    if (!requete) {
+        fprintf(stderr, "Erreur malloc requete\n");
+        PQfreemem(escapedData);
+        return -1;
+    }
 
-    //printf("Requête : %s\n", requete); // pour voir ce que ça donne
+    snprintf(requete, escapedLen + 512,
+        "INSERT INTO Test_Image (id, nom, taille, data) VALUES (%d, '%s', %ld, '%s');",
+        idImage, fileName, fileSize, escapedData);
 
     // Exécuter la requête
     PGresult *res = PQexec(conn, requete);
     if (PQresultStatus(res) != PGRES_COMMAND_OK) {
         fprintf(stderr, "Erreur insertion : %s", PQerrorMessage(conn));
+        
+        // Libérations
+        PQfreemem(escapedData);
+        PQclear(res);
+        free(requete);
+        
+        return -1;
     } else {
         printf("Image insérée avec succès !\n");
+        
+        // Libérations
+        PQfreemem(escapedData);
+        PQclear(res);
+        free(requete);
+        
+        return 0;
     }
-
-    PQfreemem(escapedData);
-    PQclear(res);
 }
+
+
 
 int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, unsigned char **fileData) {
     if (!conn) return -1;
@@ -130,23 +148,19 @@ int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, 
         PQclear(res);
         return -1;
     }
-    
-    // Récupérer l'ID
-    const char *sizeStr = PQgetvalue(res, 0, 0);
-    *fileSize = atoi(sizeStr);
 
-    // Récupérer le nom
-    const char *name = PQgetvalue(res, 0, 1);
-    *fileName = malloc(strlen(name) + 1); // +1 pour le '\0'
+    // --- Récupérer le nom ---
+    const char *name = PQgetvalue(res, 0, 0);
+    *fileName = malloc(strlen(name) + 1);
     strcpy(*fileName, name);
 
-    // Récupérer la taille
-    const char *sizeStr = PQgetvalue(res, 0, 2);
+    // --- Récupérer la taille ---
+    const char *sizeStr = PQgetvalue(res, 0, 1);
     *fileSize = atol(sizeStr);
 
-    // Récupérer les données
+    // --- Récupérer les données ---
     size_t dataLen;
-    unsigned char *data = PQunescapeBytea((unsigned char*)PQgetvalue(res, 0, 3), &dataLen);
+    unsigned char *data = PQunescapeBytea((unsigned char*)PQgetvalue(res, 0, 2), &dataLen);
     if (!data) {
         fprintf(stderr, "Erreur PQunescapeBytea\n");
         PQclear(res);
@@ -160,6 +174,7 @@ int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, 
     PQclear(res);
     return 0;
 }
+
 
 void viderBDD(PGconn *conn) {
     if(checkConnection(conn) != 1) {
