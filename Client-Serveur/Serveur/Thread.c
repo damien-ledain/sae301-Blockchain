@@ -97,38 +97,54 @@ int traiter_Image(int client_socket) {
     return 0;
 }
 
-// Récupérer image de BDD + envoie au client
+// Récupérer image de BDD + envoyer au client
 int recuperer_envoie_Image(int client_socket, int imageId) {
-    char *nom;
-    long taille;
-    unsigned char *data;
-    
+    char *nom = NULL;
+    long taille = 0;
+    unsigned char *data = NULL;
+
     if (recuperer_image(conn, imageId, &nom, &taille, &data) == 0) {
         printf("ID : %d Image récupérée : %s (%ld octets)\n", imageId, nom, taille);
-
-        // Exemple : écrire sur le disque
-        FILE *f = fopen(nom, "wb");
-        if (f) {
-            fwrite(data, 1, taille, f);
-            fclose(f);
-            printf("Image écrite sur le disque.\n");
-        }
         
-        char message[] = "Image bien récupérée de la BDD\n";
+        // 1️⃣ prévenir le client qu'une image arrive
+        const char *message = "RECUP IMAGE\n";
         send(client_socket, message, strlen(message), 0);
+        
+
+        // 1) Longueur du nom (4 octets)
+        uint32_t len = htonl(strlen(nom));
+        send(client_socket, &len, sizeof(len), 0);
+
+        // 2) Nom du fichier (bytes)
+        send(client_socket, nom, strlen(nom), 0);
+
+        // 3) Taille du fichier (8 octets en Big Endian manuel)
+        uint64_t taille64 = (uint64_t)taille;
+        unsigned char tailleBytes[8];
+        for (int i = 0; i < 8; i++)
+            tailleBytes[7 - i] = (taille64 >> (i * 8)) & 0xFF;
+        send(client_socket, tailleBytes, 8, 0);
+
+        // 4) Données binaires
+        long totalSent = 0;
+        while (totalSent < taille) {
+            ssize_t sent = send(client_socket, data + totalSent, taille - totalSent, 0);
+            if (sent <= 0) break;
+            totalSent += sent;
+        }
+
+        printf("Image envoyée au client (%ld octets).\n", totalSent);
 
         free(nom);
         PQfreemem(data);
-        
         return 0;
-    }
-    else{
-        printf("Image non récupérée...\n");
-        char err[] = "Image non récupérée...\n";
-        send(client_socket, err, strlen(err), 0);
+    } else {
+        const char *msg = "Image non récupérée...\n";
+        send(client_socket, msg, strlen(msg), 0);
         return -1;
     }
 }
+
 
 // ========== THREAD CLIENT ==========
 
