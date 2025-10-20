@@ -77,6 +77,12 @@ public class Client {
                     socket.close();
                     break;
                 }
+                
+                if (message.equalsIgnoreCase("image")) {
+                    // on passe socket et console, on récupère OutputStream à l'intérieur
+                    envoyerImage(socket, console);
+                    continue;
+                }
 
                 if (message.equalsIgnoreCase("recup image")) {
                     envoyerDemandeRecupererImage(out, console);
@@ -89,6 +95,48 @@ public class Client {
             }
         } catch (IOException e) {
             System.out.println("Erreur lors de la communication : " + e.getMessage());
+        }
+    }
+    
+    // -------------------------
+    // Envoie une image au serveur
+    // -------------------------
+    private static void envoyerImage(Socket socket, BufferedReader console) {
+        try {
+            OutputStream socketOut = socket.getOutputStream();
+
+            System.out.print("Entrez l'id de l'image : ");
+            int idImage = Integer.parseInt(console.readLine().trim());
+
+            System.out.print("Chemin de l’image (.png) : ");
+            String path = console.readLine().trim();  // tu peux demander à l'utilisateur
+
+            File file = new File(path);
+            if (!file.exists()) {
+                System.out.println("Fichier non trouvé : " + path);
+                return;
+            }
+
+            FileInputStream fis = new FileInputStream(file);
+
+            // Envoi des entêtes
+            String header = "IMAGE\n" + idImage + "\n" + file.getName() + "\n" + file.length() + "\n";
+            socketOut.write(header.getBytes("UTF-8"));
+            socketOut.flush();
+
+            // Envoi du contenu binaire
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = fis.read(buffer)) != -1) {
+                socketOut.write(buffer, 0, read);
+            }
+            socketOut.flush();
+            fis.close();
+
+            System.out.println("Image envoyée (" + file.length() + " octets).");
+
+        } catch (IOException e) {
+            System.out.println("Erreur lors de l'envoi de l'image : " + e.getMessage());
         }
     }
 
