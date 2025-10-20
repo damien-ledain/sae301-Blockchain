@@ -2,30 +2,49 @@ import java.io.*;
 import java.net.*;
 
 public class Client {
-
-    public static void main(String[] args) {
-        String host = "127.0.0.1";
-        int port = 65432;
-
-        try (Socket socket = new Socket(host, port)) {
+    
+    public String host = "127.0.0.1";
+    public int port = 65432;
+    
+    // Communication socket
+    Socket socket;
+    InputStream socketIn;
+    OutputStream socketOut;
+    BufferedReader console;
+    
+    // Thread
+    Thread listenerThread;
+    Thread senderThread;
+    
+    public void seConnecter(boolean bloquant) {
+        try {
+            socket = new Socket(host, port);
             System.out.println("Connecté au serveur " + host + ":" + port);
-
-            InputStream socketIn = socket.getInputStream();
-            OutputStream socketOut = socket.getOutputStream();
-            BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
-
-            // Thread d'écoute du serveur
-            Thread listenerThread = new Thread(() -> serveurListener(socket, socketIn));
-            listenerThread.setDaemon(true);
-            listenerThread.start();
-
-            // Thread d'envoi de messages
-            Thread senderThread = new Thread(() -> envoyerMessages(socket, socketOut, console));
-            senderThread.start();
-
-            senderThread.join(); // Attend que l'utilisateur quitte
+            
+            creerThread();
+            
+            if (bloquant) {
+                senderThread.join(); // attend la fin
+            }
 
         } catch (IOException | InterruptedException e) {
+            System.out.println("Erreur : " + e.getMessage());
+        }
+    }
+    
+    public void creerThread(){
+        try{
+          socketIn = socket.getInputStream();
+          socketOut = socket.getOutputStream();
+          console = new BufferedReader(new InputStreamReader(System.in));
+
+          listenerThread = new Thread(() -> serveurListener());
+          listenerThread.setDaemon(true);
+          listenerThread.start();
+
+          senderThread = new Thread(() -> envoyerMessages());
+          senderThread.start();
+        } catch (IOException  e) {
             System.out.println("Erreur : " + e.getMessage());
         }
     }
@@ -33,15 +52,16 @@ public class Client {
     // -------------------------
     // Thread d'écoute
     // -------------------------
-    private static void serveurListener(Socket socket, InputStream socketIn) {
+    private void serveurListener() {
         try {
             while (true) {
                 // On lit une ligne simple du serveur
-                String response = readLine(socketIn);
+                String response = readLine();
                 if (response == null) break;
 
                 if (response.equalsIgnoreCase("RECUP IMAGE")) {
-                    recevoirImage(socketIn);
+                    recevoirImage();
+                    System.out.print("> ");
                     continue;
                 }
 
@@ -66,7 +86,7 @@ public class Client {
     // -------------------------
     // Thread d'envoi
     // -------------------------
-    private static void envoyerMessages(Socket socket, OutputStream out, BufferedReader console) {
+    private void envoyerMessages() {
         try {
             while (true) {
                 System.out.print("> ");
@@ -80,18 +100,18 @@ public class Client {
                 
                 if (message.equalsIgnoreCase("image")) {
                     // on passe socket et console, on récupère OutputStream à l'intérieur
-                    envoyerImage(socket, console);
+                    envoyerImage();
                     continue;
                 }
 
                 if (message.equalsIgnoreCase("recup image")) {
-                    envoyerDemandeRecupererImage(out, console);
+                    envoyerDemandeRecupererImage();
                     continue;
                 }
 
                 // Ici tu peux envoyer d'autres commandes texte
-                out.write((message + "\n").getBytes("UTF-8"));
-                out.flush();
+                socketOut.write((message + "\n").getBytes("UTF-8"));
+                socketOut.flush();
             }
         } catch (IOException e) {
             System.out.println("Erreur lors de la communication : " + e.getMessage());
@@ -101,10 +121,8 @@ public class Client {
     // -------------------------
     // Envoie une image au serveur
     // -------------------------
-    private static void envoyerImage(Socket socket, BufferedReader console) {
+    private void envoyerImage() {
         try {
-            OutputStream socketOut = socket.getOutputStream();
-
             System.out.print("Entrez l'id de l'image : ");
             int idImage = Integer.parseInt(console.readLine().trim());
 
@@ -143,21 +161,21 @@ public class Client {
     // -------------------------
     // Envoie la commande de récupération
     // -------------------------
-    private static void envoyerDemandeRecupererImage(OutputStream out, BufferedReader console) throws IOException {
+    private void envoyerDemandeRecupererImage() throws IOException {
         System.out.print("Entrez l'id de l'image : ");
         int idImage = Integer.parseInt(console.readLine().trim());
 
         String request = "RECUP IMAGE\n" + idImage + "\n";
-        out.write(request.getBytes("UTF-8"));
-        out.flush();
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
         System.out.println("Demande de récupération envoyée (id = " + idImage + ")");
     }
 
     // Lecture d'une ligne depuis InputStream
-    private static String readLine(InputStream in) throws IOException {
+    private String readLine() throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         int b;
-        while ((b = in.read()) != -1) {
+        while ((b = socketIn.read()) != -1) {
             if (b == '\n') break;
             baos.write(b);
         }
@@ -168,11 +186,11 @@ public class Client {
     // -------------------------
     // Réception de l'image
     // -------------------------
-    private static void recevoirImage(InputStream socketIn) {
+    private void recevoirImage() {
         try {
-            int idRecu = Integer.parseInt(readLine(socketIn));
-            String fileName = readLine(socketIn);
-            long fileSize = Long.parseLong(readLine(socketIn));
+            int idRecu = Integer.parseInt(readLine());
+            String fileName = readLine();
+            long fileSize = Long.parseLong(readLine());
 
             System.out.println("Réception de l'image " + fileName + " (" + fileSize + " octets)");
 
