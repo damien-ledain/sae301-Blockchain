@@ -105,38 +105,34 @@ int recuperer_envoie_Image(int client_socket, int imageId) {
 
     if (recuperer_image(conn, imageId, &nom, &taille, &data) == 0) {
         printf("ID : %d Image récupérée : %s (%ld octets)\n", imageId, nom, taille);
-        
-        // 1️⃣ prévenir le client qu'une image arrive
-        const char *message = "RECUP IMAGE\n";
-        send(client_socket, message, strlen(message), 0);
-        
 
-        // 1) Longueur du nom (4 octets)
-        uint32_t len = htonl(strlen(nom));
-        send(client_socket, &len, sizeof(len), 0);
+        // Créer un buffer pour envoyer entêtes + saut de ligne
+        char header[512];
+        int header_len = snprintf(header, sizeof(header), 
+                                  "RECUP IMAGE\n%d\n%s\n%ld\n", imageId, nom, taille);
 
-        // 2) Nom du fichier (bytes)
-        send(client_socket, nom, strlen(nom), 0);
-
-        // 3) Taille du fichier (8 octets en Big Endian manuel)
-        uint64_t taille64 = (uint64_t)taille;
-        unsigned char tailleBytes[8];
-        for (int i = 0; i < 8; i++)
-            tailleBytes[7 - i] = (taille64 >> (i * 8)) & 0xFF;
-        send(client_socket, tailleBytes, 8, 0);
-
-        // 4) Données binaires
-        long totalSent = 0;
-        while (totalSent < taille) {
-            ssize_t sent = send(client_socket, data + totalSent, taille - totalSent, 0);
-            if (sent <= 0) break;
-            totalSent += sent;
+        // Envoi du header en une seule fois
+        if (send(client_socket, header, header_len, 0) != header_len) {
+            printf("Erreur en envoyant le header\n");
+            free(data);
+            return -1;
         }
 
-        printf("Image envoyée au client (%ld octets).\n", totalSent);
+        // Envoi du binaire
+        long total_sent = 0;
+        while (total_sent < taille) {
+            int chunk = (taille - total_sent) > 4096 ? 4096 : (taille - total_sent);
+            int sent = send(client_socket, data + total_sent, chunk, 0);
+            if (sent <= 0) {
+                printf("Erreur lors de l'envoi du binaire\n");
+                free(data);
+                return -1;
+            }
+            total_sent += sent;
+        }
 
-        free(nom);
-        PQfreemem(data);
+        printf("Image envoyée avec succès (%ld octets)\n", total_sent);
+        free(data);
         return 0;
     } else {
         const char *msg = "Image non récupérée...\n";
