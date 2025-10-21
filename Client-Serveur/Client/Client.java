@@ -5,21 +5,23 @@ public class Client {
     
     public String host = "127.0.0.1";
     public int port = 65432;
+    public boolean connected = false;
     
     // Communication socket
-    Socket socket;
-    InputStream socketIn;
-    OutputStream socketOut;
-    BufferedReader console;
+    public Socket socket;
+    public InputStream socketIn;
+    public OutputStream socketOut;
+    public BufferedReader console;
     
     // Thread
-    Thread listenerThread;
-    Thread senderThread;
+    public Thread listenerThread;
+    public Thread senderThread;
     
     public void seConnecter(boolean bloquant) {
         try {
             socket = new Socket(host, port);
             System.out.println("Connecté au serveur " + host + ":" + port);
+            connected = true;
             
             creerThread();
             
@@ -29,8 +31,44 @@ public class Client {
 
         } catch (IOException | InterruptedException e) {
             System.out.println("Erreur : " + e.getMessage());
+            seDeconnecter();
+            return;
         }
     }
+    
+    public void seDeconnecter() {
+        connected = false;
+        System.out.print("Fermeture : ");
+
+        try {
+            if (socketOut != null) socketOut.close();
+            if (socketIn != null) socketIn.close();
+            if (socket != null && !socket.isClosed()) {
+                socket.close();
+                System.out.print("|Socket| ");
+            }
+        } catch (IOException e) {
+            System.out.println("Erreur fermeture socket : " + e.getMessage());
+        }
+
+        // Interrompt les threads bloqués
+        if (senderThread != null && senderThread.isAlive()) senderThread.interrupt();
+        if (listenerThread != null && listenerThread.isAlive()) listenerThread.interrupt();
+
+        // Ferme le flux console pour débloquer le readLine()
+        try { 
+            if (console != null) console.close();
+        } catch (IOException e) {}
+
+        // Attend leur fin
+        try {
+            if (listenerThread != null) listenerThread.join(500);
+            if (senderThread != null) senderThread.join(500);
+        } catch (InterruptedException e) {}
+
+        System.out.println("\nFermeture réussie !");
+    }
+
     
     public void creerThread(){
         try{
@@ -54,7 +92,7 @@ public class Client {
     // -------------------------
     private void serveurListener() {
         try {
-            while (true) {
+            while (connected) {
                 // On lit une ligne simple du serveur
                 String response = readLine();
                 if (response == null) break;
@@ -69,17 +107,19 @@ public class Client {
                 System.out.print("> ");
 
                 if (response.contains("Connexion refusée")) {
-                    socket.close();
-                    System.exit(0);
+                    seDeconnecter();
+                    return;
                 }
             }
 
             System.out.println("\nConnexion au serveur perdue.");
-            System.exit(0);
+            seDeconnecter();
+            return;
 
         } catch (IOException e) {
-            System.out.println("\nConnexion au serveur perdue.");
-            System.exit(0);
+            if (connected) System.out.println("\nConnexion au serveur perdue.");
+        } finally {
+            if (connected) seDeconnecter();
         }
     }
 
@@ -88,13 +128,13 @@ public class Client {
     // -------------------------
     private void envoyerMessages() {
         try {
-            while (true) {
+            while (connected) {
                 System.out.print("> ");
-                String message = console.readLine();
+                String message = "ha"; //console.readLine();
 
                 if (message == null || message.equalsIgnoreCase("quit")) {
                     System.out.println("Fermeture du client...");
-                    socket.close();
+                    seDeconnecter();
                     break;
                 }
                 
@@ -108,13 +148,17 @@ public class Client {
                     envoyerDemandeRecupererImage();
                     continue;
                 }
-
-                // Ici tu peux envoyer d'autres commandes texte
+                
+                // Arrête l'exécution du thread si déconnecté 
+                // avant envoie de message pour éviter l'erreur
+                if (connected == false) break;
+                
                 socketOut.write((message + "\n").getBytes("UTF-8"));
                 socketOut.flush();
             }
         } catch (IOException e) {
-            System.out.println("Erreur lors de la communication : " + e.getMessage());
+            if (connected) // éviter spam après fermeture
+                System.out.println("Erreur lors de la communication : " + e.getMessage());
         }
     }
     

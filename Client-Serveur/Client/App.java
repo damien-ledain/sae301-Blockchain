@@ -2,11 +2,7 @@ public class App {
     public static void main(String[] args) {
         Client client = new Client();
         
-        System.out.println("Début");
-        
         client.seConnecter(false);
-        
-        System.out.println("Fin");
         
         for(int kk = 0; kk <= 3; kk++){
             System.out.println("100");
@@ -15,6 +11,11 @@ public class App {
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
+        }
+        
+        if(client.connected == true){
+            System.out.println("Déconnexion par le programme principal");
+            client.seDeconnecter();
         }
     }
 }
