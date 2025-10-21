@@ -7,15 +7,30 @@ public class Client {
     public int port = 65432;
     public boolean connected = false;
     
+    public Commande cmd;
+    
     // Communication socket
     public Socket socket;
     public InputStream socketIn;
     public OutputStream socketOut;
-    public BufferedReader console;
     
     // Thread
     public Thread listenerThread;
     public Thread senderThread;
+    
+    // Constructeur, récupère Commande
+    public void traiterCommande(Commande cmd){
+        this.cmd = cmd;
+    }
+    
+    public void nettoyerCommande(){
+        cmd.commande = "";
+        
+        // Remplie de chaine de caractère vide
+        for (int i = 0; i < cmd.arguments.length; i++) {
+            cmd.arguments[i] = "";
+        }
+    }
     
     public void seConnecter(boolean bloquant) {
         try {
@@ -23,7 +38,7 @@ public class Client {
             System.out.println("Connecté au serveur " + host + ":" + port);
             connected = true;
             
-            creerThread();
+            creerThreads();
             
             if (bloquant) {
                 senderThread.join(); // attend la fin
@@ -39,7 +54,7 @@ public class Client {
     public void seDeconnecter() {
         connected = false;
         System.out.print("Fermeture : ");
-
+        
         try {
             if (socketOut != null) socketOut.close();
             if (socketIn != null) socketIn.close();
@@ -51,30 +66,35 @@ public class Client {
             System.out.println("Erreur fermeture socket : " + e.getMessage());
         }
 
-        // Interrompt les threads bloqués
-        if (senderThread != null && senderThread.isAlive()) senderThread.interrupt();
-        if (listenerThread != null && listenerThread.isAlive()) listenerThread.interrupt();
+        if (listenerThread != null && listenerThread.isAlive()) {
+            listenerThread.interrupt();
+            System.out.print("|Thread listener| ");
+        }
 
-        // Ferme le flux console pour débloquer le readLine()
-        try { 
-            if (console != null) console.close();
-        } catch (IOException e) {}
-
+        if (senderThread != null && senderThread.isAlive()) {
+            senderThread.interrupt();
+            System.out.print("|Thread sender| ");
+        }
+        System.out.print("\n");
         // Attend leur fin
+        System.out.println("Attente de la vrai fin des threads");
         try {
-            if (listenerThread != null) listenerThread.join(500);
-            if (senderThread != null) senderThread.join(500);
-        } catch (InterruptedException e) {}
-
-        System.out.println("\nFermeture réussie !");
+            if (listenerThread != null) listenerThread.join(0);
+            if (senderThread != null) senderThread.join(0);
+            System.out.println("Bonne fermeture des threads !");
+        } catch (InterruptedException e) {
+            System.out.println("Tchetche des threads : " + e);
+        }
+        
+        System.out.println("Fermeture terminée !");
     }
 
     
-    public void creerThread(){
+    public void creerThreads(){
         try{
           socketIn = socket.getInputStream();
           socketOut = socket.getOutputStream();
-          console = new BufferedReader(new InputStreamReader(System.in));
+          //console = new BufferedReader(new InputStreamReader(System.in));
 
           listenerThread = new Thread(() -> serveurListener());
           listenerThread.setDaemon(true);
@@ -129,23 +149,31 @@ public class Client {
     private void envoyerMessages() {
         try {
             while (connected) {
-                System.out.print("> ");
-                String message = "ha"; //console.readLine();
-
-                if (message == null || message.equalsIgnoreCase("quit")) {
+                // Pause pour éviter que le processus boucle trop vite
+                if (cmd.commande.isEmpty()) {
+                    try { Thread.sleep(1000); } catch (InterruptedException e) { break; }
+                    continue;
+                }
+                
+                if (cmd.commande == null || cmd.commande.equalsIgnoreCase("QUIT")) {
                     System.out.println("Fermeture du client...");
+                    nettoyerCommande();
                     seDeconnecter();
                     break;
                 }
                 
-                if (message.equalsIgnoreCase("image")) {
+                if (cmd.commande.equalsIgnoreCase("IMAGE")) {
                     // on passe socket et console, on récupère OutputStream à l'intérieur
                     envoyerImage();
+                    nettoyerCommande();
+                    System.out.print("> ");
                     continue;
                 }
 
-                if (message.equalsIgnoreCase("recup image")) {
+                if (cmd.commande.equalsIgnoreCase("recup image")) {
                     envoyerDemandeRecupererImage();
+                    nettoyerCommande();
+                    System.out.print("> ");
                     continue;
                 }
                 
@@ -153,7 +181,7 @@ public class Client {
                 // avant envoie de message pour éviter l'erreur
                 if (connected == false) break;
                 
-                socketOut.write((message + "\n").getBytes("UTF-8"));
+                socketOut.write((cmd.commande + "\n").getBytes("UTF-8"));
                 socketOut.flush();
             }
         } catch (IOException e) {
@@ -167,11 +195,11 @@ public class Client {
     // -------------------------
     private void envoyerImage() {
         try {
-            System.out.print("Entrez l'id de l'image : ");
-            int idImage = Integer.parseInt(console.readLine().trim());
+            System.out.print("ID de l'image envoyée : " + cmd.arguments[0]);
+            int idImage = Integer.parseInt(cmd.arguments[0].trim());
 
-            System.out.print("Chemin de l’image (.png) : ");
-            String path = console.readLine().trim();  // tu peux demander à l'utilisateur
+            System.out.print("Chemin de l’image (.png) : " + cmd.arguments[1]);
+            String path = cmd.arguments[1].trim();  // tu peux demander à l'utilisateur
 
             File file = new File(path);
             if (!file.exists()) {
@@ -206,8 +234,8 @@ public class Client {
     // Envoie la commande de récupération
     // -------------------------
     private void envoyerDemandeRecupererImage() throws IOException {
-        System.out.print("Entrez l'id de l'image : ");
-        int idImage = Integer.parseInt(console.readLine().trim());
+        System.out.print("ID Image a récupérée : " + cmd.arguments[0]);
+        int idImage = Integer.parseInt(cmd.arguments[0].trim());
 
         String request = "RECUP IMAGE\n" + idImage + "\n";
         socketOut.write(request.getBytes("UTF-8"));
@@ -238,7 +266,7 @@ public class Client {
 
             System.out.println("Réception de l'image " + fileName + " (" + fileSize + " octets)");
 
-            File dir = new File("./images_recues");
+            File dir = new File(cmd.arguments[1]);
             if (!dir.exists()) dir.mkdirs();
             File outFile = new File(dir, fileName);
             FileOutputStream fos = new FileOutputStream(outFile);
