@@ -104,7 +104,7 @@ int recuperer_envoie_Image(int client_socket, int imageId) {
     unsigned char *data = NULL;
 
     if (recuperer_image(conn, imageId, &nom, &taille, &data) == 0) {
-        printf("ID : %d Image récupérée : %s (%ld octets)\n", imageId, nom, taille);
+        printf("ID : %d \nImage récupérée : %s (%ld octets)\n", imageId, nom, taille);
 
         // Créer un buffer pour envoyer entêtes + saut de ligne
         char header[512];

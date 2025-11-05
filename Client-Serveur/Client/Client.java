@@ -18,18 +18,23 @@ public class Client {
     public Thread listenerThread;
     public Thread senderThread;
     
-    // Constructeur, récupère Commande
+    // Constructeur
+    public Client() {
+        this.cmd = new Commande();
+    }
+    
+    // Récupère Commande
     public void traiterCommande(Commande cmd){
-        this.cmd = cmd;
+        // Crée une copie locale pour éviter que d’autres threads la modifient
+        this.cmd = new Commande();
+        for (int i = 0; i < cmd.arguments.length; i++) {
+            this.cmd.arguments[i] = cmd.arguments[i];
+        }
+        this.cmd.commande = cmd.commande;
     }
     
     public void nettoyerCommande(){
         cmd.commande = "";
-        
-        // Remplie de chaine de caractère vide
-        for (int i = 0; i < cmd.arguments.length; i++) {
-            cmd.arguments[i] = "";
-        }
     }
     
     public void seConnecter(boolean bloquant) {
@@ -123,8 +128,8 @@ public class Client {
                     continue;
                 }
 
-                System.out.println("\n[Serveur] " + response);
-                System.out.print("> ");
+                //System.out.println("\n[Serveur] " + response);
+                //System.out.print("> ");
 
                 if (response.contains("Connexion refusée")) {
                     seDeconnecter();
@@ -151,7 +156,7 @@ public class Client {
             while (connected) {
                 // Pause pour éviter que le processus boucle trop vite
                 if (cmd.commande.isEmpty()) {
-                    try { Thread.sleep(1000); } catch (InterruptedException e) { break; }
+                    try { Thread.sleep(10); } catch (InterruptedException e) { break; }
                     continue;
                 }
                 
@@ -170,7 +175,7 @@ public class Client {
                     continue;
                 }
 
-                if (cmd.commande.equalsIgnoreCase("recup image")) {
+                if (cmd.commande.equalsIgnoreCase("RECUP IMAGE")) {
                     envoyerDemandeRecupererImage();
                     nettoyerCommande();
                     System.out.print("> ");
@@ -182,6 +187,7 @@ public class Client {
                 if (connected == false) break;
                 
                 socketOut.write((cmd.commande + "\n").getBytes("UTF-8"));
+                nettoyerCommande();
                 socketOut.flush();
             }
         } catch (IOException e) {
@@ -195,10 +201,16 @@ public class Client {
     // -------------------------
     private void envoyerImage() {
         try {
-            System.out.print("ID de l'image envoyée : " + cmd.arguments[0]);
-            int idImage = Integer.parseInt(cmd.arguments[0].trim());
+            System.out.println("ID de l'image envoyée : " + cmd.arguments[0]);
+            int idImage;
+            try {
+                idImage = Integer.parseInt(cmd.arguments[0].trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Erreur : l'ID doit être un entier. Valeur reçue : " + cmd.arguments[0]);
+                return; // arrête la fonction
+            }
 
-            System.out.print("Chemin de l’image (.png) : " + cmd.arguments[1]);
+            System.out.println("Chemin de l’image (.png) : " + cmd.arguments[1]);
             String path = cmd.arguments[1].trim();  // tu peux demander à l'utilisateur
 
             File file = new File(path);
@@ -234,8 +246,14 @@ public class Client {
     // Envoie la commande de récupération
     // -------------------------
     private void envoyerDemandeRecupererImage() throws IOException {
-        System.out.print("ID Image a récupérée : " + cmd.arguments[0]);
-        int idImage = Integer.parseInt(cmd.arguments[0].trim());
+        System.out.println("ID Image a récupérée : " + cmd.arguments[0]);
+        int idImage;
+        try {
+            idImage = Integer.parseInt(cmd.arguments[0].trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Erreur : l'ID doit être un entier. Valeur reçue : " + cmd.arguments[0]);
+            return; // arrête la fonction
+        }
 
         String request = "RECUP IMAGE\n" + idImage + "\n";
         socketOut.write(request.getBytes("UTF-8"));
@@ -252,7 +270,8 @@ public class Client {
             baos.write(b);
         }
         if (baos.size() == 0 && b == -1) return null;
-        return baos.toString("UTF-8");
+        String line = baos.toString("UTF-8");
+        return line.replace("\r", ""); // <- enlève le \r s’il existe
     }
 
     // -------------------------
@@ -262,11 +281,18 @@ public class Client {
         try {
             int idRecu = Integer.parseInt(readLine());
             String fileName = readLine();
+            System.out.println("filename : " + fileName);
             long fileSize = Long.parseLong(readLine());
 
             System.out.println("Réception de l'image " + fileName + " (" + fileSize + " octets)");
 
-            File dir = new File(cmd.arguments[1]);
+            String folder = cmd.arguments[1];
+            if (folder == null || folder.isEmpty()) {
+                System.out.println("Erreur Nom du dossier null ou vide : " + folder);
+                System.out.println("Ecriture dans le dossier : ./images_recues_erreur");
+                folder = "./images_recues_erreur"; // dossier par défaut
+            }
+            File dir = new File(folder);
             if (!dir.exists()) dir.mkdirs();
             File outFile = new File(dir, fileName);
             FileOutputStream fos = new FileOutputStream(outFile);
@@ -285,7 +311,7 @@ public class Client {
             fos.close();
 
             if (totalRead == fileSize)
-                System.out.println("Image sauvegardée avec succès (" + totalRead + " octets)");
+                System.out.println("Image sauvegardée avec succès dans : " + folder + " (" + totalRead + " octets)");
             else
                 System.out.println("Image incomplète (" + totalRead + " / " + fileSize + " octets)");
 
