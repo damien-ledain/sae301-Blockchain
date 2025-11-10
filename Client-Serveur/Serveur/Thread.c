@@ -141,6 +141,14 @@ int recuperer_envoie_Image(int client_socket, int imageId) {
     }
 }
 
+int creerCarte(int client_socket, char idLine[64], char titreCarte[64], char pvLine[64], char atqLine[64], char rareteCarte[64], char descriptionCarte[64]){
+    // 
+    char data[256];
+    //snprintf(data, sizeof(data), "%s %s %s", message1, message2, message3);
+    
+    return 0;
+}
+
 
 // ========== THREAD CLIENT ==========
 
@@ -161,6 +169,11 @@ void* handle_client(void* arg) {
     char msg[64];
     snprintf(msg, sizeof(msg), "Ton ID est %d\n", myId);
     send(client_socket, msg, strlen(msg), 0);
+    
+    char message[64] = "RETURN ID\n";
+    send(client_socket, message, strlen(message), 0);
+    snprintf(message, sizeof(message), "%d", get_id_by_socket(client_socket));
+    send(client_socket, message, strlen(message), 0);
 
     char line[1024];
     while (1) {
@@ -175,6 +188,15 @@ void* handle_client(void* arg) {
             printf("Client %d a demandé à quitter.\n", myId);
             remove_client(myId);
             break;
+        }
+
+        // Détecter GET ID + Envoyer ID
+        if (strcmp(line, "GET ID") == 0) {
+            char message[64] = "RETURN ID\n";
+            send(client_socket, message, strlen(message), 0);
+            snprintf(message, sizeof(message), "%d", get_id_by_socket(client_socket));
+            send(client_socket, message, strlen(message), 0);
+            continue; // retour au début de la boucle
         }
 
         // Détecter IMAGE
@@ -203,6 +225,62 @@ void* handle_client(void* arg) {
             
             if (recuperer_envoie_Image(client_socket, idImage) < 0) {
                 printf("Erreur lors de la récupération de l'image\n");
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+
+        // Récupération arguments Creer Carte
+        if (strcmp(line, "CREER_CARTE") == 0) {
+            printf("Commande CREER_CARTE détectée\n");
+            
+            char idLine[64];
+            if (!read_line(client_socket, idLine, sizeof(idLine))) {
+                printf("Erreur lecture ID carte\n");
+                continue;
+            }
+
+            char titreCarte[64];
+            if (!read_line(client_socket, titreCarte, sizeof(titreCarte))) {
+                printf("Erreur lecture Titre carte\n");
+                continue;
+            }
+
+            char pvLine[64];
+            if (!read_line(client_socket, pvLine, sizeof(pvLine))) {
+                printf("Erreur lecture PV carte\n");
+                continue;
+            }
+
+            char atqLine[64];
+            if (!read_line(client_socket, atqLine, sizeof(atqLine))) {
+                printf("Erreur lecture ATQ carte\n");
+                continue;
+            }
+
+            char rareteCarte[64];
+            if (!read_line(client_socket, rareteCarte, sizeof(rareteCarte))) {
+                printf("Erreur lecture Titre carte\n");
+                continue;
+            }
+
+            char descriptionCarte[64];
+            if (!read_line(client_socket, descriptionCarte, sizeof(descriptionCarte))) {
+                printf("Erreur lecture Titre carte\n");
+                continue;
+            }
+            
+
+            printf("Info Creer Carte reçu :\n");
+            printf("ID : %s\n", idLine);
+            printf("Titre : %s\n", titreCarte);
+            printf("PV : %s\n", pvLine);
+            printf("ATQ : %s\n", atqLine);
+            printf("Rarete : %s\n", rareteCarte);
+            printf("Description : %s\n", descriptionCarte);
+            
+            if (creerCarte(client_socket, idLine, titreCarte, pvLine, atqLine, rareteCarte, descriptionCarte) < 0) {
+                printf("Erreur lors de la création de la carte\n");
                 continue;
             }
             continue; // retour au début de la boucle
@@ -247,7 +325,10 @@ void* command_listener(void* arg) {
     while (fgets(cmd, sizeof(cmd), stdin)) {
         cmd[strcspn(cmd, "\r\n")] = 0; // enlever \n
         
-        if (strcmp(cmd, "stop") == 0) {
+        if (strcmp(cmd, "ls") == 0) {
+            affichageDesCommandesServeur();
+        }
+        else if (strcmp(cmd, "stop") == 0) {
             if (checkConnection(conn) == 1) {fermerBDD(conn);}
             stopServeur();
         }
@@ -262,10 +343,7 @@ void* command_listener(void* arg) {
             printf("Entrez les données du bloc : ");
             if (fgets(data, sizeof(data), stdin)) {
                 data[strcspn(data, "\r\n")] = 0; // retirer \n
-                CreerBlocArgs* args = malloc(sizeof(CreerBlocArgs));
-                args->bc = bc;
-                strncpy(args->data, data, 256); // copie de data
-                creerThread(creerBloc, args); // Lancement de la création du bloc et de son thread
+                creerBloc(bc, data);
             } else {
                 printf("Erreur lors de la saisie des données du bloc.\n");
             }

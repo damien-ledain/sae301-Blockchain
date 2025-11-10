@@ -6,6 +6,7 @@ public class Client {
     public String host = "127.0.0.1";
     public int port = 65432;
     public boolean connected = false;
+    public int Id = 0;
     
     public Commande cmd;
     
@@ -99,7 +100,6 @@ public class Client {
         try{
           socketIn = socket.getInputStream();
           socketOut = socket.getOutputStream();
-          //console = new BufferedReader(new InputStreamReader(System.in));
 
           listenerThread = new Thread(() -> serveurListener());
           listenerThread.setDaemon(true);
@@ -122,14 +122,19 @@ public class Client {
                 String response = readLine();
                 if (response == null) break;
 
+                if (response.equalsIgnoreCase("RETURN ID")) {
+                    Id = Integer.parseInt(readLine());
+                    System.out.println("Id récupéré : " + Id);
+                }
+
                 if (response.equalsIgnoreCase("RECUP IMAGE")) {
                     recevoirImage();
                     System.out.print("> ");
                     continue;
                 }
 
-                //System.out.println("\n[Serveur] " + response);
-                //System.out.print("> ");
+                System.out.println("\n[Serveur] " + response);
+                System.out.print("> ");
 
                 if (response.contains("Connexion refusée")) {
                     seDeconnecter();
@@ -159,6 +164,13 @@ public class Client {
                     try { Thread.sleep(10); } catch (InterruptedException e) { break; }
                     continue;
                 }
+
+                // Avoir l'ID du client automatiquement
+                /* 
+                if(Id == 0){
+                    socketOut.write(("GET ID\n").getBytes("UTF-8"));
+                    socketOut.flush();
+                }*/
                 
                 if (cmd.commande == null || cmd.commande.equalsIgnoreCase("QUIT")) {
                     System.out.println("Fermeture du client...");
@@ -177,6 +189,13 @@ public class Client {
 
                 if (cmd.commande.equalsIgnoreCase("RECUP IMAGE")) {
                     envoyerDemandeRecupererImage();
+                    nettoyerCommande();
+                    System.out.print("> ");
+                    continue;
+                }
+
+                if (cmd.commande.equalsIgnoreCase("CREER_CARTE")) {
+                    envoyerDemandeCreerCarte();
                     nettoyerCommande();
                     System.out.print("> ");
                     continue;
@@ -281,7 +300,7 @@ public class Client {
         try {
             int idRecu = Integer.parseInt(readLine());
             String fileName = readLine();
-            System.out.println("filename : " + fileName);
+            System.out.println("ID " + idRecu + "filename : " + fileName);
             long fileSize = Long.parseLong(readLine());
 
             System.out.println("Réception de l'image " + fileName + " (" + fileSize + " octets)");
@@ -318,6 +337,21 @@ public class Client {
         } catch (IOException e) {
             System.out.println("Erreur lors de la réception de l'image : " + e.getMessage());
         }
+    }
+
+    private void envoyerDemandeCreerCarte() throws IOException{
+        String request = cmd.commande + "\n";
+
+        for(int k = 0; k<7; k++){
+            if(k != 4){ // Ne pas envoyer l'emplacement de la carte
+                request += cmd.arguments[k] + "\n";
+            }
+        }
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Creer Carte envoyée");
+        System.out.print("Requête : " + request);
     }
 }
 

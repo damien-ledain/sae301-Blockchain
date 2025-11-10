@@ -38,6 +38,23 @@ void stopServeur() {
     exit(0);
 }
 
+int get_id_by_socket(int socketClient) {
+    if (socketClient <= 0) return -1;
+
+    pthread_mutex_lock(&lock);
+
+    for (int i = 0; i < nbClients; i++) {
+        if (clients[i].socketClient == socketClient && clients[i].idClient > 0) {
+            int id = clients[i].idClient;
+            pthread_mutex_unlock(&lock);
+            return id;
+        }
+    }
+
+    pthread_mutex_unlock(&lock);
+    return -1;
+}
+
 int get_socket_by_id(int id) {
     pthread_mutex_lock(&lock);
     for (int i = 0; i < nbClients; i++) {
@@ -109,6 +126,22 @@ void remove_client(int id) {
     pthread_mutex_unlock(&lock);
 }
 
+// Commandes //
+void affichageDesCommandesServeur() {
+    printf("\n===== Commandes du serveur =====\n");
+
+    printf("  ls                     : Affiche les commandes serveurs\n");
+    printf("  stop                   : Arrête proprement le serveur\n");
+    printf("  show thread            : Affiche les threads actifs\n");
+    printf("  show Blockchain        : Affiche le contenu actuel de la Blockchain\n");
+    printf("  creer Bloc             : Crée un nouveau bloc dans la Blockchain\n");
+    printf("  connect BDD            : Établit la connexion à la base de données\n");
+    printf("  deconnect BDD          : Ferme la connexion à la base de données\n");
+    printf("  check connexion BDD    : Vérifie si la connexion à la base de données est active\n");
+
+    printf("================================\n\n");
+}
+
 // ========== MAIN SERVEUR ==========
 
 int main() {
@@ -135,6 +168,9 @@ int main() {
     
     // Créer Blockchain
     bc = creerBlockchain();
+
+    // Connexion automatique à la BDD
+    conn = connexionBDD();
 
     while (1) {
         // Nouvelle connexion client

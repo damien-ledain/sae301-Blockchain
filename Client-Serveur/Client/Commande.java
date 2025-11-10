@@ -12,3 +12,23 @@ public class Commande {
         }
     }
 }
+
+/* Description des commandes
+
+IMAGE :
+    arg0 = Id de l'image à envoyer
+    arg1 = Chemin de l'image
+
+RECUP IMAGE :
+    arg0 = Id de l'image à récupérer
+    arg1 = Chemin de où va se télécharger l'image
+
+CREER_CARTE :
+    arg0 = Id de la carte à creer
+    arg1 = Titre
+    arg2 = Pv
+    arg3 = Atq
+    arg4 = Chemin de l'image
+    arg5 = Rareté
+    arg6 = Description
+*/

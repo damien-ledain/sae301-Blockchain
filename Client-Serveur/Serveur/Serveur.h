@@ -26,9 +26,11 @@ extern pthread_t command_thread;
 
 // Fonctions accessibles ailleurs
 void stopServeur();
+int get_id_by_socket(int socketClient);
 int get_socket_by_id(int id);
 int get_free_id();
 void remove_client(int id);
+void affichageDesCommandesServeur();
 
 #endif
 

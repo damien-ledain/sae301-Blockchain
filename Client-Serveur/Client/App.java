@@ -1,5 +1,5 @@
 import java.io.*;
-import java.net.*;
+//import java.net.*;
 
 public class App {
     public static void main(String[] args) {
@@ -33,6 +33,24 @@ public class App {
                 cmd.commande = "RECUP IMAGE";
                 cmd.arguments[0] = arg_temp;
                 cmd.arguments[1] = "images_recues";
+                client.traiterCommande(cmd);
+                continue;
+            }
+
+            if (message.equalsIgnoreCase("get id")) {
+                System.out.println("Votre ID : " + client.Id);
+                continue;
+            }
+
+            if (message.equalsIgnoreCase("creer carte")) {
+                cmd.commande = "CREER_CARTE";
+                cmd.arguments[0] = "51";
+                cmd.arguments[1] = "Titre";
+                cmd.arguments[2] = "69";
+                cmd.arguments[3] = "120";
+                cmd.arguments[4] = "./images_a_envoyer/MarioPied.png";
+                cmd.arguments[5] = Rarete.CREATEUR.toString();
+                cmd.arguments[6] = "Description";
                 client.traiterCommande(cmd);
                 continue;
             }
