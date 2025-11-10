@@ -135,6 +135,7 @@ void affichageDesCommandesServeur() {
     printf("  show thread            : Affiche les threads actifs\n");
     printf("  show Blockchain        : Affiche le contenu actuel de la Blockchain\n");
     printf("  creer Bloc             : Crée un nouveau bloc dans la Blockchain\n");
+    printf("  verify Blockchain      : Vérifie si la Blockchain est valide\n");
     printf("  connect BDD            : Établit la connexion à la base de données\n");
     printf("  deconnect BDD          : Ferme la connexion à la base de données\n");
     printf("  check connexion BDD    : Vérifie si la connexion à la base de données est active\n");

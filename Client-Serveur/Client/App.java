@@ -22,7 +22,9 @@ public class App {
                 arg_temp = console.readLine();
                 cmd.commande = "IMAGE";
                 cmd.arguments[0] = arg_temp;
-                cmd.arguments[1] = "./images_a_envoyer/MarioPied.png";
+                System.out.print("Nom de l'image à envoyée (avec extension) : ");
+                arg_temp = console.readLine();
+                cmd.arguments[1] = "./images_a_envoyer/" + arg_temp;
                 client.traiterCommande(cmd);
                 continue;
             }
@@ -39,6 +41,7 @@ public class App {
 
             if (message.equalsIgnoreCase("get id")) {
                 System.out.println("Votre ID : " + client.Id);
+                System.out.print("> ");
                 continue;
             }
 
@@ -48,7 +51,9 @@ public class App {
                 cmd.arguments[1] = "Titre";
                 cmd.arguments[2] = "69";
                 cmd.arguments[3] = "120";
-                cmd.arguments[4] = "./images_a_envoyer/MarioPied.png";
+                System.out.print("Nom de l'image de la carte (avec extension) : ");
+                arg_temp = console.readLine();
+                cmd.arguments[4] = "./images_a_envoyer/" + arg_temp;
                 cmd.arguments[5] = Rarete.CREATEUR.toString();
                 cmd.arguments[6] = "Description";
                 client.traiterCommande(cmd);

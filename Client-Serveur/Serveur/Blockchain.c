@@ -1,5 +1,6 @@
 // Blockchain.c
 #include "Blockchain.h"
+#include "Serveur.h"
 #include "Thread.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -68,10 +69,12 @@ Blockchain* creerBlockchain() {
 
 // Création du thread pour créer un nouveau bloc
 void creerBloc(Blockchain* bc, char data[256]){
+    pthread_mutex_lock(&lock);
     CreerBlocArgs* args = malloc(sizeof(CreerBlocArgs));
     args->bc = bc;
     strncpy(args->data, data, 256); // copie de data
     creerThread(creerBlocDansThread, args); // Lancement de la création du bloc et de son thread
+    pthread_mutex_unlock(&lock);
 }
 
 // Création d’un nouveau bloc dans le thread

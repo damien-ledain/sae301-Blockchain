@@ -84,7 +84,7 @@ int traiter_Image(int client_socket) {
     printf("ID : %d Image reçue: %s (%ld octets)\n", idImage, fileName, fileSize);
 
     // Ici tu peux faire l'INSERT BYTEA avec fileName et fileData
-    if(inserer_image_simple(conn, idImage, fileName, fileSize, fileData) < 0){
+    if(insererImageBDD(conn, idImage, fileName, fileSize, fileData) < 0){
         char err[] = "Erreur insertion image\n";
         send(client_socket, err, strlen(err), 0);
     }
@@ -141,10 +141,12 @@ int recuperer_envoie_Image(int client_socket, int imageId) {
     }
 }
 
-int creerCarte(int client_socket, char idLine[64], char titreCarte[64], char pvLine[64], char atqLine[64], char rareteCarte[64], char descriptionCarte[64]){
-    // 
+int creerCarte(int idClient, int client_socket, char idLine[64], char titreCarte[64], char pvLine[64], char atqLine[64], char rareteCarte[64], char descriptionCarte[64]){
+    // Ajout de l'action creer carte dans la Blockchain
     char data[256];
-    //snprintf(data, sizeof(data), "%s %s %s", message1, message2, message3);
+    snprintf(data, sizeof(data), "CREER_CARTE %d %s %s %s %s %s %s", idClient, idLine, titreCarte, pvLine, atqLine, rareteCarte, descriptionCarte);
+    creerBloc(bc, data);
+    
     
     return 0;
 }
@@ -165,14 +167,14 @@ void* handle_client(void* arg) {
     nbClients++;
     pthread_mutex_unlock(&lock);
 
-    // Envoyer l'ID au client
+    // Affiche l'ID du client
     char msg[64];
     snprintf(msg, sizeof(msg), "Ton ID est %d\n", myId);
     send(client_socket, msg, strlen(msg), 0);
-    
+    // Envoie l'ID du client pour qu'il le récupère
     char message[64] = "RETURN ID\n";
     send(client_socket, message, strlen(message), 0);
-    snprintf(message, sizeof(message), "%d", get_id_by_socket(client_socket));
+    snprintf(message, sizeof(message), "%d\n", myId);
     send(client_socket, message, strlen(message), 0);
 
     char line[1024];
@@ -188,15 +190,6 @@ void* handle_client(void* arg) {
             printf("Client %d a demandé à quitter.\n", myId);
             remove_client(myId);
             break;
-        }
-
-        // Détecter GET ID + Envoyer ID
-        if (strcmp(line, "GET ID") == 0) {
-            char message[64] = "RETURN ID\n";
-            send(client_socket, message, strlen(message), 0);
-            snprintf(message, sizeof(message), "%d", get_id_by_socket(client_socket));
-            send(client_socket, message, strlen(message), 0);
-            continue; // retour au début de la boucle
         }
 
         // Détecter IMAGE
@@ -270,7 +263,7 @@ void* handle_client(void* arg) {
                 continue;
             }
             
-
+            /* Affiche Données récoltées
             printf("Info Creer Carte reçu :\n");
             printf("ID : %s\n", idLine);
             printf("Titre : %s\n", titreCarte);
@@ -278,11 +271,12 @@ void* handle_client(void* arg) {
             printf("ATQ : %s\n", atqLine);
             printf("Rarete : %s\n", rareteCarte);
             printf("Description : %s\n", descriptionCarte);
-            
-            if (creerCarte(client_socket, idLine, titreCarte, pvLine, atqLine, rareteCarte, descriptionCarte) < 0) {
+            */
+            if (creerCarte(myId ,client_socket, idLine, titreCarte, pvLine, atqLine, rareteCarte, descriptionCarte) < 0) {
                 printf("Erreur lors de la création de la carte\n");
                 continue;
             }
+            
             continue; // retour au début de la boucle
         }
 
@@ -347,6 +341,9 @@ void* command_listener(void* arg) {
             } else {
                 printf("Erreur lors de la saisie des données du bloc.\n");
             }
+        }
+        else if (strcmp(cmd, "verify Blockchain") == 0) {
+            verificationBlockchain(bc);
         }
         else if (strcmp(cmd, "connect BDD") == 0) {
             conn = connexionBDD();

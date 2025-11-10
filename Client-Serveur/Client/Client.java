@@ -124,7 +124,7 @@ public class Client {
 
                 if (response.equalsIgnoreCase("RETURN ID")) {
                     Id = Integer.parseInt(readLine());
-                    System.out.println("Id récupéré : " + Id);
+                    continue;
                 }
 
                 if (response.equalsIgnoreCase("RECUP IMAGE")) {
@@ -165,12 +165,12 @@ public class Client {
                     continue;
                 }
 
-                // Avoir l'ID du client automatiquement
-                /* 
+
+                // Afficher ID
                 if(Id == 0){
                     socketOut.write(("GET ID\n").getBytes("UTF-8"));
                     socketOut.flush();
-                }*/
+                }
                 
                 if (cmd.commande == null || cmd.commande.equalsIgnoreCase("QUIT")) {
                     System.out.println("Fermeture du client...");
@@ -181,7 +181,7 @@ public class Client {
                 
                 if (cmd.commande.equalsIgnoreCase("IMAGE")) {
                     // on passe socket et console, on récupère OutputStream à l'intérieur
-                    envoyerImage();
+                    envoyerImage(Integer.parseInt(cmd.arguments[0]), cmd.arguments[1]);
                     nettoyerCommande();
                     System.out.print("> ");
                     continue;
@@ -195,6 +195,11 @@ public class Client {
                 }
 
                 if (cmd.commande.equalsIgnoreCase("CREER_CARTE")) {
+                    // if test pour que on envoie pas d'image si le path de l'image est none pour évitter erreur
+                    if(!cmd.arguments[4].equalsIgnoreCase("./images_a_envoyer/none")){
+                        envoyerImage(Integer.parseInt(cmd.arguments[0]), cmd.arguments[4]);
+                    }
+                    
                     envoyerDemandeCreerCarte();
                     nettoyerCommande();
                     System.out.print("> ");
@@ -204,6 +209,7 @@ public class Client {
                 // Arrête l'exécution du thread si déconnecté 
                 // avant envoie de message pour éviter l'erreur
                 if (connected == false) break;
+
                 
                 socketOut.write((cmd.commande + "\n").getBytes("UTF-8"));
                 nettoyerCommande();
@@ -218,23 +224,13 @@ public class Client {
     // -------------------------
     // Envoie une image au serveur
     // -------------------------
-    private void envoyerImage() {
+    private void envoyerImage(int idImage, String pathImage) {
         try {
-            System.out.println("ID de l'image envoyée : " + cmd.arguments[0]);
-            int idImage;
-            try {
-                idImage = Integer.parseInt(cmd.arguments[0].trim());
-            } catch (NumberFormatException e) {
-                System.out.println("Erreur : l'ID doit être un entier. Valeur reçue : " + cmd.arguments[0]);
-                return; // arrête la fonction
-            }
+            System.out.println("Image à envoyée : ID: " + idImage + " path : " + cmd.arguments[1]);
 
-            System.out.println("Chemin de l’image (.png) : " + cmd.arguments[1]);
-            String path = cmd.arguments[1].trim();  // tu peux demander à l'utilisateur
-
-            File file = new File(path);
+            File file = new File(pathImage);
             if (!file.exists()) {
-                System.out.println("Fichier non trouvé : " + path);
+                System.out.println("Fichier non trouvé : " + pathImage);
                 return;
             }
 

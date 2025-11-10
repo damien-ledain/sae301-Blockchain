@@ -79,7 +79,7 @@ void requeteBDD(PGconn *conn, const char *requete) {
     PQclear(res);
 }
 
-int inserer_image_simple(PGconn *conn, int idImage, const char *fileName, long fileSize, unsigned char *fileData) {
+int insererImageBDD(PGconn *conn, int idImage, const char *fileName, long fileSize, unsigned char *fileData) {
     if (checkConnection(conn) != 1) {
         printf("Problème de connexion BDD\n");
         return -1;
@@ -102,7 +102,7 @@ int inserer_image_simple(PGconn *conn, int idImage, const char *fileName, long f
     }
 
     snprintf(requete, escapedLen + 512,
-        "INSERT INTO Test_Image (id, nom, taille, data) VALUES (%d, '%s', %ld, '%s');",
+        "INSERT INTO Image (id, nom, taille, data) VALUES (%d, '%s', %ld, '%s');",
         idImage, fileName, fileSize, escapedData);
 
     // Exécuter la requête
