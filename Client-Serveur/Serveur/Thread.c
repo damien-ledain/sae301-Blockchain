@@ -209,6 +209,11 @@ int creerCarte(int idClient, int client_socket){
     printf("Carte insérée dans la BDD\n");
 
     // Ajout de l'association Joueur<->Carte dans Collection de la BDD
+    if(ajouterCollectionDansBDD(conn, idLine, idClient) < 0){
+        printf("Erreur insertion collection dans BDD\n");
+        return -1;
+    }
+    printf("Association Joueur<->Carte insérée dans la BDD\n");
 
     // Création du bloc creer carte
     char data[256];
@@ -217,10 +222,20 @@ int creerCarte(int idClient, int client_socket){
     newBlock = creerBloc(bc, data);
     
     // Ajout du Bloc de l'action creer carte dans la BDD
-    ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash);
+    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
+        printf("Erreur insertion bloc dans BDD\n");
+        return -1;
+    }
     printf("Bloc creerCarte inséré dans la BDD\n");
 
     // Ajout l'Action creer carte dans la BDD
+    char typeAction[20];
+    snprintf(typeAction, sizeof(typeAction), "CREER_CARTE");
+    if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, idClient, idClient) < 0){
+        printf("Erreur insertion action dans BDD\n");
+        return -1;
+    }
+    printf("Action insérée dans la BDD\n");
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);

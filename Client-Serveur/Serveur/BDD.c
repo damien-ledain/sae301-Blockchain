@@ -193,7 +193,7 @@ int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, 
 int ajouterBlocDansBDD(PGconn *conn, int idBloc, time_t timestamp, char data[256], char prevHash[65], int nonce, char hash[65]) {
     char requete[256];
     snprintf(requete, sizeof(requete), "INSERT INTO Bloc VALUES (%d, %ld, '%s', '%s', %d, '%s')"
-                                                                , idBloc, timestamp, data, prevHash, nonce, hash);
+                                        ,idBloc, timestamp, data, prevHash, nonce, hash);
 
     return requeteBDD(conn, requete);
 }
@@ -201,7 +201,23 @@ int ajouterBlocDansBDD(PGconn *conn, int idBloc, time_t timestamp, char data[256
 int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char atqCarte[64], char descriptionCarte[64], char pvCarte[64], char rareteCarte[64], char etatCarte[64], char idClient[64], char idImage[64]) {
     char requete[256];
     snprintf(requete, sizeof(requete), "INSERT INTO Carte VALUES (%s, '%s', %s, '%s', %s, '%s', '%s', %s, %s)"
-                                                                , idCarte, titreCarte, atqCarte, descriptionCarte, pvCarte, rareteCarte, etatCarte, idClient, idImage);
+                                        ,idCarte, titreCarte, atqCarte, descriptionCarte, pvCarte, rareteCarte, etatCarte, idClient, idImage);
+
+    return requeteBDD(conn, requete);
+}
+
+int ajouterCollectionDansBDD(PGconn *conn, char idLine[64], int idClient){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "INSERT INTO Collection VALUES (%s, %d)"
+                                        ,idLine, idClient);
+
+    return requeteBDD(conn, requete);
+}
+
+int ajouterActionDansBDD(PGconn *conn, char typeAction[20], char data[256], int idBloc, int joueurSource, int joueurCible){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "INSERT INTO Action (type_action, data, id_bloc, joueur_source, joueur_cible) VALUES ('%s', '%s', %d, %d, %d)"
+                                        ,typeAction, data, idBloc, joueurSource, joueurCible);
 
     return requeteBDD(conn, requete);
 }
