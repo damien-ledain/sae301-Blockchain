@@ -7,16 +7,17 @@
 // Fonctions principales
 PGconn* connexionBDD();
 void afficheBDD(PGconn *conn);
-void requeteBDD(PGconn *conn, const char *requete);
+int requeteBDD(PGconn *conn, const char *requete);
 int insererImageBDD(PGconn *conn, int idImage, const char *fileName, long fileSize, unsigned char *fileData);
 int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, unsigned char **fileData);
+int ajouterBlocDansBDD(PGconn *conn);
+int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char atqCarte[64], char descriptionCarte[64], char pvCarte[64], char rareteCarte[64], char etatCarte[64], char idClient[64], char idImage[64]);
 void viderBDD(PGconn *conn);
 void fermerBDD(PGconn *conn);
 int checkConnection(PGconn *conn);
 
 // Fonctions encore vides
 void recupererBlochain();
-void creerCarteDansBDD();
 void echangerCarteDansBDD();
 void combattreCarteDansBDD();
 

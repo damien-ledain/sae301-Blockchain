@@ -141,12 +141,72 @@ int recuperer_envoie_Image(int client_socket, int imageId) {
     }
 }
 
-int creerCarte(int idClient, int client_socket, char idLine[64], char titreCarte[64], char pvLine[64], char atqLine[64], char rareteCarte[64], char descriptionCarte[64]){
+int creerCarte(int idClient, int client_socket){
+    // Récupération des données de la Carte
+    char idLine[64];
+    if (!read_line(client_socket, idLine, sizeof(idLine))) {
+        printf("Erreur lecture ID carte\n");
+        return -1;
+    }
+
+    char titreCarte[64];
+    if (!read_line(client_socket, titreCarte, sizeof(titreCarte))) {
+        printf("Erreur lecture Titre carte\n");
+        return -1;
+    }
+
+    char pvLine[64];
+    if (!read_line(client_socket, pvLine, sizeof(pvLine))) {
+        printf("Erreur lecture PV carte\n");
+        return -1;
+    }
+
+    char atqLine[64];
+    if (!read_line(client_socket, atqLine, sizeof(atqLine))) {
+        printf("Erreur lecture ATQ carte\n");
+        return -1;
+    }
+
+    char rareteCarte[64];
+    if (!read_line(client_socket, rareteCarte, sizeof(rareteCarte))) {
+        printf("Erreur lecture Titre carte\n");
+        return -1;
+    }
+
+    char descriptionCarte[64];
+    if (!read_line(client_socket, descriptionCarte, sizeof(descriptionCarte))) {
+        printf("Erreur lecture Titre carte\n");
+        return -1;
+    }
+
+    char idClientStr[64];
+    snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
+
+    char etatCarte[64] = "Jouable";
+
+    printf("Données récupérées\n");
+    
+    /* Affiche Données récoltées
+    printf("Info Creer Carte reçu :\n");
+    printf("ID : %s\n", idLine);
+    printf("Titre : %s\n", titreCarte);
+    printf("PV : %s\n", pvLine);
+    printf("ATQ : %s\n", atqLine);
+    printf("Rarete : %s\n", rareteCarte);
+    printf("Description : %s\n", descriptionCarte);*/
+
+    // Ajout de la Carte dans la BDD
+    if(creerCarteDansBDD(conn, idLine, titreCarte, atqLine, descriptionCarte, pvLine, rareteCarte, etatCarte, idClientStr, idLine) < 0){
+        printf("Erreur insertion carte dans BDD\n");
+        return -1;
+    }
+    printf("Carte insérée dans la BDD\n");
+    
     // Ajout de l'action creer carte dans la Blockchain
     char data[256];
     snprintf(data, sizeof(data), "CREER_CARTE %d %s %s %s %s %s %s", idClient, idLine, titreCarte, pvLine, atqLine, rareteCarte, descriptionCarte);
     creerBloc(bc, data);
-    
+    printf("Bloc creerCarte créé\n");
     
     return 0;
 }
@@ -227,52 +287,7 @@ void* handle_client(void* arg) {
         if (strcmp(line, "CREER_CARTE") == 0) {
             printf("Commande CREER_CARTE détectée\n");
             
-            char idLine[64];
-            if (!read_line(client_socket, idLine, sizeof(idLine))) {
-                printf("Erreur lecture ID carte\n");
-                continue;
-            }
-
-            char titreCarte[64];
-            if (!read_line(client_socket, titreCarte, sizeof(titreCarte))) {
-                printf("Erreur lecture Titre carte\n");
-                continue;
-            }
-
-            char pvLine[64];
-            if (!read_line(client_socket, pvLine, sizeof(pvLine))) {
-                printf("Erreur lecture PV carte\n");
-                continue;
-            }
-
-            char atqLine[64];
-            if (!read_line(client_socket, atqLine, sizeof(atqLine))) {
-                printf("Erreur lecture ATQ carte\n");
-                continue;
-            }
-
-            char rareteCarte[64];
-            if (!read_line(client_socket, rareteCarte, sizeof(rareteCarte))) {
-                printf("Erreur lecture Titre carte\n");
-                continue;
-            }
-
-            char descriptionCarte[64];
-            if (!read_line(client_socket, descriptionCarte, sizeof(descriptionCarte))) {
-                printf("Erreur lecture Titre carte\n");
-                continue;
-            }
-            
-            /* Affiche Données récoltées
-            printf("Info Creer Carte reçu :\n");
-            printf("ID : %s\n", idLine);
-            printf("Titre : %s\n", titreCarte);
-            printf("PV : %s\n", pvLine);
-            printf("ATQ : %s\n", atqLine);
-            printf("Rarete : %s\n", rareteCarte);
-            printf("Description : %s\n", descriptionCarte);
-            */
-            if (creerCarte(myId ,client_socket, idLine, titreCarte, pvLine, atqLine, rareteCarte, descriptionCarte) < 0) {
+            if (creerCarte(myId ,client_socket) < 0) {
                 printf("Erreur lors de la création de la carte\n");
                 continue;
             }

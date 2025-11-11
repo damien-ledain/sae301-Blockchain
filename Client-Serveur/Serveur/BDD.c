@@ -61,10 +61,10 @@ void afficheBDD(PGconn *conn) {
     PQclear(res);
 }
 
-void requeteBDD(PGconn *conn, const char *requete) {
+int requeteBDD(PGconn *conn, const char *requete) {
     if(checkConnection(conn) != 1) {
         printf("Problème de connexion BDD\n");
-        return;
+        return - 1;
     }
     
     PGresult *res = PQexec(conn, requete);
@@ -72,11 +72,10 @@ void requeteBDD(PGconn *conn, const char *requete) {
     if (PQresultStatus(res) != PGRES_COMMAND_OK && PQresultStatus(res) != PGRES_TUPLES_OK) {
         fprintf(stderr, "Erreur dans la requête : %s\n", PQerrorMessage(conn));
         PQclear(res);
-        return;
+        return -1;
     }
-
-    printf("Requête exécutée avec succès.\n");
     PQclear(res);
+    return 0;
 }
 
 int insererImageBDD(PGconn *conn, int idImage, const char *fileName, long fileSize, unsigned char *fileData) {
@@ -175,6 +174,17 @@ int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, 
     return 0;
 }
 
+int ajouterBlocDansBDD(PGconn *conn) {
+
+}
+
+int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char atqCarte[64], char descriptionCarte[64], char pvCarte[64], char rareteCarte[64], char etatCarte[64], char idClient[64], char idImage[64]) {
+    char requete[256];
+    snprintf(requete, sizeof(requete), "INSERT INTO Carte VALUES (%s, '%s', %s, '%s', %s, '%s', '%s', %s, %s)"
+                                                                , idCarte, titreCarte, atqCarte, descriptionCarte, pvCarte, rareteCarte, etatCarte, idClient, idImage);
+
+    return requeteBDD(conn, requete);
+}
 
 void viderBDD(PGconn *conn) {
     if(checkConnection(conn) != 1) {
@@ -222,7 +232,6 @@ int checkConnection(PGconn *conn) {
 
 // Fonctions à venir
 void recupererBlochain() {}
-void creerCarteDansBDD() {}
 void echangerCarteDansBDD() {}
 void combattreCarteDansBDD() {}
 

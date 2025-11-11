@@ -47,7 +47,9 @@ public class App {
 
             if (message.equalsIgnoreCase("creer carte")) {
                 cmd.commande = "CREER_CARTE";
-                cmd.arguments[0] = "51";
+                System.out.print("Id de l'image à récupérée : ");
+                arg_temp = console.readLine();
+                cmd.arguments[0] = arg_temp;
                 cmd.arguments[1] = "Titre";
                 cmd.arguments[2] = "69";
                 cmd.arguments[3] = "120";
