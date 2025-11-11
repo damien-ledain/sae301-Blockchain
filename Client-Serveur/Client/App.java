@@ -47,17 +47,20 @@ public class App {
 
             if (message.equalsIgnoreCase("creer carte")) {
                 cmd.commande = "CREER_CARTE";
-                System.out.print("Id de l'image à récupérée : ");
+                System.out.print("Id de la carte : ");
                 arg_temp = console.readLine();
                 cmd.arguments[0] = arg_temp;
                 cmd.arguments[1] = "Titre";
                 cmd.arguments[2] = "69";
                 cmd.arguments[3] = "120";
+                System.out.print("Id de l'image : ");
+                arg_temp = console.readLine();
+                cmd.arguments[4] = arg_temp;
                 System.out.print("Nom de l'image de la carte (avec extension) : ");
                 arg_temp = console.readLine();
-                cmd.arguments[4] = "./images_a_envoyer/" + arg_temp;
-                cmd.arguments[5] = Rarete.CREATEUR.toString();
-                cmd.arguments[6] = "Description";
+                cmd.arguments[5] = "./images_a_envoyer/" + arg_temp;
+                cmd.arguments[6] = Rarete.CREATEUR.toString();
+                cmd.arguments[7] = "Description";
                 client.traiterCommande(cmd);
                 continue;
             }

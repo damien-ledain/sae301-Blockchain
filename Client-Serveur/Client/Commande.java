@@ -28,7 +28,8 @@ CREER_CARTE :
     arg1 = Titre
     arg2 = Pv
     arg3 = Atq
-    arg4 = Chemin de l'image
-    arg5 = Rareté
-    arg6 = Description
+    arg4 = Id de l'image
+    arg5 = Chemin de l'image
+    arg6 = Rareté
+    arg7 = Description
 */

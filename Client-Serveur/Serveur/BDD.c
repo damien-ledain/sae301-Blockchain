@@ -78,6 +78,22 @@ int requeteBDD(PGconn *conn, const char *requete) {
     return 0;
 }
 
+PGresult * requeteBDDReturnPGresult(PGconn *conn, const char *requete) {
+    if(checkConnection(conn) != 1) {
+        printf("Problème de connexion BDD\n");
+        return NULL;
+    }
+    
+    PGresult *res = PQexec(conn, requete);
+
+    if (PQresultStatus(res) != PGRES_COMMAND_OK && PQresultStatus(res) != PGRES_TUPLES_OK) {
+        fprintf(stderr, "Erreur dans la requête : %s\n", PQerrorMessage(conn));
+        PQclear(res);
+        return NULL;
+    }
+    return res;
+}
+
 int insererImageBDD(PGconn *conn, int idImage, const char *fileName, long fileSize, unsigned char *fileData) {
     if (checkConnection(conn) != 1) {
         printf("Problème de connexion BDD\n");
@@ -174,8 +190,12 @@ int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, 
     return 0;
 }
 
-int ajouterBlocDansBDD(PGconn *conn) {
+int ajouterBlocDansBDD(PGconn *conn, int idBloc, time_t timestamp, char data[256], char prevHash[65], int nonce, char hash[65]) {
+    char requete[256];
+    snprintf(requete, sizeof(requete), "INSERT INTO Bloc VALUES (%d, %ld, '%s', '%s', %d, '%s')"
+                                                                , idBloc, timestamp, data, prevHash, nonce, hash);
 
+    return requeteBDD(conn, requete);
 }
 
 int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char atqCarte[64], char descriptionCarte[64], char pvCarte[64], char rareteCarte[64], char etatCarte[64], char idClient[64], char idImage[64]) {
@@ -184,24 +204,6 @@ int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char 
                                                                 , idCarte, titreCarte, atqCarte, descriptionCarte, pvCarte, rareteCarte, etatCarte, idClient, idImage);
 
     return requeteBDD(conn, requete);
-}
-
-void viderBDD(PGconn *conn) {
-    if(checkConnection(conn) != 1) {
-        printf("Problème de connexion BDD\n");
-        return;
-    }
-    
-    PGresult *res = PQexec(conn, "DELETE FROM personne;");
-
-    if (PQresultStatus(res) != PGRES_COMMAND_OK) {
-        fprintf(stderr, "Erreur lors de la suppression : %s\n", PQerrorMessage(conn));
-        PQclear(res);
-        return;
-    }
-
-    printf("Table 'personne' vidée avec succès.\n");
-    PQclear(res);
 }
 
 void fermerBDD(PGconn *conn) {
@@ -227,6 +229,19 @@ int checkConnection(PGconn *conn) {
         // Problème de connection
         return -2;
     }
+    return 0;
+}
+
+int viderBDD(PGconn *conn){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "DELETE FROM Collection; DELETE FROM Carte; DELETE FROM Action; DELETE FROM Bloc;");
+
+    if(requeteBDD(conn, requete) < 0){
+        printf("Erreur dans les suppressions des lignesde la BDD\n");
+        return -1;
+    }
+
+    printf("Suppressions des lignes de la BDD réussis\n");
     return 0;
 }
 

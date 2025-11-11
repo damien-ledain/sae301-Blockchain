@@ -139,6 +139,7 @@ void affichageDesCommandesServeur() {
     printf("  connect BDD            : Établit la connexion à la base de données\n");
     printf("  deconnect BDD          : Ferme la connexion à la base de données\n");
     printf("  check connexion BDD    : Vérifie si la connexion à la base de données est active\n");
+    printf("  vide BDD               : Suprime les attributs de Bloc, Action, Carte et Collection\n");
 
     printf("================================\n\n");
 }
@@ -167,11 +168,33 @@ int main() {
 
     command_thread = creerThread(command_listener, NULL);
     
+    // Connexion automatique à la BDD
+    conn = connexionBDD();
+    
     // Créer Blockchain
     bc = creerBlockchain();
 
-    // Connexion automatique à la BDD
-    conn = connexionBDD();
+    // Vérifie si la Blockchain de la BDD est vide
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT * FROM Bloc");
+    PGresult *res = requeteBDDReturnPGresult(conn, requete);
+    if(!res){
+        printf("Problème Blockchain de la BDD\n");
+    }
+    else{
+        int nbLignes = PQntuples(res);
+        if(nbLignes == 0){ // La Blochchain est vide (cold start)
+            // Ajout du bloc Genesis
+            Block* Genesis = bc->head;
+            ajouterBlocDansBDD(conn, Genesis->index, Genesis->timestamp, Genesis->data, Genesis->prevHash, Genesis->nonce, Genesis->hash);
+        }
+        else{
+            // Récupération de la Blockchain via la BDD (hot start)
+        }
+    }
+
+    PQclear(res);
+    
 
     while (1) {
         // Nouvelle connexion client

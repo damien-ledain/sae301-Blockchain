@@ -67,40 +67,72 @@ Blockchain* creerBlockchain() {
     return bc;
 }
 
-// Création du thread pour créer un nouveau bloc
-void creerBloc(Blockchain* bc, char data[256]){
-    pthread_mutex_lock(&lock);
+// Crée un Bloc et le renvoie
+Block* creerBloc(Blockchain* bc, char data[256]) {
+    pthread_t thread;
     CreerBlocArgs* args = malloc(sizeof(CreerBlocArgs));
+
     args->bc = bc;
-    strncpy(args->data, data, 256); // copie de data
-    creerThread(creerBlocDansThread, args); // Lancement de la création du bloc et de son thread
-    pthread_mutex_unlock(&lock);
+    strncpy(args->data, data, 256);
+    args->data[255] = '\0';
+    args->result = NULL;
+
+    // Lancement du thread
+    pthread_create(&thread, NULL, creerBlocDansThread, args);
+    pthread_join(thread, NULL);
+
+    Block* createdBlock = args->result;
+    free(args);
+
+    return createdBlock;
 }
 
-// Création d’un nouveau bloc dans le thread
+// Fonction thread pour créer le bloc
 void* creerBlocDansThread(void* arg) {
-    // Récupérations des arguments
     CreerBlocArgs* args = (CreerBlocArgs*)arg;
-    Blockchain* bc = args->bc;
-    
+
     Block* newBlock = malloc(sizeof(Block));
     if (!newBlock) return NULL;
 
-    newBlock->index = bc->length;
+    // Remplissage du bloc
+    newBlock->index = args->bc->length;
     newBlock->timestamp = time(NULL);
-    strncpy(newBlock->data, args->data, sizeof(newBlock->data) - 1);
-    newBlock->data[sizeof(newBlock->data) - 1] = '\0';
-    strncpy(newBlock->prevHash, bc->tail->hash, sizeof(newBlock->prevHash) - 1);
-    newBlock->prevHash[sizeof(newBlock->prevHash) - 1] = '\0';
+    strncpy(newBlock->data, args->data, 256);
+    newBlock->data[255] = '\0';
+
+    strcpy(newBlock->prevHash, args->bc->tail->hash);
     newBlock->nonce = 0;
-    minerBloc(newBlock);
+
+    minerBloc(newBlock); // Génère le hash
+
     newBlock->next = NULL;
 
-    bc->tail->next = newBlock;
-    bc->tail = newBlock;
+    // Mettre le bloc en résultat
+    args->result = newBlock;
+
+    return NULL;
+}
+
+// Insérer le bloc dans la Blockchain
+void insererBlocDansBlockchain(Blockchain* bc, Block* bloc) {
+    pthread_mutex_lock(&lock);
+
+    // Si la blockchain est vide
+    if (bc->head == NULL) {
+        bc->head = bloc;
+        bc->tail = bloc;
+        bloc->index = 0;
+        strcpy(bloc->prevHash, "0");
+    } else {
+        bloc->index = bc->length;
+        strncpy(bloc->prevHash, bc->tail->hash, 65);
+        bc->tail->next = bloc;
+        bc->tail = bloc;
+    }
+
     bc->length++;
-    
-    free(args);
+
+    pthread_mutex_unlock(&lock);
 }
 
 // Vérifie la validité de la blockchain

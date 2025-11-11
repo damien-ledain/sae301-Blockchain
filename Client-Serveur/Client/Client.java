@@ -195,9 +195,10 @@ public class Client {
                 }
 
                 if (cmd.commande.equalsIgnoreCase("CREER_CARTE")) {
-                    // if test pour que on envoie pas d'image si le path de l'image est none pour évitter erreur
-                    if(!cmd.arguments[4].equalsIgnoreCase("./images_a_envoyer/none")){
-                        envoyerImage(Integer.parseInt(cmd.arguments[0]), cmd.arguments[4]);
+                    // Si c'est une nouvelle image est utilisé que celles du jeu (id > 50)
+                    // Et que le nom de l'image n'est pas None (pour les Test)
+                    if(Integer.parseInt(cmd.arguments[4]) > 50 && !cmd.arguments[5].equalsIgnoreCase("./images_a_envoyer/none")){
+                        envoyerImage(Integer.parseInt(cmd.arguments[4]), cmd.arguments[5]); // Envoyer l'image à la BDD
                     }
                     
                     envoyerDemandeCreerCarte();
@@ -338,16 +339,18 @@ public class Client {
     private void envoyerDemandeCreerCarte() throws IOException{
         String request = cmd.commande + "\n";
 
-        for(int k = 0; k<7; k++){
-            if(k != 4){ // Ne pas envoyer l'emplacement de la carte
+        System.out.print("Requête : ");
+        for(int k = 0; k<8; k++){
+            if(k != 5){ // Ne pas envoyer l'emplacement de la carte
                 request += cmd.arguments[k] + "\n";
+                System.out.print(" " + cmd.arguments[k]);
             }
         }
+        System.out.print("\n");
 
         socketOut.write(request.getBytes("UTF-8"));
         socketOut.flush();
         System.out.println("Demande Creer Carte envoyée");
-        System.out.print("Requête : " + request);
     }
 }
 

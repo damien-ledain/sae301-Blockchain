@@ -167,15 +167,21 @@ int creerCarte(int idClient, int client_socket){
         return -1;
     }
 
+    char idImageLine[64];
+    if (!read_line(client_socket, idImageLine, sizeof(idImageLine))) {
+        printf("Erreur lecture IdImage carte\n");
+        return -1;
+    }
+
     char rareteCarte[64];
     if (!read_line(client_socket, rareteCarte, sizeof(rareteCarte))) {
-        printf("Erreur lecture Titre carte\n");
+        printf("Erreur lecture rarete carte\n");
         return -1;
     }
 
     char descriptionCarte[64];
     if (!read_line(client_socket, descriptionCarte, sizeof(descriptionCarte))) {
-        printf("Erreur lecture Titre carte\n");
+        printf("Erreur lecture description carte\n");
         return -1;
     }
 
@@ -196,17 +202,29 @@ int creerCarte(int idClient, int client_socket){
     printf("Description : %s\n", descriptionCarte);*/
 
     // Ajout de la Carte dans la BDD
-    if(creerCarteDansBDD(conn, idLine, titreCarte, atqLine, descriptionCarte, pvLine, rareteCarte, etatCarte, idClientStr, idLine) < 0){
+    if(creerCarteDansBDD(conn, idLine, titreCarte, atqLine, descriptionCarte, pvLine, rareteCarte, etatCarte, idClientStr, idImageLine) < 0){
         printf("Erreur insertion carte dans BDD\n");
         return -1;
     }
     printf("Carte insérée dans la BDD\n");
-    
-    // Ajout de l'action creer carte dans la Blockchain
+
+    // Ajout de l'association Joueur<->Carte dans Collection de la BDD
+
+    // Création du bloc creer carte
     char data[256];
     snprintf(data, sizeof(data), "CREER_CARTE %d %s %s %s %s %s %s", idClient, idLine, titreCarte, pvLine, atqLine, rareteCarte, descriptionCarte);
-    creerBloc(bc, data);
-    printf("Bloc creerCarte créé\n");
+    Block* newBlock = malloc(sizeof(Block));
+    newBlock = creerBloc(bc, data);
+    
+    // Ajout du Bloc de l'action creer carte dans la BDD
+    ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash);
+    printf("Bloc creerCarte inséré dans la BDD\n");
+
+    // Ajout l'Action creer carte dans la BDD
+
+    // Ajout du Bloc dans la Blockchain
+    insererBlocDansBlockchain(bc, newBlock);
+    printf("Bloc creerCarte créé dans Blockchain\n");
     
     return 0;
 }
@@ -352,7 +370,9 @@ void* command_listener(void* arg) {
             printf("Entrez les données du bloc : ");
             if (fgets(data, sizeof(data), stdin)) {
                 data[strcspn(data, "\r\n")] = 0; // retirer \n
-                creerBloc(bc, data);
+                Block* newBlock = malloc(sizeof(Block));
+                newBlock = creerBloc(bc, data);
+                insererBlocDansBlockchain(bc, newBlock);
             } else {
                 printf("Erreur lors de la saisie des données du bloc.\n");
             }
@@ -372,6 +392,9 @@ void* command_listener(void* arg) {
             } else {
                 printf("Connexion invalide : %s", PQerrorMessage(conn));
             }
+        }
+        else if (strcmp(cmd, "vide BDD") == 0) {
+            viderBDD(conn);
         }
         else {
             printf("Commande inconnue: %s\n", cmd);
