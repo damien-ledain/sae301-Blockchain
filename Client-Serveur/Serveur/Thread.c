@@ -108,8 +108,17 @@ int recuperer_envoie_Image(int client_socket, int imageId) {
 
         // Créer un buffer pour envoyer entêtes + saut de ligne
         char header[512];
-        int header_len = snprintf(header, sizeof(header), 
-                                  "RECUP IMAGE\n%d\n%s\n%ld\n", imageId, nom, taille);
+        int header_len;
+        // Si image est Originale ou Personnalisee
+        if(imageId <= 50){ // Image Originale
+            header_len = snprintf(header, sizeof(header), 
+                                    "RECUP IMAGE ORIGINALE\n%d\n%s\n%ld\n", imageId, nom, taille);
+        }
+        else{ // Image Personnalisee
+            header_len = snprintf(header, sizeof(header), 
+                                    "RECUP IMAGE PERSONNALISEE\n%d\n%s\n%ld\n", imageId, nom, taille);
+        }
+        
 
         // Envoi du header en une seule fois
         if (send(client_socket, header, header_len, 0) != header_len) {
@@ -292,6 +301,26 @@ void* handle_client(void* arg) {
                 printf("Erreur lors de la réception de l'image\n");
                 break;
             }
+            continue; // retour au début de la boucle
+        }
+
+        if (strcmp(line, "GET ID IMAGE") == 0) {
+            printf("Commande GET ID IMAGE détectée\n");
+            
+            PGresult *result = getIdImageBDD(conn);
+            int n = PQntuples(result); // nombre de lignes dans le résultat
+
+            char message[4096] = "RETURN ID IMAGE\n"; // buffer de base
+            snprintf(message, sizeof(message), "RETURN ID IMAGE\n%d\n", n);
+
+            for (int i = 0; i < n; i++) {
+                const char *id = PQgetvalue(result, i, 0); // récupère la valeur de la 1ère colonne (index 0)
+                strcat(message, id);
+                strcat(message, "\n");
+            }
+
+            send(client_socket, message, strlen(message), 0);
+            PQclear(result);
             continue; // retour au début de la boucle
         }
         

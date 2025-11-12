@@ -143,13 +143,18 @@ int insererImageBDD(PGconn *conn, int idImage, const char *fileName, long fileSi
     }
 }
 
+PGresult *getIdImageBDD(PGconn *conn){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT id FROM Image;");
 
+    return requeteBDDReturnPGresult(conn, requete);
+}
 
 int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, unsigned char **fileData) {
     if (!conn) return -1;
 
     char requete[256];
-    snprintf(requete, sizeof(requete), "SELECT nom, taille, data FROM Test_Image WHERE id = %d;", imageId);
+    snprintf(requete, sizeof(requete), "SELECT nom, taille, data FROM Image WHERE id = %d;", imageId);
 
     PGresult *res = PQexec(conn, requete);
     if (PQresultStatus(res) != PGRES_TUPLES_OK) {

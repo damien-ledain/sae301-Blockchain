@@ -127,8 +127,19 @@ public class Client {
                     continue;
                 }
 
-                if (response.equalsIgnoreCase("RECUP IMAGE")) {
-                    recevoirImage();
+                if (response.equalsIgnoreCase("RETURN ID IMAGE")) {
+                    recupererImagesManquantes();
+                    System.out.print("> ");
+                    continue;
+                }
+
+                if (response.equalsIgnoreCase("RECUP IMAGE ORIGINALE")) {
+                    recevoirImage(true);
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("RECUP IMAGE PERSONNALISEE")) {
+                    recevoirImage(false);
                     System.out.print("> ");
                     continue;
                 }
@@ -188,7 +199,7 @@ public class Client {
                 }
 
                 if (cmd.commande.equalsIgnoreCase("RECUP IMAGE")) {
-                    envoyerDemandeRecupererImage();
+                    envoyerDemandeIdImage();
                     nettoyerCommande();
                     System.out.print("> ");
                     continue;
@@ -258,19 +269,83 @@ public class Client {
         }
     }
 
+    private void envoyerDemandeIdImage() throws IOException{
+        String request = "GET ID IMAGE\n";
+        socketOut.write(request.getBytes("UTF-8"));
+    }
+
+    private void recupererImagesManquantes() throws IOException{
+        // -- Récupérer tous les id image du client --
+        File dossier = new File(cmd.arguments[0]); // Dossier Originale
+        String[] fichiers;
+
+        String[] idImageClient = new String[101]; // Tous les id image du client
+        int indIdImageClient = 0;
+
+        for(int temp = 0; temp < 2; temp++){ // Boucle pour ouvrir les deux dossiers Originale et Personnalisee
+            fichiers = dossier.list();
+
+            if (fichiers != null) {
+                for (String nom : fichiers) {
+                    // Récupération id
+                    idImageClient[indIdImageClient] = nom.substring(0, nom.indexOf('.')); // Garde l'id (enlève l'extension ex :.png)
+                    indIdImageClient++;
+                }
+            } else {
+                System.out.println("Le dossier " + dossier.getName() + " n'existe pas ou une erreur est survenue.");
+            }
+
+            dossier = new File(cmd.arguments[1]); // Dossier Personnalisee
+        }
+        indIdImageClient = 0;
+
+        // -- Récupérer tous les id image de la BDD --
+        int nbrIdImageBDD = Integer.parseInt(readLine());
+        String[] idImageBDD = new String[nbrIdImageBDD]; // Nombre d'id de la table
+
+        for(int i = 0; i<nbrIdImageBDD; i++){
+            idImageBDD[i] = readLine();
+        }
+
+        // -- Comparaison des id et récupération de ceux manquants --
+        String[] idImageManquant = new String[nbrIdImageBDD]; // Nombre d'id Image manquant possible
+        int indIdImageManquant = 0;
+
+        // Algorithme pour ne récupérer que les id manquants
+        boolean clientHaveImage = false;
+
+        for(String idBDD : idImageBDD){
+            for(String idClient : idImageClient){
+                if(idClient == null) break;
+
+                if(idBDD.equals(idClient)){ 
+                    clientHaveImage = true;
+                    break;
+                }
+            }
+            if(clientHaveImage == false){ // Le client a une image manquante
+                idImageManquant[indIdImageManquant] = idBDD;
+                indIdImageManquant++;
+            }
+
+            clientHaveImage = false;
+        }
+
+        // -- Demande de recupération de chaque image manquant --
+        System.out.print("Image récupérée : ");
+        for(String idManquant : idImageManquant){
+            if(idManquant != null){
+                envoyerDemandeRecupererImage(Integer.parseInt(idManquant));
+                System.out.print(idManquant + " ");
+            }
+        }
+        System.out.print("\n");
+    }
+
     // -------------------------
     // Envoie la commande de récupération
     // -------------------------
-    private void envoyerDemandeRecupererImage() throws IOException {
-        System.out.println("ID Image a récupérée : " + cmd.arguments[0]);
-        int idImage;
-        try {
-            idImage = Integer.parseInt(cmd.arguments[0].trim());
-        } catch (NumberFormatException e) {
-            System.out.println("Erreur : l'ID doit être un entier. Valeur reçue : " + cmd.arguments[0]);
-            return; // arrête la fonction
-        }
-
+    private void envoyerDemandeRecupererImage(int idImage) throws IOException {
         String request = "RECUP IMAGE\n" + idImage + "\n";
         socketOut.write(request.getBytes("UTF-8"));
         socketOut.flush();
@@ -293,7 +368,7 @@ public class Client {
     // -------------------------
     // Réception de l'image
     // -------------------------
-    private void recevoirImage() {
+    private void recevoirImage(boolean isImageOriginale) {
         try {
             int idRecu = Integer.parseInt(readLine());
             String fileName = readLine();
@@ -301,8 +376,14 @@ public class Client {
             long fileSize = Long.parseLong(readLine());
 
             System.out.println("Réception de l'image " + fileName + " (" + fileSize + " octets)");
-
-            String folder = cmd.arguments[1];
+            
+            String folder;
+            if(isImageOriginale == true){
+                folder = cmd.arguments[0]; // Vers Dossier Originale
+            }
+            else{folder = cmd.arguments[1];} // Vers Dossier Personnalisee
+            
+            
             if (folder == null || folder.isEmpty()) {
                 System.out.println("Erreur Nom du dossier null ou vide : " + folder);
                 System.out.println("Ecriture dans le dossier : ./images_recues_erreur");

@@ -30,11 +30,9 @@ public class App {
             }
 
             if (message.equalsIgnoreCase("recup image")) {
-                System.out.print("Id de l'image à récupérée : ");
-                arg_temp = console.readLine();
                 cmd.commande = "RECUP IMAGE";
-                cmd.arguments[0] = arg_temp;
-                cmd.arguments[1] = "images_recues";
+                cmd.arguments[0] = "images_recues/Originale";
+                cmd.arguments[1] = "images_recues/Personnalisee";
                 client.traiterCommande(cmd);
                 continue;
             }

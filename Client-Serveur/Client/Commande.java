@@ -20,8 +20,8 @@ IMAGE :
     arg1 = Chemin de l'image
 
 RECUP IMAGE :
-    arg0 = Id de l'image à récupérer
-    arg1 = Chemin de où va se télécharger l'image
+    arg0 = Chemin du dossier des images originales
+    arg1 = Chemin du dossier des images personnalisées
 
 CREER_CARTE :
     arg0 = Id de la carte à creer
