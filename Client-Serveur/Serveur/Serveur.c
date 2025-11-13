@@ -33,6 +33,8 @@ void stopServeur() {
     }
     nbClients = 0;
     pthread_mutex_unlock(&lock);
+    libereBlockchain(bc);
+    printf("Blockchain libérée\n");
     printf("Arrêt du serveur...\n");
     close(server_fd);
     exit(0);
@@ -190,6 +192,31 @@ int main() {
         }
         else{
             // Récupération de la Blockchain via la BDD (hot start)
+            free(bc->head);
+            bc->head = bc->tail = NULL;
+            bc->length = 0;
+
+            char requete[] = "SELECT * FROM Bloc;";
+            PGresult *result = requeteBDDReturnPGresult(conn, requete);
+
+            Block *newBloc;
+
+            for(int i = 0; i<PQntuples(result); i++){
+                newBloc = malloc(sizeof(Block));
+
+                newBloc->index = atoi(PQgetvalue(result, i, 0));
+                newBloc->timestamp = atoll(PQgetvalue(result, i, 1));
+                snprintf(newBloc->data, sizeof(newBloc->data), "%s", PQgetvalue(result, i, 2));
+                snprintf(newBloc->prevHash, sizeof(newBloc->prevHash), "%s", PQgetvalue(result, i, 3));
+                newBloc->nonce = atoi(PQgetvalue(result, i, 4));
+                snprintf(newBloc->hash, sizeof(newBloc->hash), "%s", PQgetvalue(result, i, 5));
+                newBloc->next = NULL;
+
+                insererBlocDansBlockchain(bc, newBloc);
+            }
+
+            PQclear(result);
+            printf("Récupération de la Blockchain\n");
         }
     }
 
