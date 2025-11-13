@@ -95,6 +95,9 @@ PGresult * requeteBDDReturnPGresult(PGconn *conn, const char *requete) {
 }
 
 int insererImageBDD(PGconn *conn, int idImage, const char *fileName, long fileSize, unsigned char *fileData) {
+    char path[64];
+    snprintf(path, sizeof(path), "images_cartes/%s", fileName);
+    
     if (checkConnection(conn) != 1) {
         printf("Problème de connexion BDD\n");
         return -1;

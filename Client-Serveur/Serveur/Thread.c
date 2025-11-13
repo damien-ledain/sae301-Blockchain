@@ -440,6 +440,24 @@ void* command_listener(void* arg) {
         else if (strcmp(cmd, "vide BDD") == 0) {
             viderBDD(conn);
         }
+        else if (strcmp(cmd, "ajout image manquante") == 0) {
+            char requete[256];
+            // Requête SQL pour récupérer tous les ids des images Originales manquantes de la BDD
+            snprintf(requete, sizeof(requete), "SELECT i AS missing_id FROM generate_series(1, 50) AS s(i) WHERE i NOT IN (SELECT id FROM Image);");
+            PGresult *res = requeteBDDReturnPGresult(conn, requete);
+
+            int nbLignes = PQntuples(res);
+            if(nbLignes > 0){ // Il y a des images manquantes
+                int idImageOriginaleManquante;
+                for(int i = 0; i<nbLignes; i++){
+                    idImageOriginaleManquante = atoi(PQgetvalue(res, i, 0));
+
+                    envoyerImagesOriginalesManquantes(idImageOriginaleManquante);
+                }
+                printf("Récupération de %d images Originales manquante\n", nbLignes);
+            }
+            else{printf("La BDD n'a pas d'image Originale manquante\n");}
+        }
         else {
             printf("Commande inconnue: %s\n", cmd);
         }

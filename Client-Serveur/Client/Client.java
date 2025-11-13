@@ -209,6 +209,7 @@ public class Client {
                     // Si c'est une nouvelle image est utilisé que celles du jeu (id > 50)
                     // Et que le nom de l'image n'est pas None (pour les Test)
                     if(Integer.parseInt(cmd.arguments[4]) > 50 && !cmd.arguments[5].equalsIgnoreCase("./images_a_envoyer/none")){
+                        System.out.println("Mais what arrete");
                         envoyerImage(Integer.parseInt(cmd.arguments[4]), cmd.arguments[5]); // Envoyer l'image à la BDD
                     }
                     

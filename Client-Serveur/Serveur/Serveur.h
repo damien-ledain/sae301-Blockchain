@@ -30,6 +30,7 @@ int get_id_by_socket(int socketClient);
 int get_socket_by_id(int id);
 int get_free_id();
 void remove_client(int id);
+void envoyerImagesOriginalesManquantes(int idImageOriginaleManquante);
 void affichageDesCommandesServeur();
 
 #endif

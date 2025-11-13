@@ -128,6 +128,55 @@ void remove_client(int id) {
     pthread_mutex_unlock(&lock);
 }
 
+// Envoyé images manquantes
+
+void traiterImageLocal(PGconn *conn, int idImage, const char *fileName, FILE *img) {
+    // Lire tout le fichier
+    fseek(img, 0, SEEK_END);
+    long size = ftell(img);
+    rewind(img);
+
+    unsigned char *data = malloc(size);
+    fread(data, 1, size, img);
+    fclose(img);
+
+    // Envoyer l'image dans la BDD
+    insererImageBDD(conn, idImage, fileName, size, data);
+
+    free(data);
+}
+
+void envoyerImagesOriginalesManquantes(int idImageOriginaleManquante){
+    char dossierPath[] = "images_cartes/";
+    char fileName[64];
+    char imagePath[64];
+    char idImageStr[16];  // pour stocker la partie numérique
+    int idImage;
+
+    snprintf(fileName, sizeof(fileName), "%d.png", idImageOriginaleManquante);
+    snprintf(imagePath, sizeof(imagePath), "%s%s", dossierPath, fileName);
+
+    FILE *img = fopen(imagePath, "rb");
+    if (!img) {
+        perror("Erreur ouverture image");
+        fclose(img);
+        return;
+    }
+
+    // Récupération Id
+    int i = 0;
+    while (fileName[i] != '.' && fileName[i] != '\0') {
+        idImageStr[i] = fileName[i];
+        i++;
+    }
+    idImageStr[i] = '\0'; // terminer la chaîne
+
+    // convertir en int
+    idImage = atoi(idImageStr);
+
+    traiterImageLocal(conn, idImage, fileName, img);
+}
+
 // Commandes //
 void affichageDesCommandesServeur() {
     printf("\n===== Commandes du serveur =====\n");
@@ -142,6 +191,7 @@ void affichageDesCommandesServeur() {
     printf("  deconnect BDD          : Ferme la connexion à la base de données\n");
     printf("  check connexion BDD    : Vérifie si la connexion à la base de données est active\n");
     printf("  vide BDD               : Suprime les attributs de Bloc, Action, Carte et Collection\n");
+    printf("  ajout image manquante  : Ajoutes les images Originales manquantes de la BDD dans la BDD\n");
 
     printf("================================\n\n");
 }
@@ -178,13 +228,14 @@ int main() {
 
     // Vérifie si la Blockchain de la BDD est vide
     char requete[256];
+    int nbLignes;
     snprintf(requete, sizeof(requete), "SELECT * FROM Bloc");
     PGresult *res = requeteBDDReturnPGresult(conn, requete);
     if(!res){
         printf("Problème Blockchain de la BDD\n");
     }
     else{
-        int nbLignes = PQntuples(res);
+        nbLignes = PQntuples(res);
         if(nbLignes == 0){ // La Blochchain est vide (cold start)
             // Ajout du bloc Genesis
             Block* Genesis = bc->head;
@@ -219,6 +270,23 @@ int main() {
             printf("Récupération de la Blockchain\n");
         }
     }
+
+    // Vérification d'images Originales manquantes dans la BDD
+    // Requête SQL pour récupérer tous les ids des images Originales manquantes de la BDD
+    snprintf(requete, sizeof(requete), "SELECT i AS missing_id FROM generate_series(1, 50) AS s(i) WHERE i NOT IN (SELECT id FROM Image);");
+    res = requeteBDDReturnPGresult(conn, requete);
+
+    nbLignes = PQntuples(res);
+    if(nbLignes > 0){ // Il y a des images manquantes
+        int idImageOriginaleManquante;
+        for(int i = 0; i<nbLignes; i++){
+            idImageOriginaleManquante = atoi(PQgetvalue(res, i, 0));
+
+            envoyerImagesOriginalesManquantes(idImageOriginaleManquante);
+        }
+        printf("Récupération de %d images Originales manquante\n", nbLignes);
+    }
+
 
     PQclear(res);
     
