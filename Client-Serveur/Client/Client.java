@@ -6,9 +6,16 @@ public class Client {
     public String host = "127.0.0.1";
     public int port = 65432;
     public boolean connected = false;
+
+    // Info Utilisateur
     public int Id = 0;
+    public String nom = "none";
+    public String identifiant = "none";
+    public String mdp = "none";
+    public String estBot = "none";
     
-    public Commande cmd;
+    public Commande cmd; // Commande courante que l'on va traiter
+    public Commande cmdBuilder; // Commande qui permet de construire la commande courante
     
     // Communication socket
     public Socket socket;
@@ -21,22 +28,26 @@ public class Client {
     
     // Constructeur
     public Client() {
+        this.cmdBuilder = new Commande();
         this.cmd = new Commande();
     }
     
     // Récupère Commande
-    public void traiterCommande(Commande cmd){
+    private void traiterCommande(Commande cmdBuilder){
         // Crée une copie locale pour éviter que d’autres threads la modifient
         this.cmd = new Commande();
-        for (int i = 0; i < cmd.arguments.length; i++) {
-            this.cmd.arguments[i] = cmd.arguments[i];
+        for (int i = 0; i < cmdBuilder.arguments.length; i++) {
+            this.cmd.arguments[i] = cmdBuilder.arguments[i];
         }
-        this.cmd.commande = cmd.commande;
+        // écriture de l'attribut commande à la fin pour lancer le traitement de la commande
+        this.cmd.commande = cmdBuilder.commande; 
     }
     
-    public void nettoyerCommande(){
+    private void nettoyerCommande(){
         cmd.commande = "";
     }
+
+    // --- Méthode public utilisait par le programme principal ---
     
     public void seConnecter(boolean bloquant) {
         try {
@@ -95,8 +106,56 @@ public class Client {
         System.out.println("Fermeture terminée !");
     }
 
+    public void envoyerImage(String idImage, String cheminImage){
+        cmdBuilder.commande = "IMAGE";
+        cmdBuilder.arguments[0] = idImage;
+        cmdBuilder.arguments[1] = cheminImage;
+        traiterCommande(cmdBuilder);
+    }
+
+    public void recupererImages(String cheminImagesOriginales, String cheminImagesPersonnalisees){
+        cmdBuilder.commande = "RECUP IMAGE";
+        cmdBuilder.arguments[0] = cheminImagesOriginales;
+        cmdBuilder.arguments[1] = cheminImagesPersonnalisees;
+        traiterCommande(cmdBuilder);
+    }
+
+    public void creerCarte(String idCarte, String titreCarte, String pvCarte, String atqCarte, String idImage, String cheminImage, String rareteCarte, String descriptionCarte){
+        cmdBuilder.commande = "CREER_CARTE";
+        cmdBuilder.arguments[0] = idCarte;
+        cmdBuilder.arguments[1] = titreCarte;
+        cmdBuilder.arguments[2] = pvCarte;
+        cmdBuilder.arguments[3] = atqCarte;
+        cmdBuilder.arguments[4] = idImage;
+        cmdBuilder.arguments[5] = cheminImage;
+        cmdBuilder.arguments[6] = rareteCarte;
+        cmdBuilder.arguments[7] = descriptionCarte;
+        traiterCommande(cmdBuilder);
+    }
+
+    public void inscriptionClient(String nomClient, String idClient, String mdpClient, String estBot){
+        cmdBuilder.commande = "INSCRIPTION_CLIENT";
+        cmdBuilder.arguments[0] = nomClient;
+        cmdBuilder.arguments[1] = idClient;
+        cmdBuilder.arguments[2] = mdpClient;
+        cmdBuilder.arguments[3] = estBot;
+        traiterCommande(cmdBuilder);
+    }
+
+    public void connexionClient(String idClient, String mdpClient){
+        cmdBuilder.commande = "CONNEXION_CLIENT";
+        cmdBuilder.arguments[0] = idClient;
+        cmdBuilder.arguments[1] = mdpClient;
+        traiterCommande(cmdBuilder);
+    }
+
+    public void autreCommande(String message){
+        cmdBuilder.commande = message;
+        traiterCommande(cmdBuilder);
+    }
+
     
-    public void creerThreads(){
+    private void creerThreads(){
         try{
           socketIn = socket.getInputStream();
           socketOut = socket.getOutputStream();
@@ -140,6 +199,27 @@ public class Client {
                 }
                 if (response.equalsIgnoreCase("RECUP IMAGE PERSONNALISEE")) {
                     recevoirImage(false);
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("OK INSCRIPTION_CLIENT")) {
+                    System.out.println("Inscription enregistrée");
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR INSCRIPTION_CLIENT")) {
+                    System.out.println("Inscription refusée");
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("OK CONNEXION_CLIENT")) {
+                    System.out.println("Connexion réussie");
+                    recevoirConnexion();
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR CONNEXION_CLIENT")) {
+                    System.out.println("Erreur de connexion");
                     System.out.print("> ");
                     continue;
                 }
@@ -209,13 +289,23 @@ public class Client {
                     // Si c'est une nouvelle image est utilisé que celles du jeu (id > 50)
                     // Et que le nom de l'image n'est pas None (pour les Test)
                     if(Integer.parseInt(cmd.arguments[4]) > 50 && !cmd.arguments[5].equalsIgnoreCase("./images_a_envoyer/none")){
-                        System.out.println("Mais what arrete");
                         envoyerImage(Integer.parseInt(cmd.arguments[4]), cmd.arguments[5]); // Envoyer l'image à la BDD
                     }
                     
                     envoyerDemandeCreerCarte();
                     nettoyerCommande();
-                    System.out.print("> ");
+                    continue;
+                }
+                
+                if (cmd.commande.equalsIgnoreCase("INSCRIPTION_CLIENT")) {
+                    envoyerDemandeInscriptionClient();
+                    nettoyerCommande();
+                    continue;
+                }
+
+                if (cmd.commande.equalsIgnoreCase("CONNEXION_CLIENT")) {
+                    envoyerDemandeConnexionClient();
+                    nettoyerCommande();
                     continue;
                 }
                 
@@ -433,6 +523,44 @@ public class Client {
         socketOut.write(request.getBytes("UTF-8"));
         socketOut.flush();
         System.out.println("Demande Creer Carte envoyée");
+    }
+
+    private void envoyerDemandeInscriptionClient() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        for(int k = 0; k<4; k++){
+            request += cmd.arguments[k] + "\n";
+            System.out.print(" " + cmd.arguments[k]);
+        }
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Inscription Client envoyée");
+    }
+
+    private void envoyerDemandeConnexionClient() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        for(int k = 0; k<2; k++){
+            request += cmd.arguments[k] + "\n";
+            System.out.print(" " + cmd.arguments[k]);
+        }
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Inscription Client envoyée");
+    }
+
+    private void recevoirConnexion() throws IOException{
+        this.Id = Integer.parseInt(readLine());
+        this.nom = readLine();
+        this.identifiant = readLine();
+        this.mdp = readLine();
+        this.estBot = readLine();
     }
 }
 

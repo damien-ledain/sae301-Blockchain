@@ -70,6 +70,15 @@ int get_socket_by_id(int id) {
     return -1;
 }
 
+int getIdActiveClientByIdJoueur(int idJoueur) {
+    for (int i = 0; i < MAX_CLIENTS; i++) {
+        if (clients[i].idClient == idJoueur) {
+            return i;
+        }
+    }
+    return -1;  // pas trouvé
+}
+
 int get_free_id() {
     for (int i = 1; i <= MAX_CLIENTS; i++) {
         int used = 0;

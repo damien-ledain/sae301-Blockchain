@@ -1,13 +1,12 @@
 import java.io.*;
 //import java.net.*;
+// Compilation :
+// javac App.java Client.java Commande.java Rarete.java
 
 public class App {
     public static void main(String[] args) {
         BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
         String message = "";
-        String arg_temp = "?";
-
-        Commande cmd = new Commande();
 
         Client client = new Client();
 
@@ -19,53 +18,76 @@ public class App {
 
             if (message.equalsIgnoreCase("image")) {
                 System.out.print("Id de l'image à envoyée : ");
-                arg_temp = console.readLine();
-                cmd.commande = "IMAGE";
-                cmd.arguments[0] = arg_temp;
+                String idImage = console.readLine();
                 System.out.print("Nom de l'image à envoyée (avec extension) : ");
-                arg_temp = console.readLine();
-                cmd.arguments[1] = "./images_a_envoyer/" + arg_temp;
-                client.traiterCommande(cmd);
+                String nomImage = console.readLine();
+
+                client.envoyerImage(idImage, "./images_a_envoyer/" + nomImage);
                 continue;
             }
 
             if (message.equalsIgnoreCase("recup image")) {
-                cmd.commande = "RECUP IMAGE";
-                cmd.arguments[0] = "images_recues/Originale";
-                cmd.arguments[1] = "images_recues/Personnalisee";
-                client.traiterCommande(cmd);
+                String cheminImageOriginale = "images_recues/Originale";
+                String cheminImagePersonnalisee = "images_recues/Personnalisee";
+                client.recupererImages(cheminImageOriginale, cheminImagePersonnalisee);
                 continue;
             }
 
-            if (message.equalsIgnoreCase("get id")) {
-                System.out.println("Votre ID : " + client.Id);
+            if (message.equalsIgnoreCase("get info")) {
+                System.out.println("Vos infos : ");
+                System.out.println("ID : " + client.Id);
+                System.out.println("Nom : " + client.nom);
+                System.out.println("Identifiant : " + client.identifiant);
+                System.out.println("Mot De Passe : " + client.mdp);
+                System.out.println("Bot : " + client.estBot);
                 System.out.print("> ");
                 continue;
             }
 
             if (message.equalsIgnoreCase("creer carte")) {
-                cmd.commande = "CREER_CARTE";
                 System.out.print("Id de la carte : ");
-                arg_temp = console.readLine();
-                cmd.arguments[0] = arg_temp;
-                cmd.arguments[1] = "Titre";
-                cmd.arguments[2] = "69";
-                cmd.arguments[3] = "120";
+                String idCarte = console.readLine();
+                String titre = "Titre";
+                String pv = "69";
+                String atq = "120";
                 System.out.print("Id de l'image : ");
-                arg_temp = console.readLine();
-                cmd.arguments[4] = arg_temp;
+                String idImage = console.readLine();
                 System.out.print("Nom de l'image de la carte (avec extension) : ");
-                arg_temp = console.readLine();
-                cmd.arguments[5] = "./images_a_envoyer/" + arg_temp;
-                cmd.arguments[6] = Rarete.CREATEUR.toString();
-                cmd.arguments[7] = "Description";
-                client.traiterCommande(cmd);
+                String nomImage = console.readLine();
+                String cheminImage = "./images_a_envoyer/" + nomImage;
+                String rarete = Rarete.CREATEUR.toString();
+                String description = "Description";
+
+                client.creerCarte(idCarte, titre, pv, atq, idImage, cheminImage, rarete, description);
+                continue;
+            }
+
+            if (message.equalsIgnoreCase("inscription")) {
+                System.out.print("Nom : ");
+                String nomClient = console.readLine();
+                System.out.print("Identifiant unique : ");
+                String idClient = console.readLine();
+                System.out.print("Mot de passe : ");
+                String mdpClient = console.readLine();
+                System.out.print("Est Bot : ");
+                String estBot = console.readLine();
+                
+                client.inscriptionClient(nomClient, idClient, mdpClient, estBot);
+                continue;
+            }
+
+            if (message.equalsIgnoreCase("connexion")) {
+                System.out.print("Identifiant unique : ");
+                String idClient = console.readLine();
+                System.out.print("Mot de passe : ");
+                String mdpClient = console.readLine();
+                
+                client.connexionClient(idClient, mdpClient);
                 continue;
             }
 
             // Autre commande et message
-            cmd.commande = message;
-            client.traiterCommande(cmd);
+            client.autreCommande(message);
             
             } catch (IOException e) {
                 System.out.println("Erreur lecture console : " + e.getMessage());

@@ -230,6 +230,14 @@ int ajouterActionDansBDD(PGconn *conn, char typeAction[20], char data[256], int 
     return requeteBDD(conn, requete);
 }
 
+int ajouterJoueurDansBDD(PGconn *conn, char nomClient[50], char idClient[50], char mdpClient[255], char estBot[6]){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "INSERT INTO Joueur (nom, id_user, mot_de_passe, est_bot) VALUES ('%s', '%s', '%s', %s)"
+                                        ,nomClient, idClient, mdpClient, estBot);
+
+    return requeteBDD(conn, requete);
+}
+
 void fermerBDD(PGconn *conn) {
     if(checkConnection(conn) != 1) {
         printf("Problème de connexion BDD\n");

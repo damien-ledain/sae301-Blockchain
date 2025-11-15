@@ -157,37 +157,31 @@ int creerCarte(int idClient, int client_socket){
         printf("Erreur lecture ID carte\n");
         return -1;
     }
-
     char titreCarte[64];
     if (!read_line(client_socket, titreCarte, sizeof(titreCarte))) {
         printf("Erreur lecture Titre carte\n");
         return -1;
     }
-
     char pvLine[64];
     if (!read_line(client_socket, pvLine, sizeof(pvLine))) {
         printf("Erreur lecture PV carte\n");
         return -1;
     }
-
     char atqLine[64];
     if (!read_line(client_socket, atqLine, sizeof(atqLine))) {
         printf("Erreur lecture ATQ carte\n");
         return -1;
     }
-
     char idImageLine[64];
     if (!read_line(client_socket, idImageLine, sizeof(idImageLine))) {
         printf("Erreur lecture IdImage carte\n");
         return -1;
     }
-
     char rareteCarte[64];
     if (!read_line(client_socket, rareteCarte, sizeof(rareteCarte))) {
         printf("Erreur lecture rarete carte\n");
         return -1;
     }
-
     char descriptionCarte[64];
     if (!read_line(client_socket, descriptionCarte, sizeof(descriptionCarte))) {
         printf("Erreur lecture description carte\n");
@@ -249,10 +243,100 @@ int creerCarte(int idClient, int client_socket){
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc creerCarte créé dans Blockchain\n");
+
+    // Prévient le client de la réussite
+    char message[] = "OK CREER_CARTE\n";
+    send(client_socket, message, strlen(message), 0);
     
     return 0;
 }
 
+int inscriptionClient(int client_socket){
+    // Récupération des données de l'inscription
+    char nomClient[50];
+    if (!read_line(client_socket, nomClient, sizeof(nomClient))) {
+        printf("Erreur lecture Nom Client\n");
+        return -1;
+    }
+    char idClient[50];
+    if (!read_line(client_socket, idClient, sizeof(idClient))) {
+        printf("Erreur lecture ID Client\n");
+        return -1;
+    }
+    char mdpClient[255];
+    if (!read_line(client_socket, mdpClient, sizeof(mdpClient))) {
+        printf("Erreur lecture MDP Client\n");
+        return -1;
+    }
+    char estBot[6];
+    if (!read_line(client_socket, estBot, sizeof(estBot))) {
+        printf("Erreur lecture MDP Client\n");
+        return -1;
+    }
+
+    // Ajout du Joueur dans la BDD
+    if(ajouterJoueurDansBDD(conn, nomClient, idClient, mdpClient, estBot) < 0){
+        printf("Erreur insertion joueur dans BDD\n");
+        return -1;
+    }
+    printf("Joueur inséré dans la BDD\n");
+    
+    // Prévient le client de la réussite
+    char message[] = "OK INSCRIPTION_CLIENT\n";
+    send(client_socket, message, strlen(message), 0);
+    return 0;
+}
+
+int connexionClient(int *myId, int client_socket){
+    char idClient[64];
+    if (!read_line(client_socket, idClient, sizeof(idClient))) {
+        printf("Erreur lecture ID Client\n");
+        return -1;
+    }
+    char mdpClient[64];
+    if (!read_line(client_socket, mdpClient, sizeof(mdpClient))) {
+        printf("Erreur lecture Mdp Client\n");
+        return -1;
+    }
+
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT * FROM Joueur WHERE id_user = '%s' AND mot_de_passe = '%s';", idClient, mdpClient);
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+
+    if(PQntuples(result) < 1){
+        printf("Joueur introuvable dans la BDD\n");
+        return -1;
+    }
+    if(PQntuples(result) > 1){
+        printf("Trop de joueur trouvé dans la BDD\n");
+        return -1;
+    }
+
+    // Récupération des données du Joueur trouvé
+    char idJoueur[64];
+    snprintf(idJoueur, sizeof(idJoueur), "%s", PQgetvalue(result, 0, 0));
+    char nom[64];
+    snprintf(nom, sizeof(nom), "%s", PQgetvalue(result, 0, 1));
+    char id_user[64];
+    snprintf(id_user, sizeof(id_user), "%s", PQgetvalue(result, 0, 2));
+    char mot_de_passe[64];
+    snprintf(mot_de_passe, sizeof(mot_de_passe), "%s", PQgetvalue(result, 0, 3));
+    char est_bot[64];
+    snprintf(est_bot, sizeof(est_bot), "%s", PQgetvalue(result, 0, 4));
+
+    //Changement de l'id du client dans le serveur
+    pthread_mutex_lock(&lock);
+    clients[getIdActiveClientByIdJoueur(*myId)].idClient = atoi(idJoueur);
+    pthread_mutex_unlock(&lock);
+    *myId = atoi(idJoueur);
+
+    // Prévient le client de la réussite et envoie les données du Joueur
+    char message[64];
+    snprintf(message, sizeof(message), "OK CONNEXION_CLIENT\n%s\n%s\n%s\n%s\n%s\n",
+                                        idJoueur, nom, id_user, mot_de_passe, est_bot);
+    send(client_socket, message, strlen(message), 0);
+    return 0;
+}
 
 // ========== THREAD CLIENT ==========
 
@@ -351,9 +435,36 @@ void* handle_client(void* arg) {
             
             if (creerCarte(myId ,client_socket) < 0) {
                 printf("Erreur lors de la création de la carte\n");
+                char message[] = "ERREUR CREER_CARTE\n";
+                send(client_socket, message, strlen(message), 0);
                 continue;
             }
+            continue; // retour au début de la boucle
+        }
+        
+        // Récupération arguments Inscription Client
+        if (strcmp(line, "INSCRIPTION_CLIENT") == 0) {
+            printf("Commande INSCRIPTION_CLIENT détectée\n");
             
+            if (inscriptionClient(client_socket) < 0) {
+                printf("Erreur lors de l'inscription du client\n");
+                char message[] = "ERREUR INSCRIPTION_CLIENT\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+
+        // Récupération arguments Inscription Client
+        if (strcmp(line, "CONNEXION_CLIENT") == 0) {
+            printf("Commande CONNEXION_CLIENT détectée\n");
+            
+            if (connexionClient(&myId, client_socket) < 0) {
+                printf("Erreur lors de la connexion du client\n");
+                char message[] = "ERREUR CONNEXION_CLIENT\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
             continue; // retour au début de la boucle
         }
 
