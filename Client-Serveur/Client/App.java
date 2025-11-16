@@ -1,7 +1,7 @@
 import java.io.*;
 //import java.net.*;
 // Compilation :
-// javac App.java Client.java Commande.java Rarete.java
+// javac App.java Client.java Commande.java Rarete.java Block.java BlockCombat.java BlockCreationCarte.java BlockDebloquageCarte.java BlockEchange.java BlockSuppressionCarte.java
 
 public class App {
     public static void main(String[] args) {
@@ -59,6 +59,28 @@ public class App {
                 String description = "Description";
 
                 client.creerCarte(idCarte, titre, pv, atq, idImage, cheminImage, rarete, description);
+                continue;
+            }
+            if (message.equalsIgnoreCase("combattre")) {
+                System.out.print("Id client a attaquer : ");
+                String idClient2 = console.readLine();
+
+                client.combattreCarte(idClient2);
+                continue;
+            }
+
+            if (message.equalsIgnoreCase("ajouter main")) {
+                System.out.print("Id carte : ");
+                String idCarte = console.readLine();
+
+                client.ajouterMain(idCarte);
+                continue;
+            }
+            if (message.equalsIgnoreCase("retirer main")) {
+                System.out.print("Id carte : ");
+                String idCarte = console.readLine();
+
+                client.retirerMain(idCarte);
                 continue;
             }
 

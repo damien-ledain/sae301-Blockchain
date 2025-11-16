@@ -132,6 +132,22 @@ public class Client {
         cmdBuilder.arguments[7] = descriptionCarte;
         traiterCommande(cmdBuilder);
     }
+    public void combattreCarte(String idClient2){
+        cmdBuilder.commande = "COMBATTRE_CARTE";
+        cmdBuilder.arguments[0] = idClient2;
+        traiterCommande(cmdBuilder);
+    }
+
+    public void ajouterMain(String idCarte){
+        cmdBuilder.commande = "AJOUTER_MAIN";
+        cmdBuilder.arguments[0] = idCarte;
+        traiterCommande(cmdBuilder);
+    }
+    public void retirerMain(String idCarte){
+        cmdBuilder.commande = "RETIRER_MAIN";
+        cmdBuilder.arguments[0] = idCarte;
+        traiterCommande(cmdBuilder);
+    }
 
     public void inscriptionClient(String nomClient, String idClient, String mdpClient, String estBot){
         cmdBuilder.commande = "INSCRIPTION_CLIENT";
@@ -199,6 +215,46 @@ public class Client {
                 }
                 if (response.equalsIgnoreCase("RECUP IMAGE PERSONNALISEE")) {
                     recevoirImage(false);
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("OK CREER_CARTE")) {
+                    System.out.println("OK CREER_CARTE");
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR CREER_CARTE")) {
+                    System.out.println("ERREUR CREER_CARTE");
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("OK COMBATTRE_CARTE")) {
+                    System.out.println("OK COMBATTRE_CARTE");
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR COMBATTRE_CARTE")) {
+                    System.out.println("ERREUR COMBATTRE_CARTE");
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("OK AJOUTER_MAIN")) {
+                    System.out.println("OK AJOUTER_MAIN");
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR AJOUTER_MAIN")) {
+                    System.out.println("ERREUR AJOUTER_MAIN");
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("OK RETIRER_MAIN")) {
+                    System.out.println("OK RETIRER_MAIN");
+                    System.out.print("> ");
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR RETIRER_MAIN")) {
+                    System.out.println("ERREUR RETIRER_MAIN");
                     System.out.print("> ");
                     continue;
                 }
@@ -293,6 +349,22 @@ public class Client {
                     }
                     
                     envoyerDemandeCreerCarte();
+                    nettoyerCommande();
+                    continue;
+                }
+                if (cmd.commande.equalsIgnoreCase("COMBATTRE_CARTE")) {
+                    envoyerDemandeCombattreCarte();
+                    nettoyerCommande();
+                    continue;
+                }
+
+                if (cmd.commande.equalsIgnoreCase("AJOUTER_MAIN")) {
+                    envoyerDemandeAjouterMain();
+                    nettoyerCommande();
+                    continue;
+                }
+                if (cmd.commande.equalsIgnoreCase("RETIRER_MAIN")) {
+                    envoyerDemandeRetirerMain();
                     nettoyerCommande();
                     continue;
                 }
@@ -524,6 +596,43 @@ public class Client {
         socketOut.flush();
         System.out.println("Demande Creer Carte envoyée");
     }
+    private void envoyerDemandeCombattreCarte() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        request += cmd.arguments[0] + "\n";
+        System.out.print(" " + cmd.arguments[0]);
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Combattre Carte envoyée");
+    }
+
+    private void envoyerDemandeAjouterMain() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        request += cmd.arguments[0] + "\n";
+        System.out.print(" " + cmd.arguments[0]);
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Ajouter Main envoyée");
+    }
+    private void envoyerDemandeRetirerMain() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        request += cmd.arguments[0] + "\n";
+        System.out.print(" " + cmd.arguments[0]);
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Retirer Main envoyée");
+    }
 
     private void envoyerDemandeInscriptionClient() throws IOException{
         String request = cmd.commande + "\n";
@@ -552,7 +661,7 @@ public class Client {
 
         socketOut.write(request.getBytes("UTF-8"));
         socketOut.flush();
-        System.out.println("Demande Inscription Client envoyée");
+        System.out.println("Demande Connexion Client envoyée");
     }
 
     private void recevoirConnexion() throws IOException{

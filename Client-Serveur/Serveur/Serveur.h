@@ -16,6 +16,24 @@ typedef struct {
     pthread_t threadId;
 } Client;
 
+typedef struct {
+    int idJoueur;
+    char nom[64];
+    char estBot[6];
+} Joueur;
+
+typedef struct {
+    int idCarte;
+    char titre[64];
+    int atq;
+    char description[64];
+    int pv;
+    char rarete[64];
+    char etat[64];
+    int idJoueur;
+    int idImage;
+} Carte;
+
 extern Client clients[MAX_CLIENTS];
 extern int nbClients;
 extern pthread_mutex_t lock;
@@ -30,6 +48,8 @@ int get_id_by_socket(int socketClient);
 int get_socket_by_id(int id);
 int getIdActiveClientByIdJoueur(int idJoueur);
 int get_free_id();
+Joueur *getJoueurByID(int idJoueur);
+Carte *getCarteByID(int idCarte);
 void remove_client(int id);
 void envoyerImagesOriginalesManquantes(int idImageOriginaleManquante);
 void affichageDesCommandesServeur();

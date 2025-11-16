@@ -93,6 +93,46 @@ int get_free_id() {
     return -1;
 }
 
+Joueur *getJoueurByID(int idJoueur){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT id_joueur, nom, est_bot FROM Joueur WHERE id_joueur = %d;", idJoueur);
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+
+    if(PQntuples(result) != 1){
+        return NULL;
+    }
+
+    Joueur *joueur = malloc(sizeof(Joueur));
+    joueur->idJoueur = atoi(PQgetvalue(result, 0, 0));
+    snprintf(joueur->nom, sizeof(joueur->nom), PQgetvalue(result, 0, 1));
+    snprintf(joueur->estBot, sizeof(joueur->estBot), PQgetvalue(result, 0, 2));
+
+    return joueur;
+}
+
+Carte *getCarteByID(int idCarte){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT * FROM Carte WHERE id_carte = %d;", idCarte);
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+
+    if(PQntuples(result) != 1){
+        return NULL;
+    }
+
+    Carte *carte = malloc(sizeof(Carte));
+    carte->idCarte = atoi(PQgetvalue(result, 0, 0));
+    snprintf(carte->titre, sizeof(carte->titre), PQgetvalue(result, 0, 1));
+    carte->atq = atoi(PQgetvalue(result, 0, 2));
+    snprintf(carte->description, sizeof(carte->description), PQgetvalue(result, 0, 3));
+    carte->pv = atoi(PQgetvalue(result, 0, 4));
+    snprintf(carte->rarete, sizeof(carte->rarete), PQgetvalue(result, 0, 5));
+    snprintf(carte->etat, sizeof(carte->etat), PQgetvalue(result, 0, 6));
+    carte->idJoueur = atoi(PQgetvalue(result, 0, 7));
+    carte->idImage = atoi(PQgetvalue(result, 0, 8));    
+
+    return carte;
+}
+
 int verificationConnexion(struct sockaddr_in address, int addrlen) {
     int *new_socket = malloc(sizeof(int));
     if (!new_socket) {
@@ -137,8 +177,53 @@ void remove_client(int id) {
     pthread_mutex_unlock(&lock);
 }
 
-// Envoyé images manquantes
+void verificationBlockchainVide(){
+    char requete[256];
+    int nbLignes;
+    snprintf(requete, sizeof(requete), "SELECT * FROM Bloc");
+    PGresult *res = requeteBDDReturnPGresult(conn, requete);
+    if(!res){
+        printf("Problème Blockchain de la BDD\n");
+    }
+    else{
+        nbLignes = PQntuples(res);
+        if(nbLignes == 0){ // La Blochchain est vide (cold start)
+            // Ajout du bloc Genesis
+            Block* Genesis = bc->head;
+            ajouterBlocDansBDD(conn, Genesis->index, Genesis->timestamp, Genesis->data, Genesis->prevHash, Genesis->nonce, Genesis->hash);
+        }
+        else{
+            // Récupération de la Blockchain via la BDD (hot start)
+            free(bc->head);
+            bc->head = bc->tail = NULL;
+            bc->length = 0;
 
+            char requete[] = "SELECT * FROM Bloc;";
+            PGresult *result = requeteBDDReturnPGresult(conn, requete);
+
+            Block *newBloc;
+
+            for(int i = 0; i<PQntuples(result); i++){
+                newBloc = malloc(sizeof(Block));
+
+                newBloc->index = atoi(PQgetvalue(result, i, 0));
+                newBloc->timestamp = atoll(PQgetvalue(result, i, 1));
+                snprintf(newBloc->data, sizeof(newBloc->data), "%s", PQgetvalue(result, i, 2));
+                snprintf(newBloc->prevHash, sizeof(newBloc->prevHash), "%s", PQgetvalue(result, i, 3));
+                newBloc->nonce = atoi(PQgetvalue(result, i, 4));
+                snprintf(newBloc->hash, sizeof(newBloc->hash), "%s", PQgetvalue(result, i, 5));
+                newBloc->next = NULL;
+
+                insererBlocDansBlockchain(bc, newBloc);
+            }
+
+            PQclear(result);
+            printf("Récupération de la Blockchain\n");
+        }
+    }
+}
+
+// Envoyé images manquantes
 void traiterImageLocal(PGconn *conn, int idImage, const char *fileName, FILE *img) {
     // Lire tout le fichier
     fseek(img, 0, SEEK_END);
@@ -184,6 +269,26 @@ void envoyerImagesOriginalesManquantes(int idImageOriginaleManquante){
     idImage = atoi(idImageStr);
 
     traiterImageLocal(conn, idImage, fileName, img);
+}
+
+// Vérification d'images Originales manquantes dans la BDD
+void verificationImagesOriginalesManquantes(){
+    // Requête SQL pour récupérer tous les ids des images Originales manquantes de la BDD
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT i AS missing_id FROM generate_series(1, 50) AS s(i) WHERE i NOT IN (SELECT id FROM Image);");
+    PGresult *res = requeteBDDReturnPGresult(conn, requete);
+
+    int nbLignes = PQntuples(res);
+    if(nbLignes > 0){ // Il y a des images manquantes
+        int idImageOriginaleManquante;
+        for(int i = 0; i<nbLignes; i++){
+            idImageOriginaleManquante = atoi(PQgetvalue(res, i, 0));
+
+            envoyerImagesOriginalesManquantes(idImageOriginaleManquante);
+        }
+        printf("Récupération de %d images Originales manquante\n", nbLignes);
+    }
+    PQclear(res);
 }
 
 // Commandes //
@@ -236,68 +341,10 @@ int main() {
     bc = creerBlockchain();
 
     // Vérifie si la Blockchain de la BDD est vide
-    char requete[256];
-    int nbLignes;
-    snprintf(requete, sizeof(requete), "SELECT * FROM Bloc");
-    PGresult *res = requeteBDDReturnPGresult(conn, requete);
-    if(!res){
-        printf("Problème Blockchain de la BDD\n");
-    }
-    else{
-        nbLignes = PQntuples(res);
-        if(nbLignes == 0){ // La Blochchain est vide (cold start)
-            // Ajout du bloc Genesis
-            Block* Genesis = bc->head;
-            ajouterBlocDansBDD(conn, Genesis->index, Genesis->timestamp, Genesis->data, Genesis->prevHash, Genesis->nonce, Genesis->hash);
-        }
-        else{
-            // Récupération de la Blockchain via la BDD (hot start)
-            free(bc->head);
-            bc->head = bc->tail = NULL;
-            bc->length = 0;
-
-            char requete[] = "SELECT * FROM Bloc;";
-            PGresult *result = requeteBDDReturnPGresult(conn, requete);
-
-            Block *newBloc;
-
-            for(int i = 0; i<PQntuples(result); i++){
-                newBloc = malloc(sizeof(Block));
-
-                newBloc->index = atoi(PQgetvalue(result, i, 0));
-                newBloc->timestamp = atoll(PQgetvalue(result, i, 1));
-                snprintf(newBloc->data, sizeof(newBloc->data), "%s", PQgetvalue(result, i, 2));
-                snprintf(newBloc->prevHash, sizeof(newBloc->prevHash), "%s", PQgetvalue(result, i, 3));
-                newBloc->nonce = atoi(PQgetvalue(result, i, 4));
-                snprintf(newBloc->hash, sizeof(newBloc->hash), "%s", PQgetvalue(result, i, 5));
-                newBloc->next = NULL;
-
-                insererBlocDansBlockchain(bc, newBloc);
-            }
-
-            PQclear(result);
-            printf("Récupération de la Blockchain\n");
-        }
-    }
+    verificationBlockchainVide();
 
     // Vérification d'images Originales manquantes dans la BDD
-    // Requête SQL pour récupérer tous les ids des images Originales manquantes de la BDD
-    snprintf(requete, sizeof(requete), "SELECT i AS missing_id FROM generate_series(1, 50) AS s(i) WHERE i NOT IN (SELECT id FROM Image);");
-    res = requeteBDDReturnPGresult(conn, requete);
-
-    nbLignes = PQntuples(res);
-    if(nbLignes > 0){ // Il y a des images manquantes
-        int idImageOriginaleManquante;
-        for(int i = 0; i<nbLignes; i++){
-            idImageOriginaleManquante = atoi(PQgetvalue(res, i, 0));
-
-            envoyerImagesOriginalesManquantes(idImageOriginaleManquante);
-        }
-        printf("Récupération de %d images Originales manquante\n", nbLignes);
-    }
-
-
-    PQclear(res);
+    verificationImagesOriginalesManquantes();
     
 
     while (1) {

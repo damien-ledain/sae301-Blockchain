@@ -214,12 +214,26 @@ int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char 
     return requeteBDD(conn, requete);
 }
 
-int ajouterCollectionDansBDD(PGconn *conn, char idLine[64], int idClient){
+int ajouterMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]){
     char requete[256];
-    snprintf(requete, sizeof(requete), "INSERT INTO Collection VALUES (%s, %d)"
-                                        ,idLine, idClient);
+    snprintf(requete, sizeof(requete), "INSERT INTO MainJoueur VALUES (%s, %s)"
+                                        ,idCarte, idJoueur);
 
     return requeteBDD(conn, requete);
+}
+
+int retirerMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "DELETE FROM MainJoueur WHERE id_carte = %s AND id_joueur = %s;", idCarte, idJoueur);
+
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+    int lignes = atoi(PQcmdTuples(result));
+
+    PQclear(result);
+
+    if(lignes != 1) return -1;
+    
+    return 0;
 }
 
 int ajouterActionDansBDD(PGconn *conn, char typeAction[20], char data[256], int idBloc, int joueurSource, int joueurCible){
@@ -266,10 +280,10 @@ int checkConnection(PGconn *conn) {
 
 int viderBDD(PGconn *conn){
     char requete[256];
-    snprintf(requete, sizeof(requete), "DELETE FROM Collection; DELETE FROM Carte; DELETE FROM Action; DELETE FROM Bloc;");
+    snprintf(requete, sizeof(requete), "DELETE FROM MainJoueur; DELETE FROM Carte; DELETE FROM Action; DELETE FROM Bloc;");
 
     if(requeteBDD(conn, requete) < 0){
-        printf("Erreur dans les suppressions des lignesde la BDD\n");
+        printf("Erreur dans les suppressions des lignes de la BDD\n");
         return -1;
     }
 

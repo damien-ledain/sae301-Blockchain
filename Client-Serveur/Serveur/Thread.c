@@ -211,13 +211,6 @@ int creerCarte(int idClient, int client_socket){
     }
     printf("Carte insérée dans la BDD\n");
 
-    // Ajout de l'association Joueur<->Carte dans Collection de la BDD
-    if(ajouterCollectionDansBDD(conn, idLine, idClient) < 0){
-        printf("Erreur insertion collection dans BDD\n");
-        return -1;
-    }
-    printf("Association Joueur<->Carte insérée dans la BDD\n");
-
     // Création du bloc creer carte
     char data[256];
     snprintf(data, sizeof(data), "CREER_CARTE %d %s %s %s %s %s %s", idClient, idLine, titreCarte, pvLine, atqLine, rareteCarte, descriptionCarte);
@@ -248,6 +241,107 @@ int creerCarte(int idClient, int client_socket){
     char message[] = "OK CREER_CARTE\n";
     send(client_socket, message, strlen(message), 0);
     
+    return 0;
+}
+int combattreCarte(int idClient, int client_socket){
+    // Récupération des données
+    char idClient2[64];
+    if (!read_line(client_socket, idClient2, sizeof(idClient2))) {
+        printf("Erreur lecture ID client attaqué\n");
+        return -1;
+    }
+
+    char idClient1[64];
+    snprintf(idClient1, sizeof(idClient1), "%d", idClient);
+
+    printf("Données récupérées\n");
+    
+    /*
+    --- Logique du combat (demande de combat, combat, résulat)
+    */
+
+    char client1Gagnant[6];
+    snprintf(client1Gagnant, sizeof(client1Gagnant), "%s", "True"); // Change par rapport au résultat du combat
+
+    int idCarteGagneePerdue = 12; // Change par rapport aux chois des clients de la carte à voler
+
+    // Création du bloc combattre carte
+    char data[256];
+    snprintf(data, sizeof(data), "COMBATTRE_CARTE %s %s %d %s", idClient1, idClient2, idCarteGagneePerdue, client1Gagnant);
+    Block* newBlock = malloc(sizeof(Block));
+    newBlock = creerBloc(bc, data);
+    
+    // Ajout du Bloc de l'action combattre carte dans la BDD
+    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
+        printf("Erreur insertion bloc dans BDD\n");
+        return -1;
+    }
+    printf("Bloc combattreCarte inséré dans la BDD\n");
+
+    // Ajout l'Action combattre carte dans la BDD
+    char typeAction[20];
+    snprintf(typeAction, sizeof(typeAction), "COMBATTRE_CARTE");
+    if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClient1), atoi(idClient2)) < 0){
+        printf("Erreur insertion action dans BDD\n");
+        return -1;
+    }
+    printf("Action insérée dans la BDD\n");
+
+    // Ajout du Bloc dans la Blockchain
+    insererBlocDansBlockchain(bc, newBlock);
+    printf("Bloc combattreCarte créé dans Blockchain\n");
+
+    // Prévient le client de la réussite
+    char message[] = "OK COMBATTRE_CARTE\n";
+    send(client_socket, message, strlen(message), 0);
+    
+    return 0;
+}
+
+int ajouterMain(int idClient, int client_socket){
+    // Récupération des données de l'inscription
+    char idCarte[64];
+    if (!read_line(client_socket, idCarte, sizeof(idCarte))) {
+        printf("Erreur lecture ID Carte\n");
+        return -1;
+    }
+
+    char idClientStr[64];
+    snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
+
+    // Ajout du Joueur dans la BDD
+    if(ajouterMainDansBDD(conn, idCarte, idClientStr) < 0){
+        printf("Erreur insertion MainJoueur dans BDD\n");
+        return -1;
+    }
+    printf("MainJoueur inséré dans la BDD\n");
+    
+    // Prévient le client de la réussite
+    char message[] = "OK AJOUTER_MAIN\n";
+    send(client_socket, message, strlen(message), 0);
+    return 0;
+}
+int retirerMain(int idClient, int client_socket){
+    // Récupération des données de l'inscription
+    char idCarte[64];
+    if (!read_line(client_socket, idCarte, sizeof(idCarte))) {
+        printf("Erreur lecture ID Carte\n");
+        return -1;
+    }
+
+    char idClientStr[64];
+    snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
+
+    // Ajout du Joueur dans la BDD
+    if(retirerMainDansBDD(conn, idCarte, idClientStr) < 0){
+        printf("Erreur suppression MainJoueur dans BDD\n");
+        return -1;
+    }
+    printf("MainJoueur supprimée dans la BDD\n");
+    
+    // Prévient le client de la réussite
+    char message[] = "OK RETIRER_MAIN\n";
+    send(client_socket, message, strlen(message), 0);
     return 0;
 }
 
@@ -436,6 +530,41 @@ void* handle_client(void* arg) {
             if (creerCarte(myId ,client_socket) < 0) {
                 printf("Erreur lors de la création de la carte\n");
                 char message[] = "ERREUR CREER_CARTE\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+        // Récupération arguments Combattre Carte
+        if (strcmp(line, "COMBATTRE_CARTE") == 0) {
+            printf("Commande COMBATTRE_CARTE détectée\n");
+            
+            if (combattreCarte(myId ,client_socket) < 0) {
+                printf("Erreur lors du combat de la carte\n");
+                char message[] = "ERREUR COMBATTRE_CARTE\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+
+        if (strcmp(line, "AJOUTER_MAIN") == 0) {
+            printf("Commande AJOUTER_MAIN détectée\n");
+            
+            if (ajouterMain(myId ,client_socket) < 0) {
+                printf("Erreur lors de l'ajout de la main\n");
+                char message[] = "ERREUR AJOUTER_MAIN\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "RETIRER_MAIN") == 0) {
+            printf("Commande RETIRER_MAIN détectée\n");
+            
+            if (retirerMain(myId ,client_socket) < 0) {
+                printf("Erreur lors retirer de la main\n");
+                char message[] = "ERREUR RETIRER_MAIN\n";
                 send(client_socket, message, strlen(message), 0);
                 continue;
             }
