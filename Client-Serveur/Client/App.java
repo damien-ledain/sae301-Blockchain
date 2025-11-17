@@ -1,14 +1,16 @@
 import java.io.*;
 //import java.net.*;
 // Compilation :
-// javac App.java Client.java Commande.java Rarete.java Block.java BlockCombat.java BlockCreationCarte.java BlockDebloquageCarte.java BlockEchange.java BlockSuppressionCarte.java
+// javac App.java Client.java Commande.java Rarete.java Block.java BlockCombat.java BlockCreationCarte.java BlockDebloquageCarte.java BlockEchange.java BlockSuppressionCarte.java RetourServeur.java
 
 public class App {
     public static void main(String[] args) {
         BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
         String message = "";
 
-        Client client = new Client();
+        RetourServeur retourServeur = new RetourServeur();
+
+        Client client = new Client(retourServeur);
 
         client.seConnecter(false);
 
@@ -40,6 +42,16 @@ public class App {
                 System.out.println("Identifiant : " + client.identifiant);
                 System.out.println("Mot De Passe : " + client.mdp);
                 System.out.println("Bot : " + client.estBot);
+                System.out.println("Carte préférée : " + client.cartePref);
+                System.out.println("Image profil : " + client.imageProfil);
+                System.out.print("> ");
+                continue;
+            }
+
+            if (message.equalsIgnoreCase("message serveur")) {
+                System.out.println("Dernier Message du Serveur : ");
+                System.out.println("TypeMessage : " + retourServeur.typeMessage);
+                System.out.println("Message : " + retourServeur.message);
                 System.out.print("> ");
                 continue;
             }
@@ -95,6 +107,21 @@ public class App {
                 String estBot = console.readLine();
                 
                 client.inscriptionClient(nomClient, idClient, mdpClient, estBot);
+                continue;
+            }
+
+            if (message.equalsIgnoreCase("carte pref")) {
+                System.out.print("ID Carte : ");
+                String idCarte = console.readLine();
+                
+                client.modifierCartePref(idCarte);
+                continue;
+            }
+            if (message.equalsIgnoreCase("image profil")) {
+                System.out.print("ID Image : ");
+                String idImage = console.readLine();
+                
+                client.modifierImageProfil(idImage);
                 continue;
             }
 

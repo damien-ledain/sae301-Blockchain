@@ -95,7 +95,7 @@ int get_free_id() {
 
 Joueur *getJoueurByID(int idJoueur){
     char requete[256];
-    snprintf(requete, sizeof(requete), "SELECT id_joueur, nom, est_bot FROM Joueur WHERE id_joueur = %d;", idJoueur);
+    snprintf(requete, sizeof(requete), "SELECT id_joueur, nom, est_bot, idcartepref, idimageprofil FROM Joueur WHERE id_joueur = %d;", idJoueur);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
 
     if(PQntuples(result) != 1){
@@ -106,6 +106,8 @@ Joueur *getJoueurByID(int idJoueur){
     joueur->idJoueur = atoi(PQgetvalue(result, 0, 0));
     snprintf(joueur->nom, sizeof(joueur->nom), PQgetvalue(result, 0, 1));
     snprintf(joueur->estBot, sizeof(joueur->estBot), PQgetvalue(result, 0, 2));
+    joueur->idCartePref = atoi(PQgetvalue(result, 0, 3));
+    joueur->idImageProfil = atoi(PQgetvalue(result, 0, 4));
 
     return joueur;
 }

@@ -368,6 +368,19 @@ int inscriptionClient(int client_socket){
         return -1;
     }
 
+    // Vérifie si l'identifiant unique n'existe pas déjà
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT * FROM Joueur WHERE id_user = '%s';", idClient);
+
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+    if(PQntuples(result) > 0){
+        printf("Identifiant déjà utilisé\n");
+        PQclear(result);
+        return -2;
+    }
+    PQclear(result);
+
+
     // Ajout du Joueur dans la BDD
     if(ajouterJoueurDansBDD(conn, nomClient, idClient, mdpClient, estBot) < 0){
         printf("Erreur insertion joueur dans BDD\n");
@@ -377,6 +390,53 @@ int inscriptionClient(int client_socket){
     
     // Prévient le client de la réussite
     char message[] = "OK INSCRIPTION_CLIENT\n";
+    send(client_socket, message, strlen(message), 0);
+    return 0;
+}
+
+int modifierCartePref(int idClient, int client_socket){
+    // Récupération des données de l'inscription
+    char idCarte[64];
+    if (!read_line(client_socket, idCarte, sizeof(idCarte))) {
+        printf("Erreur lecture ID Carte\n");
+        return -1;
+    }
+
+    char idClientStr[64];
+    snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
+
+    // Ajout du Joueur dans la BDD
+    if(modifierCartePrefDansBDD(conn, idClientStr, idCarte) < 0){
+        printf("Erreur modification Carte Pref dans BDD\n");
+        return -1;
+    }
+    printf("Carte Pref modifié dans la BDD\n");
+    
+    // Prévient le client de la réussite
+    char message[] = "OK CARTE_PREF\n";
+    send(client_socket, message, strlen(message), 0);
+    return 0;
+}
+int modifierImageProfil(int idClient, int client_socket){
+    // Récupération des données de l'inscription
+    char idImage[64];
+    if (!read_line(client_socket, idImage, sizeof(idImage))) {
+        printf("Erreur lecture ID Image\n");
+        return -1;
+    }
+
+    char idClientStr[64];
+    snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
+
+    // Ajout du Joueur dans la BDD
+    if(modifierImageProfilDansBDD(conn, idClientStr, idImage) < 0){
+        printf("Erreur modification Image Profil dans BDD\n");
+        return -1;
+    }
+    printf("Image Profil modifié dans la BDD\n");
+    
+    // Prévient le client de la réussite
+    char message[] = "OK IMAGE_PROFIL\n";
     send(client_socket, message, strlen(message), 0);
     return 0;
 }
@@ -417,6 +477,10 @@ int connexionClient(int *myId, int client_socket){
     snprintf(mot_de_passe, sizeof(mot_de_passe), "%s", PQgetvalue(result, 0, 3));
     char est_bot[64];
     snprintf(est_bot, sizeof(est_bot), "%s", PQgetvalue(result, 0, 4));
+    char cartePref[64];
+    snprintf(cartePref, sizeof(cartePref), "%s", PQgetvalue(result, 0, 5));
+    char imageProfil[64];
+    snprintf(imageProfil, sizeof(imageProfil), "%s", PQgetvalue(result, 0, 6));
 
     //Changement de l'id du client dans le serveur
     pthread_mutex_lock(&lock);
@@ -426,8 +490,8 @@ int connexionClient(int *myId, int client_socket){
 
     // Prévient le client de la réussite et envoie les données du Joueur
     char message[64];
-    snprintf(message, sizeof(message), "OK CONNEXION_CLIENT\n%s\n%s\n%s\n%s\n%s\n",
-                                        idJoueur, nom, id_user, mot_de_passe, est_bot);
+    snprintf(message, sizeof(message), "OK CONNEXION_CLIENT\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",
+                                        idJoueur, nom, id_user, mot_de_passe, est_bot, cartePref, imageProfil);
     send(client_socket, message, strlen(message), 0);
     return 0;
 }
@@ -575,9 +639,42 @@ void* handle_client(void* arg) {
         if (strcmp(line, "INSCRIPTION_CLIENT") == 0) {
             printf("Commande INSCRIPTION_CLIENT détectée\n");
             
-            if (inscriptionClient(client_socket) < 0) {
+            int result = inscriptionClient(client_socket);
+            if(result < 0) {
                 printf("Erreur lors de l'inscription du client\n");
-                char message[] = "ERREUR INSCRIPTION_CLIENT\n";
+                char message[256];
+                if(result == -1){
+                    snprintf(message, sizeof(message),
+                            "ERREUR INSCRIPTION_CLIENT\nInscription non réussie du client\n");
+                }
+                if(result == -2){
+                    snprintf(message, sizeof(message),
+                            "ERREUR INSCRIPTION_CLIENT\nCet identifiant est déjà utilisé\n");
+                }
+                
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+
+        if (strcmp(line, "CARTE_PREF") == 0) {
+            printf("Commande CARTE_PREF détectée\n");
+            
+            if (modifierCartePref(myId ,client_socket) < 0) {
+                printf("Erreur lors modification Carte Pref\n");
+                char message[] = "ERREUR CARTE_PREF\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "IMAGE_PROFIL") == 0) {
+            printf("Commande IMAGE_PROFIL détectée\n");
+            
+            if (modifierImageProfil(myId ,client_socket) < 0) {
+                printf("Erreur lors modification Image Profil\n");
+                char message[] = "ERREUR IMAGE_PROFIL\n";
                 send(client_socket, message, strlen(message), 0);
                 continue;
             }

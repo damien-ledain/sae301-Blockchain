@@ -20,6 +20,8 @@ typedef struct {
     int idJoueur;
     char nom[64];
     char estBot[6];
+    int idCartePref;
+    int idImageProfil;
 } Joueur;
 
 typedef struct {

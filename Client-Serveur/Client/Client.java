@@ -13,9 +13,12 @@ public class Client {
     public String identifiant = "none";
     public String mdp = "none";
     public String estBot = "none";
+    public int cartePref = 0;
+    public int imageProfil = 0;
     
     public Commande cmd; // Commande courante que l'on va traiter
     public Commande cmdBuilder; // Commande qui permet de construire la commande courante
+    public RetourServeur retourServeur; // Message des retours du serveur pour le programme principal
     
     // Communication socket
     public Socket socket;
@@ -27,9 +30,10 @@ public class Client {
     public Thread senderThread;
     
     // Constructeur
-    public Client() {
+    public Client(RetourServeur retourServeur) {
         this.cmdBuilder = new Commande();
         this.cmd = new Commande();
+        this.retourServeur = retourServeur;
     }
     
     // Récupère Commande
@@ -165,6 +169,17 @@ public class Client {
         traiterCommande(cmdBuilder);
     }
 
+    public void modifierCartePref(String idCarte){
+        cmdBuilder.commande = "CARTE_PREF";
+        cmdBuilder.arguments[0] = idCarte;
+        traiterCommande(cmdBuilder);
+    }
+    public void modifierImageProfil(String idImage){
+        cmdBuilder.commande = "IMAGE_PROFIL";
+        cmdBuilder.arguments[0] = idImage;
+        traiterCommande(cmdBuilder);
+    }
+
     public void autreCommande(String message){
         cmdBuilder.commande = message;
         traiterCommande(cmdBuilder);
@@ -219,64 +234,84 @@ public class Client {
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK CREER_CARTE")) {
-                    System.out.println("OK CREER_CARTE");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte créée";
                     continue;
                 }
                 if (response.equalsIgnoreCase("ERREUR CREER_CARTE")) {
-                    System.out.println("ERREUR CREER_CARTE");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte non créée";
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK COMBATTRE_CARTE")) {
-                    System.out.println("OK COMBATTRE_CARTE");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Combat terminé";
                     continue;
                 }
                 if (response.equalsIgnoreCase("ERREUR COMBATTRE_CARTE")) {
-                    System.out.println("ERREUR COMBATTRE_CARTE");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Le combat a rencontré une erreur";
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK AJOUTER_MAIN")) {
-                    System.out.println("OK AJOUTER_MAIN");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte ajoutée à la main";
                     continue;
                 }
                 if (response.equalsIgnoreCase("ERREUR AJOUTER_MAIN")) {
-                    System.out.println("ERREUR AJOUTER_MAIN");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte non ajoutée à la main";
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK RETIRER_MAIN")) {
-                    System.out.println("OK RETIRER_MAIN");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte retirée de la main";
                     continue;
                 }
                 if (response.equalsIgnoreCase("ERREUR RETIRER_MAIN")) {
-                    System.out.println("ERREUR RETIRER_MAIN");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte non retirée de la main";
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK INSCRIPTION_CLIENT")) {
-                    System.out.println("Inscription enregistrée");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Inscription réussie du client";
                     continue;
                 }
                 if (response.equalsIgnoreCase("ERREUR INSCRIPTION_CLIENT")) {
-                    System.out.println("Inscription refusée");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = readLine();
+                    continue;
+                }
+                if (response.equalsIgnoreCase("OK CARTE_PREF")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte pref du client modifiée";
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR CARTE_PREF")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Problème modification Carte Pref du client";
+                    continue;
+                }
+                if (response.equalsIgnoreCase("OK IMAGE_PROFIL")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Image profil du client modifiée";
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR IMAGE_PROFIL")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Problème modification Image profil du client";
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK CONNEXION_CLIENT")) {
-                    System.out.println("Connexion réussie");
                     recevoirConnexion();
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Connexion réussie du client";
                     continue;
                 }
                 if (response.equalsIgnoreCase("ERREUR CONNEXION_CLIENT")) {
-                    System.out.println("Erreur de connexion");
-                    System.out.print("> ");
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Connexion non réussie du client";
                     continue;
                 }
 
@@ -308,6 +343,15 @@ public class Client {
             while (connected) {
                 // Pause pour éviter que le processus boucle trop vite
                 if (cmd.commande.isEmpty()) {
+                    // Affichage test du retour serveur
+                    // Si le serveur à fait un retour
+                    if(!retourServeur.typeMessage.equals("") || !retourServeur.message.equals("")){
+                        System.out.println(retourServeur.typeMessage + " : " + retourServeur.message);
+                        retourServeur.typeMessage = "";
+                        retourServeur.message = "";
+                        System.out.print("> ");
+                    }
+
                     try { Thread.sleep(10); } catch (InterruptedException e) { break; }
                     continue;
                 }
@@ -371,6 +415,17 @@ public class Client {
                 
                 if (cmd.commande.equalsIgnoreCase("INSCRIPTION_CLIENT")) {
                     envoyerDemandeInscriptionClient();
+                    nettoyerCommande();
+                    continue;
+                }
+
+                if (cmd.commande.equalsIgnoreCase("CARTE_PREF")) {
+                    envoyerDemandeModifierCartePref();
+                    nettoyerCommande();
+                    continue;
+                }
+                if (cmd.commande.equalsIgnoreCase("IMAGE_PROFIL")) {
+                    envoyerDemandeModifierImageProfil();
                     nettoyerCommande();
                     continue;
                 }
@@ -649,6 +704,31 @@ public class Client {
         System.out.println("Demande Inscription Client envoyée");
     }
 
+    private void envoyerDemandeModifierCartePref() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        request += cmd.arguments[0] + "\n";
+        System.out.print(" " + cmd.arguments[0]);
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Modifier Carte Pref envoyée");
+    }
+    private void envoyerDemandeModifierImageProfil() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        request += cmd.arguments[0] + "\n";
+        System.out.print(" " + cmd.arguments[0]);
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Modifier Image Profil envoyée");
+    }
+
     private void envoyerDemandeConnexionClient() throws IOException{
         String request = cmd.commande + "\n";
 
@@ -670,6 +750,8 @@ public class Client {
         this.identifiant = readLine();
         this.mdp = readLine();
         this.estBot = readLine();
+        this.cartePref = Integer.parseInt(readLine());
+        this.imageProfil = Integer.parseInt(readLine());
     }
 }
 

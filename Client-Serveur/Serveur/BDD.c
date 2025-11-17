@@ -225,15 +225,30 @@ int ajouterMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]){
 int retirerMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]){
     char requete[256];
     snprintf(requete, sizeof(requete), "DELETE FROM MainJoueur WHERE id_carte = %s AND id_joueur = %s;", idCarte, idJoueur);
-
+    
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
     int lignes = atoi(PQcmdTuples(result));
-
+    
     PQclear(result);
-
+    
     if(lignes != 1) return -1;
     
     return 0;
+}
+
+int modifierCartePrefDansBDD(PGconn *conn, char idJoueur[64], char idCarte[64]){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "UPDATE joueur SET idCartePref = %s WHERE id_joueur = %s;"
+                                        ,idCarte, idJoueur);
+
+    return requeteBDD(conn, requete);
+}
+int modifierImageProfilDansBDD(PGconn *conn, char idJoueur[64], char idImage[64]){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "UPDATE joueur SET idImageProfil = %s WHERE id_joueur = %s;"
+                                        ,idImage, idJoueur);
+
+    return requeteBDD(conn, requete);
 }
 
 int ajouterActionDansBDD(PGconn *conn, char typeAction[20], char data[256], int idBloc, int joueurSource, int joueurCible){
