@@ -236,6 +236,13 @@ int retirerMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]){
     return 0;
 }
 
+int modifierNomDansBDD(PGconn *conn, char idJoueur[64], char nom[64]){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "UPDATE joueur SET nom = '%s' WHERE id_joueur = %s;"
+                                        ,nom, idJoueur);
+
+    return requeteBDD(conn, requete);
+}
 int modifierCartePrefDansBDD(PGconn *conn, char idJoueur[64], char idCarte[64]){
     char requete[256];
     snprintf(requete, sizeof(requete), "UPDATE joueur SET idCartePref = %s WHERE id_joueur = %s;"

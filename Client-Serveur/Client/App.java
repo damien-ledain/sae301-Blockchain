@@ -44,6 +44,7 @@ public class App {
                 System.out.println("Bot : " + client.estBot);
                 System.out.println("Carte préférée : " + client.cartePref);
                 System.out.println("Image profil : " + client.imageProfil);
+                System.out.println("Est connecté : " + client.connectedToAccount);
                 System.out.print("> ");
                 continue;
             }
@@ -80,6 +81,13 @@ public class App {
                 client.combattreCarte(idClient2);
                 continue;
             }
+            if (message.equalsIgnoreCase("debloquer")) {
+                System.out.print("Id Carte : ");
+                String idCarte = console.readLine();
+
+                client.debloquerCarte(idCarte);
+                continue;
+            }
 
             if (message.equalsIgnoreCase("ajouter main")) {
                 System.out.print("Id carte : ");
@@ -110,6 +118,13 @@ public class App {
                 continue;
             }
 
+            if (message.equalsIgnoreCase("nom")) {
+                System.out.print("Nouveau Nom : ");
+                String nom = console.readLine();
+                
+                client.modifierNom(nom);
+                continue;
+            }
             if (message.equalsIgnoreCase("carte pref")) {
                 System.out.print("ID Carte : ");
                 String idCarte = console.readLine();
@@ -124,7 +139,6 @@ public class App {
                 client.modifierImageProfil(idImage);
                 continue;
             }
-
             if (message.equalsIgnoreCase("connexion")) {
                 System.out.print("Identifiant unique : ");
                 String idClient = console.readLine();
@@ -132,6 +146,16 @@ public class App {
                 String mdpClient = console.readLine();
                 
                 client.connexionClient(idClient, mdpClient);
+                continue;
+            }
+            if (message.equalsIgnoreCase("deconnexion")) {
+                client.deconnexionClient();
+                continue;
+            }
+
+            if (message.equalsIgnoreCase("freeid carte")) {
+                int freeIdCarte = client.getFreeIdCarte();
+                System.out.println(freeIdCarte);
                 continue;
             }
 
@@ -144,7 +168,7 @@ public class App {
             }
         }
 
-        if(client.connected){
+        if(client.connectedToServeur){
             System.out.println("Déconnexion par le programme principal");
             client.seDeconnecter();
         }

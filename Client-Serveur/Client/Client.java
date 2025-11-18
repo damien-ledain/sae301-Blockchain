@@ -5,7 +5,8 @@ public class Client {
     
     public String host = "127.0.0.1";
     public int port = 65432;
-    public boolean connected = false;
+    public boolean connectedToServeur = false;
+    public boolean connectedToAccount = false;
 
     // Info Utilisateur
     public int Id = 0;
@@ -16,18 +17,19 @@ public class Client {
     public int cartePref = 0;
     public int imageProfil = 0;
     
-    public Commande cmd; // Commande courante que l'on va traiter
-    public Commande cmdBuilder; // Commande qui permet de construire la commande courante
-    public RetourServeur retourServeur; // Message des retours du serveur pour le programme principal
+    private Commande cmd; // Commande courante que l'on va traiter
+    private Commande cmdBuilder; // Commande qui permet de construire la commande courante
+    private RetourServeur retourServeur; // Message des retours du serveur pour le programme principal
     
     // Communication socket
-    public Socket socket;
-    public InputStream socketIn;
-    public OutputStream socketOut;
+    private Socket socket;
+    private InputStream socketIn;
+    private OutputStream socketOut;
     
     // Thread
-    public Thread listenerThread;
-    public Thread senderThread;
+    private Thread listenerThread;
+    private Thread senderThread;
+    private volatile String argumentServeur = "";
     
     // Constructeur
     public Client(RetourServeur retourServeur) {
@@ -57,7 +59,7 @@ public class Client {
         try {
             socket = new Socket(host, port);
             System.out.println("Connecté au serveur " + host + ":" + port);
-            connected = true;
+            connectedToServeur = true;
             
             creerThreads();
             
@@ -73,7 +75,7 @@ public class Client {
     }
     
     public void seDeconnecter() {
-        connected = false;
+        connectedToServeur = false;
         System.out.print("Fermeture : ");
         
         try {
@@ -141,6 +143,11 @@ public class Client {
         cmdBuilder.arguments[0] = idClient2;
         traiterCommande(cmdBuilder);
     }
+    public void debloquerCarte(String idCarte){
+        cmdBuilder.commande = "DEBLOQUER_CARTE";
+        cmdBuilder.arguments[0] = idCarte;
+        traiterCommande(cmdBuilder);
+    }
 
     public void ajouterMain(String idCarte){
         cmdBuilder.commande = "AJOUTER_MAIN";
@@ -162,13 +169,11 @@ public class Client {
         traiterCommande(cmdBuilder);
     }
 
-    public void connexionClient(String idClient, String mdpClient){
-        cmdBuilder.commande = "CONNEXION_CLIENT";
-        cmdBuilder.arguments[0] = idClient;
-        cmdBuilder.arguments[1] = mdpClient;
+    public void modifierNom(String nom){
+        cmdBuilder.commande = "NOM_CLIENT";
+        cmdBuilder.arguments[0] = nom;
         traiterCommande(cmdBuilder);
     }
-
     public void modifierCartePref(String idCarte){
         cmdBuilder.commande = "CARTE_PREF";
         cmdBuilder.arguments[0] = idCarte;
@@ -179,6 +184,32 @@ public class Client {
         cmdBuilder.arguments[0] = idImage;
         traiterCommande(cmdBuilder);
     }
+    
+    public void connexionClient(String idClient, String mdpClient){
+        cmdBuilder.commande = "CONNEXION_CLIENT";
+        cmdBuilder.arguments[0] = idClient;
+        cmdBuilder.arguments[1] = mdpClient;
+        traiterCommande(cmdBuilder);
+    }
+    public void deconnexionClient(){
+        cmdBuilder.commande = "DECONNEXION_CLIENT";
+        traiterCommande(cmdBuilder);
+    }
+
+    public int getFreeIdCarte() throws IOException{
+        // Envoie requête
+        String request = "GET_FREE_ID_CARTE\n";
+        System.out.printf("Requête : %s", request);
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande get free id envoyée");
+
+
+        int idFreeCarte = Integer.parseInt(getArgServ());
+
+        return idFreeCarte;
+    }
+
 
     public void autreCommande(String message){
         cmdBuilder.commande = message;
@@ -207,9 +238,11 @@ public class Client {
     // -------------------------
     private void serveurListener() {
         try {
-            while (connected) {
+            String response = "";
+            while (connectedToServeur) {
                 // On lit une ligne simple du serveur
-                String response = readLine();
+                response = readLine();
+                
                 if (response == null) break;
 
                 if (response.equalsIgnoreCase("RETURN ID")) {
@@ -253,6 +286,16 @@ public class Client {
                     retourServeur.message = "Le combat a rencontré une erreur";
                     continue;
                 }
+                if (response.equalsIgnoreCase("OK DEBLOQUER_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte débloquée";
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR DEBLOQUER_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte non débloquée";
+                    continue;
+                }
                 if (response.equalsIgnoreCase("OK AJOUTER_MAIN")) {
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Carte ajoutée à la main";
@@ -283,7 +326,19 @@ public class Client {
                     retourServeur.message = readLine();
                     continue;
                 }
+                if (response.equalsIgnoreCase("OK NOM_CLIENT")) {
+                    recevoirNom();
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Nom du client modifiée";
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR NOM_CLIENT")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Problème modification Nom du client";
+                    continue;
+                }
                 if (response.equalsIgnoreCase("OK CARTE_PREF")) {
+                    recevoirCartePref();
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Carte pref du client modifiée";
                     continue;
@@ -294,6 +349,7 @@ public class Client {
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK IMAGE_PROFIL")) {
+                    recevoirImageProfil();
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Image profil du client modifiée";
                     continue;
@@ -314,9 +370,35 @@ public class Client {
                     retourServeur.message = "Connexion non réussie du client";
                     continue;
                 }
+                if (response.equalsIgnoreCase("OK DECONNEXION_CLIENT")) {
+                    recevoirDeconnexion();
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Deconnexion réussie du client";
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR DECONNEXION_CLIENT")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Deconnexion non réussie du client";
+                    continue;
+                }
+
+                if (response.equalsIgnoreCase("RETURN GET_FREE_ID_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Free id Carte reçu";
+                    setArgServ(readLine());
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR GET_FREE_ID_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Erreur Free id Carte";
+                    setArgServ(readLine());
+                    continue;
+                }
+
 
                 System.out.println("\n[Serveur] " + response);
                 System.out.print("> ");
+                
 
                 if (response.contains("Connexion refusée")) {
                     seDeconnecter();
@@ -329,10 +411,26 @@ public class Client {
             return;
 
         } catch (IOException e) {
-            if (connected) System.out.println("\nConnexion au serveur perdue.");
+            if (connectedToServeur) System.out.println("\nConnexion au serveur perdue.");
         } finally {
-            if (connected) seDeconnecter();
+            if (connectedToServeur) seDeconnecter();
         }
+    }
+
+    // Fonction pour définir et récupérer les arguments du serveur 
+    // dans les fonctions de retour vers le programme principal
+    void setArgServ(String argument){
+        while(!argumentServeur.equals("")){} // Attend que argumentServeur soit vide
+
+        argumentServeur = argument;
+    }
+    String getArgServ(){
+        while(argumentServeur.equals("")){} // Attend tant que argumentServeur est vide
+        
+        String argumentServeurTemp = argumentServeur;
+        argumentServeur = "";
+
+        return argumentServeurTemp;
     }
 
     // -------------------------
@@ -340,7 +438,7 @@ public class Client {
     // -------------------------
     private void envoyerMessages() {
         try {
-            while (connected) {
+            while (connectedToServeur) {
                 // Pause pour éviter que le processus boucle trop vite
                 if (cmd.commande.isEmpty()) {
                     // Affichage test du retour serveur
@@ -401,6 +499,11 @@ public class Client {
                     nettoyerCommande();
                     continue;
                 }
+                if (cmd.commande.equalsIgnoreCase("DEBLOQUER_CARTE")) {
+                    envoyerDemandeDebloquerCarte();
+                    nettoyerCommande();
+                    continue;
+                }
 
                 if (cmd.commande.equalsIgnoreCase("AJOUTER_MAIN")) {
                     envoyerDemandeAjouterMain();
@@ -419,6 +522,11 @@ public class Client {
                     continue;
                 }
 
+                if (cmd.commande.equalsIgnoreCase("NOM_CLIENT")) {
+                    envoyerDemandeModifierNom();
+                    nettoyerCommande();
+                    continue;
+                }
                 if (cmd.commande.equalsIgnoreCase("CARTE_PREF")) {
                     envoyerDemandeModifierCartePref();
                     nettoyerCommande();
@@ -435,10 +543,15 @@ public class Client {
                     nettoyerCommande();
                     continue;
                 }
+                if (cmd.commande.equalsIgnoreCase("DECONNEXION_CLIENT")) {
+                    envoyerDemandeDeconnexionClient();
+                    nettoyerCommande();
+                    continue;
+                }
                 
                 // Arrête l'exécution du thread si déconnecté 
                 // avant envoie de message pour éviter l'erreur
-                if (connected == false) break;
+                if (connectedToServeur == false) break;
 
                 
                 socketOut.write((cmd.commande + "\n").getBytes("UTF-8"));
@@ -446,7 +559,7 @@ public class Client {
                 socketOut.flush();
             }
         } catch (IOException e) {
-            if (connected) // éviter spam après fermeture
+            if (connectedToServeur) // éviter spam après fermeture
                 System.out.println("Erreur lors de la communication : " + e.getMessage());
         }
     }
@@ -663,6 +776,18 @@ public class Client {
         socketOut.flush();
         System.out.println("Demande Combattre Carte envoyée");
     }
+    private void envoyerDemandeDebloquerCarte() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        request += cmd.arguments[0] + "\n";
+        System.out.print(" " + cmd.arguments[0]);
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Debloquer Carte envoyée");
+    }
 
     private void envoyerDemandeAjouterMain() throws IOException{
         String request = cmd.commande + "\n";
@@ -704,6 +829,18 @@ public class Client {
         System.out.println("Demande Inscription Client envoyée");
     }
 
+    private void envoyerDemandeModifierNom() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        request += cmd.arguments[0] + "\n";
+        System.out.print(" " + cmd.arguments[0]);
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Modifier Nom envoyée");
+    }
     private void envoyerDemandeModifierCartePref() throws IOException{
         String request = cmd.commande + "\n";
 
@@ -743,7 +880,25 @@ public class Client {
         socketOut.flush();
         System.out.println("Demande Connexion Client envoyée");
     }
+    private void envoyerDemandeDeconnexionClient() throws IOException{
+        String request = cmd.commande + "\n";
 
+        System.out.printf("Requête : %s", request);
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Deconnexion Client envoyée");
+    }
+
+    private void recevoirNom() throws IOException{
+        this.nom = readLine();
+    }
+    private void recevoirCartePref() throws IOException{
+        this.cartePref = Integer.parseInt(readLine());
+    }
+    private void recevoirImageProfil() throws IOException{
+        this.imageProfil = Integer.parseInt(readLine());
+    }
     private void recevoirConnexion() throws IOException{
         this.Id = Integer.parseInt(readLine());
         this.nom = readLine();
@@ -752,6 +907,17 @@ public class Client {
         this.estBot = readLine();
         this.cartePref = Integer.parseInt(readLine());
         this.imageProfil = Integer.parseInt(readLine());
+        this.connectedToAccount = Boolean.parseBoolean(readLine());
+    }
+    private void recevoirDeconnexion() throws IOException{
+        this.Id = Integer.parseInt(readLine());
+        this.nom = "none";
+        this.identifiant = "none";
+        this.mdp = "none";
+        this.estBot = "none";
+        this.cartePref = 0;
+        this.imageProfil = 0;
+        this.connectedToAccount = false;
     }
 }
 

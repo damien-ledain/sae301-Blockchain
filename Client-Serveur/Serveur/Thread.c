@@ -231,7 +231,7 @@ int creerCarte(int idClient, int client_socket){
         printf("Erreur insertion action dans BDD\n");
         return -1;
     }
-    printf("Action insérée dans la BDD\n");
+    printf("Action creerCarte insérée dans la BDD\n");
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
@@ -285,7 +285,7 @@ int combattreCarte(int idClient, int client_socket){
         printf("Erreur insertion action dans BDD\n");
         return -1;
     }
-    printf("Action insérée dans la BDD\n");
+    printf("Action combattreCarte insérée dans la BDD\n");
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
@@ -293,6 +293,51 @@ int combattreCarte(int idClient, int client_socket){
 
     // Prévient le client de la réussite
     char message[] = "OK COMBATTRE_CARTE\n";
+    send(client_socket, message, strlen(message), 0);
+    
+    return 0;
+}
+int debloquerCarte(int idClient, int client_socket){
+    // Récupération des données
+    char idCarte[64];
+    if (!read_line(client_socket, idCarte, sizeof(idCarte))) {
+        printf("Erreur lecture ID carte\n");
+        return -1;
+    }
+
+    char idClientstr[64];
+    snprintf(idClientstr, sizeof(idClientstr), "%d", idClient);
+
+    printf("Données récupérées\n");
+
+    // Création du bloc combattre carte
+    char data[256];
+    snprintf(data, sizeof(data), "DEBLOQUER_CARTE %s %s", idClientstr, idCarte);
+    Block* newBlock = malloc(sizeof(Block));
+    newBlock = creerBloc(bc, data);
+    
+    // Ajout du Bloc de l'action combattre carte dans la BDD
+    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
+        printf("Erreur insertion bloc dans BDD\n");
+        return -1;
+    }
+    printf("Bloc debloquerCarte inséré dans la BDD\n");
+
+    // Ajout l'Action combattre carte dans la BDD
+    char typeAction[20];
+    snprintf(typeAction, sizeof(typeAction), "DEBLOQUER_CARTE");
+    if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
+        printf("Erreur insertion action dans BDD\n");
+        return -1;
+    }
+    printf("Action debloquerCarte insérée dans la BDD\n");
+
+    // Ajout du Bloc dans la Blockchain
+    insererBlocDansBlockchain(bc, newBlock);
+    printf("Bloc combattreCarte créé dans Blockchain\n");
+
+    // Prévient le client de la réussite
+    char message[] = "OK DEBLOQUER_CARTE\n";
     send(client_socket, message, strlen(message), 0);
     
     return 0;
@@ -394,6 +439,30 @@ int inscriptionClient(int client_socket){
     return 0;
 }
 
+int modifierNom(int idClient, int client_socket){
+    // Récupération des données de l'inscription
+    char nom[64];
+    if (!read_line(client_socket, nom, sizeof(nom))) {
+        printf("Erreur lecture Nom Client\n");
+        return -1;
+    }
+
+    char idClientStr[64];
+    snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
+
+    // Ajout du Joueur dans la BDD
+    if(modifierNomDansBDD(conn, idClientStr, nom) < 0){
+        printf("Erreur modification Nom dans BDD\n");
+        return -1;
+    }
+    printf("Nom modifié dans la BDD\n");
+    
+    // Prévient le client de la réussite et envoie son nouveau nom
+    char message[64];
+    snprintf(message, sizeof(message), "OK NOM_CLIENT\n%s\n", nom);
+    send(client_socket, message, strlen(message), 0);
+    return 0;
+}
 int modifierCartePref(int idClient, int client_socket){
     // Récupération des données de l'inscription
     char idCarte[64];
@@ -412,8 +481,9 @@ int modifierCartePref(int idClient, int client_socket){
     }
     printf("Carte Pref modifié dans la BDD\n");
     
-    // Prévient le client de la réussite
-    char message[] = "OK CARTE_PREF\n";
+    // Prévient le client de la réussite et envoie sa nouvelle carte pref
+    char message[64];
+    snprintf(message, sizeof(message), "OK CARTE_PREF\n%s\n", idCarte);
     send(client_socket, message, strlen(message), 0);
     return 0;
 }
@@ -435,8 +505,9 @@ int modifierImageProfil(int idClient, int client_socket){
     }
     printf("Image Profil modifié dans la BDD\n");
     
-    // Prévient le client de la réussite
-    char message[] = "OK IMAGE_PROFIL\n";
+    // Prévient le client de la réussite et envoie sa nouvelle image de profil
+    char message[64];
+    snprintf(message, sizeof(message), "OK IMAGE_PROFIL\n%s\n", idImage);
     send(client_socket, message, strlen(message), 0);
     return 0;
 }
@@ -490,8 +561,40 @@ int connexionClient(int *myId, int client_socket){
 
     // Prévient le client de la réussite et envoie les données du Joueur
     char message[64];
-    snprintf(message, sizeof(message), "OK CONNEXION_CLIENT\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",
+    snprintf(message, sizeof(message), "OK CONNEXION_CLIENT\n%s\n%s\n%s\n%s\n%s\n%s\n%s\ntrue\n",
                                         idJoueur, nom, id_user, mot_de_passe, est_bot, cartePref, imageProfil);
+    send(client_socket, message, strlen(message), 0);
+    return 0;
+}
+int deconnexionClient(int *myId, int client_socket){
+    //Changement de l'id du client dans le serveur
+    int freeId = get_free_id();
+    pthread_mutex_lock(&lock);
+    clients[getIdActiveClientByIdJoueur(*myId)].idClient = freeId;
+    pthread_mutex_unlock(&lock);
+    *myId = freeId;
+
+    // Prévient le client de la réussite et envoie les données du Joueur
+    char message[64];
+    snprintf(message, sizeof(message), "OK DECONNEXION_CLIENT\n%d\n", freeId);
+    send(client_socket, message, strlen(message), 0);
+    return 0;
+}
+
+int getFreeIdCarte(int client_socket){
+    int freeIdCarte;
+
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT MAX(id_carte) FROM Carte;");
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+
+    freeIdCarte = atoi(PQgetvalue(result, 0, 0)); // Récupérer l'id le plus haut
+    if(freeIdCarte < 50) freeIdCarte = 50;
+    freeIdCarte++; // Utiliser l'id suivant non utilisé
+
+    // Prévient le client de la réussite et envoie les données du Joueur
+    char message[64];
+    snprintf(message, sizeof(message), "RETURN GET_FREE_ID_CARTE\n%d\n", freeIdCarte);
     send(client_socket, message, strlen(message), 0);
     return 0;
 }
@@ -611,6 +714,18 @@ void* handle_client(void* arg) {
             }
             continue; // retour au début de la boucle
         }
+        // Récupération arguments Debloquer Carte
+        if (strcmp(line, "DEBLOQUER_CARTE") == 0) {
+            printf("Commande DEBLOQUER_CARTE détectée\n");
+            
+            if (debloquerCarte(myId ,client_socket) < 0) {
+                printf("Erreur lors du débloquage de la carte\n");
+                char message[] = "ERREUR DEBLOQUER_CARTE\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
 
         if (strcmp(line, "AJOUTER_MAIN") == 0) {
             printf("Commande AJOUTER_MAIN détectée\n");
@@ -657,7 +772,18 @@ void* handle_client(void* arg) {
             }
             continue; // retour au début de la boucle
         }
-
+        
+        if (strcmp(line, "NOM_CLIENT") == 0) {
+            printf("Commande NOM_CLIENT détectée\n");
+            
+            if (modifierNom(myId ,client_socket) < 0) {
+                printf("Erreur lors de la modification du Nom\n");
+                char message[] = "ERREUR NOM_CLIENT\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
         if (strcmp(line, "CARTE_PREF") == 0) {
             printf("Commande CARTE_PREF détectée\n");
             
@@ -688,6 +814,28 @@ void* handle_client(void* arg) {
             if (connexionClient(&myId, client_socket) < 0) {
                 printf("Erreur lors de la connexion du client\n");
                 char message[] = "ERREUR CONNEXION_CLIENT\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "DECONNEXION_CLIENT") == 0) {
+            printf("Commande DECONNEXION_CLIENT détectée\n");
+            
+            if (deconnexionClient(&myId, client_socket) < 0) {
+                printf("Erreur lors de la deconnexion du client\n");
+                char message[] = "ERREUR DECONNEXION_CLIENT\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "GET_FREE_ID_CARTE") == 0) {
+            printf("Commande GET_FREE_ID_CARTE détectée\n");
+            
+            if (getFreeIdCarte(client_socket) < 0) {
+                printf("Erreur lors de récupération d'un Id librepour Carte\n");
+                char message[] = "ERREUR GET_FREE_ID_CARTE\n0\n";
                 send(client_socket, message, strlen(message), 0);
                 continue;
             }
