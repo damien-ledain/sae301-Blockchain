@@ -1,5 +1,6 @@
 import java.io.*;
 import java.net.*;
+import java.util.ArrayList;
 
 public class Serveur {
     
@@ -20,7 +21,8 @@ public class Serveur {
     private Commande cmd; // Commande courante que l'on va traiter
     private Commande cmdBuilder; // Commande qui permet de construire la commande courante
     private RetourServeur retourServeur; // Message des retours du serveur pour le programme principal
-    
+    private ArrayList<DemandeEchange> listDemandeEchange; // Liste de toutes les demandes d'Echange que reçoit le client
+
     // Communication socket
     private Socket socket;
     private InputStream socketIn;
@@ -32,10 +34,11 @@ public class Serveur {
     private volatile String argumentServeur = "";
     
     // Constructeur
-    public Serveur(RetourServeur retourServeur) {
+    public Serveur(RetourServeur retourServeur, ArrayList<DemandeEchange> listDemandeEchange) {
         this.cmdBuilder = new Commande();
         this.cmd = new Commande();
         this.retourServeur = retourServeur;
+        this.listDemandeEchange = listDemandeEchange;
     }
     
     // Récupère Commande
@@ -155,6 +158,11 @@ public class Serveur {
         cmdBuilder.arguments[2] = idCarte2;
         traiterCommande(cmdBuilder);
     }
+    public void supprimerCarte(String idCarte){
+        cmdBuilder.commande = "SUPPRIMER_CARTE";
+        cmdBuilder.arguments[0] = idCarte;
+        traiterCommande(cmdBuilder);
+    }
 
     public void ajouterMain(String idCarte){
         cmdBuilder.commande = "AJOUTER_MAIN";
@@ -215,6 +223,12 @@ public class Serveur {
         int idFreeCarte = Integer.parseInt(getArgServ());
 
         return idFreeCarte;
+    }
+    public void reponseDemandeEchange(String idClientDistant, String reponseDemande){
+        cmdBuilder.commande = "REPONSE_DEMANDE_ECHANGE";
+        cmdBuilder.arguments[0] = idClientDistant;
+        cmdBuilder.arguments[1] = reponseDemande;
+        traiterCommande(cmdBuilder);
     }
 
 
@@ -303,7 +317,18 @@ public class Serveur {
                     retourServeur.message = "Carte non débloquée";
                     continue;
                 }
+                if (response.equalsIgnoreCase("DEMANDE ECHANGER_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Demande d'un echange de carte";
+                    recevoirDemandeEchangerCarte();
+                    continue;
+                }
                 if (response.equalsIgnoreCase("ACCEPTER ECHANGER_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = readLine();
+                    continue;
+                }
+                if (response.equalsIgnoreCase("REFUSER ECHANGER_CARTE")) {
                     retourServeur.typeMessage = response;
                     retourServeur.message = readLine();
                     continue;
@@ -313,9 +338,14 @@ public class Serveur {
                     retourServeur.message = readLine();
                     continue;
                 }
-                if (response.equalsIgnoreCase("REFUSER ECHANGER_CARTE")) {
+                if (response.equalsIgnoreCase("OK SUPPRIMER_CARTE")) {
                     retourServeur.typeMessage = response;
-                    retourServeur.message = readLine();
+                    retourServeur.message = "Carte supprimée";
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR SUPPRIMER_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte non supprimée";
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK AJOUTER_MAIN")) {
@@ -526,8 +556,13 @@ public class Serveur {
                     nettoyerCommande();
                     continue;
                 }
-                if (cmd.commande.equalsIgnoreCase("DEBLOQUER_CARTE")) {
+                if (cmd.commande.equalsIgnoreCase("ECHANGER_CARTE")) {
                     envoyerDemandeEchangerCarte();
+                    nettoyerCommande();
+                    continue;
+                }
+                if (cmd.commande.equalsIgnoreCase("SUPPRIMER_CARTE")) {
+                    envoyerDemandeSupprimerCarte();
                     nettoyerCommande();
                     continue;
                 }
@@ -572,6 +607,12 @@ public class Serveur {
                 }
                 if (cmd.commande.equalsIgnoreCase("DECONNEXION_CLIENT")) {
                     envoyerDemandeDeconnexionClient();
+                    nettoyerCommande();
+                    continue;
+                }
+
+                if (cmd.commande.equalsIgnoreCase("REPONSE_DEMANDE_ECHANGE")) {
+                    envoyerReponseDemandeEchangerCarte();
                     nettoyerCommande();
                     continue;
                 }
@@ -829,6 +870,18 @@ public class Serveur {
         socketOut.flush();
         System.out.println("Demande Echanger Carte envoyée");
     }
+    private void envoyerDemandeSupprimerCarte() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        request += cmd.arguments[0] + "\n";
+        System.out.print(" " + cmd.arguments[0]);
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Supprimer Carte envoyée");
+    }
 
     private void envoyerDemandeAjouterMain() throws IOException{
         String request = cmd.commande + "\n";
@@ -930,7 +983,27 @@ public class Serveur {
         socketOut.flush();
         System.out.println("Demande Deconnexion Client envoyée");
     }
+    private void envoyerReponseDemandeEchangerCarte() throws IOException{
+        String request = cmd.commande + "\n";
 
+        System.out.print("Requête : ");
+        for(int k = 0; k<2; k++){
+            request += cmd.arguments[k] + "\n";
+            System.out.print(" " + cmd.arguments[k]);
+        }
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Réponse demande Echange envoyée");
+    }
+
+    private void recevoirDemandeEchangerCarte() throws IOException{
+        DemandeEchange demandeEchange = new DemandeEchange();
+        demandeEchange.idClientDistant = readLine();
+
+        listDemandeEchange.add(demandeEchange);
+    }
     private void recevoirNom() throws IOException{
         this.nom = readLine();
     }

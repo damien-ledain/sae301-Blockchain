@@ -153,40 +153,19 @@ int recuperer_envoie_Image(int client_socket, int imageId) {
 int creerCarte(int idClient, int client_socket){
     // Récupération des données de la Carte
     char idLine[64];
-    if (!read_line(client_socket, idLine, sizeof(idLine))) {
-        printf("Erreur lecture ID carte\n");
-        return -1;
-    }
+    read_line(client_socket, idLine, sizeof(idLine));
     char titreCarte[64];
-    if (!read_line(client_socket, titreCarte, sizeof(titreCarte))) {
-        printf("Erreur lecture Titre carte\n");
-        return -1;
-    }
+    read_line(client_socket, titreCarte, sizeof(titreCarte));
     char pvLine[64];
-    if (!read_line(client_socket, pvLine, sizeof(pvLine))) {
-        printf("Erreur lecture PV carte\n");
-        return -1;
-    }
+    read_line(client_socket, pvLine, sizeof(pvLine));
     char atqLine[64];
-    if (!read_line(client_socket, atqLine, sizeof(atqLine))) {
-        printf("Erreur lecture ATQ carte\n");
-        return -1;
-    }
+    read_line(client_socket, atqLine, sizeof(atqLine));
     char idImageLine[64];
-    if (!read_line(client_socket, idImageLine, sizeof(idImageLine))) {
-        printf("Erreur lecture IdImage carte\n");
-        return -1;
-    }
+    read_line(client_socket, idImageLine, sizeof(idImageLine));
     char rareteCarte[64];
-    if (!read_line(client_socket, rareteCarte, sizeof(rareteCarte))) {
-        printf("Erreur lecture rarete carte\n");
-        return -1;
-    }
+    read_line(client_socket, rareteCarte, sizeof(rareteCarte));
     char descriptionCarte[64];
-    if (!read_line(client_socket, descriptionCarte, sizeof(descriptionCarte))) {
-        printf("Erreur lecture description carte\n");
-        return -1;
-    }
+    read_line(client_socket, descriptionCarte, sizeof(descriptionCarte));
 
     char idClientStr[64];
     snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
@@ -246,16 +225,19 @@ int creerCarte(int idClient, int client_socket){
 int combattreCarte(int idClient, int client_socket){
     // Récupération des données
     char idClient2[64];
-    if (!read_line(client_socket, idClient2, sizeof(idClient2))) {
-        printf("Erreur lecture ID client attaqué\n");
-        return -1;
-    }
+    read_line(client_socket, idClient2, sizeof(idClient2));
 
     char idClient1[64];
     snprintf(idClient1, sizeof(idClient1), "%d", idClient);
 
     printf("Données récupérées\n");
     
+
+    // Verification si le client est connecté 
+    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
+        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        return -1;
+    }
     /*
     --- Logique du combat (demande de combat, combat, résulat)
     */
@@ -300,10 +282,7 @@ int combattreCarte(int idClient, int client_socket){
 int debloquerCarte(int idClient, int client_socket){
     // Récupération des données
     char idCarte[64];
-    if (!read_line(client_socket, idCarte, sizeof(idCarte))) {
-        printf("Erreur lecture ID carte\n");
-        return -1;
-    }
+    read_line(client_socket, idCarte, sizeof(idCarte));
 
     char idClientstr[64];
     snprintf(idClientstr, sizeof(idClientstr), "%d", idClient);
@@ -345,35 +324,38 @@ int debloquerCarte(int idClient, int client_socket){
 int echangerCarte(int idClient, int client_socket){
     // Récupération des données
     char idCarte1[64];
-    if (!read_line(client_socket, idCarte1, sizeof(idCarte1))) {
-        printf("Erreur lecture ID client attaqué\n");
-        return -1;
-    }
+    read_line(client_socket, idCarte1, sizeof(idCarte1));
     char idClient2[64];
-    if (!read_line(client_socket, idClient2, sizeof(idClient2))) {
-        printf("Erreur lecture ID client attaqué\n");
-        return -1;
-    }
+    read_line(client_socket, idClient2, sizeof(idClient2));
     char idCarte2[64];
-    if (!read_line(client_socket, idCarte2, sizeof(idCarte2))) {
-        printf("Erreur lecture ID client attaqué\n");
-        return -1;
-    }
+    read_line(client_socket, idCarte2, sizeof(idCarte2));
 
     char idClient1[64];
     snprintf(idClient1, sizeof(idClient1), "%d", idClient);
 
     printf("Données récupérées\n");
     
-    /*
-    --- Logique de l'échange (demande d'échange, le client distant accepte ou refuse)
-    */
+    // Verification si le client est connecté 
+    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
+        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        return -1;
+    }
+    
+    //--- Logique de l'échange (demande d'échange, le client distant accepte ou refuse)
+    // Envoie de la demande au client 2
+    char demande[64];
+    snprintf(demande, sizeof(demande), "DEMANDE ECHANGER_CARTE\n%s\n", idClient1);
+    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, demande, strlen(demande), 0);
 
-    char client2Accepte[6];
-    snprintf(client2Accepte, sizeof(client2Accepte), "%s", "True"); // Change par rapport au résultat de l'échange
-    if(strcmp(client2Accepte, "False") == 0){
+    return -1;
+
+    char client2Reponse[10];
+    read_line(client_socket, client2Reponse, sizeof(client2Reponse)); // Se bloque jusqu'à recevoir la réponse du client distant
+
+    if(strcmp(client2Reponse, "REFUSE") == 0){
         return -2;
     }
+    printf("Le client %s %s l'échange\n", idClient2, client2Reponse);
 
     // Création du bloc échanger carte
     char data[256];
@@ -397,13 +379,77 @@ int echangerCarte(int idClient, int client_socket){
     }
     printf("Action echangerCarte insérée dans la BDD\n");
 
+    // Retire de la main les carte de chaque joueurs
+    retirerMainDansBDD(conn, idCarte1, idClient1);
+    retirerMainDansBDD(conn, idCarte2, idClient2);
+
+    char requete[256];
+    // Changement de joueur pour la Carte1
+    snprintf(requete, sizeof(requete), "UPDATE Carte SET id_joueur = %s WHERE id_carte = %s;", idClient2, idCarte1);
+    if(requeteBDD(conn, requete) < 0){
+        printf("Erreur changement de joueur pour la Carte %s\n", idCarte1);
+        return -1;
+    }
+    // Changement de joueur pour la Carte2
+    snprintf(requete, sizeof(requete), "UPDATE Carte SET id_joueur = %s WHERE id_carte = %s;", idClient1, idCarte2);
+    if(requeteBDD(conn, requete) < 0){
+        printf("Erreur changement de joueur pour la Carte %s\n", idCarte2);
+        return -1;
+    }
+
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc echangerCarte créé dans Blockchain\n");
 
     // Prévient le client de la réussite
-    char message[] = "OK COMBATTRE_CARTE\n";
-    snprintf(data, sizeof(data), "ACCEPTER ECHANGER_CARTE\n%s %s %s %s\n", idClient1, idCarte1, idClient2, idCarte2);
+    char message[64];
+    snprintf(message, sizeof(message), "ACCEPTER ECHANGER_CARTE\n%s %s %s %s\n", idClient1, idCarte1, idClient2, idCarte2);
+    send(client_socket, message, strlen(message), 0);
+    
+    return 0;
+}
+int supprimerCarte(int idClient, int client_socket){
+    // Récupération des données
+    char idCarte[64];
+    read_line(client_socket, idCarte, sizeof(idCarte));
+
+    char idClientstr[64];
+    snprintf(idClientstr, sizeof(idClientstr), "%d", idClient);
+
+    printf("Données récupérées\n");
+
+    // Création du bloc supprimer carte
+    char data[256];
+    snprintf(data, sizeof(data), "SUPPRIMER_CARTE %s %s", idClientstr, idCarte);
+    Block* newBlock = malloc(sizeof(Block));
+    newBlock = creerBloc(bc, data);
+    
+    // Ajout du Bloc de l'action supprimer carte dans la BDD
+    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
+        printf("Erreur insertion bloc dans BDD\n");
+        return -1;
+    }
+    printf("Bloc supprimerCarte inséré dans la BDD\n");
+
+    // Ajout l'Action combattre carte dans la BDD
+    char typeAction[20];
+    snprintf(typeAction, sizeof(typeAction), "SUPPRIMER_CARTE");
+    if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
+        printf("Erreur insertion action dans BDD\n");
+        return -1;
+    }
+    printf("Action supprimerCarte insérée dans la BDD\n");
+
+    if(retirerMainDansBDD(conn, idCarte, idClientstr) == 0){
+        printf("Suppression de la carte dans la main du Joueur dans la BDD\n");
+    }
+
+    // Ajout du Bloc dans la Blockchain
+    insererBlocDansBlockchain(bc, newBlock);
+    printf("Bloc supprimerCarte créé dans Blockchain\n");
+
+    // Prévient le client de la réussite
+    char message[] = "OK SUPPRIMER_CARTE\n";
     send(client_socket, message, strlen(message), 0);
     
     return 0;
@@ -809,6 +855,18 @@ void* handle_client(void* arg) {
                             "REFUSER ECHANGER_CARTE\nLe client distant a refuser l'échange\n");
                 }
                 
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+        // Récupération arguments Supprimer Carte
+        if (strcmp(line, "SUPPRIMER_CARTE") == 0) {
+            printf("Commande SUPPRIMER_CARTE détectée\n");
+            
+            if (supprimerCarte(myId ,client_socket) < 0) {
+                printf("Erreur lors de la suppression de la carte\n");
+                char message[] = "ERREUR SUPPRIMER_CARTE\n";
                 send(client_socket, message, strlen(message), 0);
                 continue;
             }
