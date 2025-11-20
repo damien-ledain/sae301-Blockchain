@@ -1,7 +1,7 @@
 import java.io.*;
 //import java.net.*;
 // Compilation :
-// javac App.java Client.java Commande.java Rarete.java Block.java BlockCombat.java BlockCreationCarte.java BlockDebloquageCarte.java BlockEchange.java BlockSuppressionCarte.java RetourServeur.java
+// javac App.java Serveur.java Commande.java Rarete.java Block.java BlockCombat.java BlockCreationCarte.java BlockDebloquageCarte.java BlockEchange.java BlockSuppressionCarte.java RetourServeur.java
 
 public class App {
     public static void main(String[] args) {
@@ -10,7 +10,7 @@ public class App {
 
         RetourServeur retourServeur = new RetourServeur();
 
-        Client client = new Client(retourServeur);
+        Serveur client = new Serveur(retourServeur);
 
         client.seConnecter(false);
 
@@ -86,6 +86,17 @@ public class App {
                 String idCarte = console.readLine();
 
                 client.debloquerCarte(idCarte);
+                continue;
+            }
+            if (message.equalsIgnoreCase("echanger")) {
+                System.out.print("Id Carte donné : ");
+                String idCarte1 = console.readLine();
+                System.out.print("Id client distant : ");
+                String idClient2 = console.readLine();
+                System.out.print("Id Carte à recevoir : ");
+                String idCarte2 = console.readLine();
+
+                client.echangerCarte(idCarte1, idClient2, idCarte2);
                 continue;
             }
 

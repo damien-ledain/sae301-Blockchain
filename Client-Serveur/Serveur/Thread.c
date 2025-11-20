@@ -342,6 +342,72 @@ int debloquerCarte(int idClient, int client_socket){
     
     return 0;
 }
+int echangerCarte(int idClient, int client_socket){
+    // Récupération des données
+    char idCarte1[64];
+    if (!read_line(client_socket, idCarte1, sizeof(idCarte1))) {
+        printf("Erreur lecture ID client attaqué\n");
+        return -1;
+    }
+    char idClient2[64];
+    if (!read_line(client_socket, idClient2, sizeof(idClient2))) {
+        printf("Erreur lecture ID client attaqué\n");
+        return -1;
+    }
+    char idCarte2[64];
+    if (!read_line(client_socket, idCarte2, sizeof(idCarte2))) {
+        printf("Erreur lecture ID client attaqué\n");
+        return -1;
+    }
+
+    char idClient1[64];
+    snprintf(idClient1, sizeof(idClient1), "%d", idClient);
+
+    printf("Données récupérées\n");
+    
+    /*
+    --- Logique de l'échange (demande d'échange, le client distant accepte ou refuse)
+    */
+
+    char client2Accepte[6];
+    snprintf(client2Accepte, sizeof(client2Accepte), "%s", "True"); // Change par rapport au résultat de l'échange
+    if(strcmp(client2Accepte, "False") == 0){
+        return -2;
+    }
+
+    // Création du bloc échanger carte
+    char data[256];
+    snprintf(data, sizeof(data), "ECHANGER_CARTE %s %s %s %s", idClient1, idCarte1, idClient2, idCarte2);
+    Block* newBlock = malloc(sizeof(Block));
+    newBlock = creerBloc(bc, data);
+    
+    // Ajout du Bloc de l'action combattre carte dans la BDD
+    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
+        printf("Erreur insertion bloc dans BDD\n");
+        return -1;
+    }
+    printf("Bloc echangerCarte inséré dans la BDD\n");
+
+    // Ajout l'Action combattre carte dans la BDD
+    char typeAction[20];
+    snprintf(typeAction, sizeof(typeAction), "ECHANGER_CARTE");
+    if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClient1), atoi(idClient2)) < 0){
+        printf("Erreur insertion action dans BDD\n");
+        return -1;
+    }
+    printf("Action echangerCarte insérée dans la BDD\n");
+
+    // Ajout du Bloc dans la Blockchain
+    insererBlocDansBlockchain(bc, newBlock);
+    printf("Bloc echangerCarte créé dans Blockchain\n");
+
+    // Prévient le client de la réussite
+    char message[] = "OK COMBATTRE_CARTE\n";
+    snprintf(data, sizeof(data), "ACCEPTER ECHANGER_CARTE\n%s %s %s %s\n", idClient1, idCarte1, idClient2, idCarte2);
+    send(client_socket, message, strlen(message), 0);
+    
+    return 0;
+}
 
 int ajouterMain(int idClient, int client_socket){
     // Récupération des données de l'inscription
@@ -721,6 +787,28 @@ void* handle_client(void* arg) {
             if (debloquerCarte(myId ,client_socket) < 0) {
                 printf("Erreur lors du débloquage de la carte\n");
                 char message[] = "ERREUR DEBLOQUER_CARTE\n";
+                send(client_socket, message, strlen(message), 0);
+                continue;
+            }
+            continue; // retour au début de la boucle
+        }
+        // Récupération arguments Echanger Carte
+        if (strcmp(line, "ECHANGER_CARTE") == 0) {
+            printf("Commande ECHANGER_CARTE détectée\n");
+            
+            int result = echangerCarte(myId, client_socket);
+            if(result < 0) {
+                printf("Echange de carte annulé\n");
+                char message[256];
+                if(result == -1){
+                    snprintf(message, sizeof(message),
+                            "ERREUR ECHANGER_CARTE\nErreur lors de l'échange\n");
+                }
+                if(result == -2){
+                    snprintf(message, sizeof(message),
+                            "REFUSER ECHANGER_CARTE\nLe client distant a refuser l'échange\n");
+                }
+                
                 send(client_socket, message, strlen(message), 0);
                 continue;
             }

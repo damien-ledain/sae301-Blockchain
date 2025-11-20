@@ -1,7 +1,7 @@
 import java.io.*;
 import java.net.*;
 
-public class Client {
+public class Serveur {
     
     public String host = "127.0.0.1";
     public int port = 65432;
@@ -32,7 +32,7 @@ public class Client {
     private volatile String argumentServeur = "";
     
     // Constructeur
-    public Client(RetourServeur retourServeur) {
+    public Serveur(RetourServeur retourServeur) {
         this.cmdBuilder = new Commande();
         this.cmd = new Commande();
         this.retourServeur = retourServeur;
@@ -146,6 +146,13 @@ public class Client {
     public void debloquerCarte(String idCarte){
         cmdBuilder.commande = "DEBLOQUER_CARTE";
         cmdBuilder.arguments[0] = idCarte;
+        traiterCommande(cmdBuilder);
+    }
+    public void echangerCarte(String idCarte1, String idClient2, String idCarte2){
+        cmdBuilder.commande = "ECHANGER_CARTE";
+        cmdBuilder.arguments[0] = idCarte1;
+        cmdBuilder.arguments[1] = idClient2;
+        cmdBuilder.arguments[2] = idCarte2;
         traiterCommande(cmdBuilder);
     }
 
@@ -294,6 +301,21 @@ public class Client {
                 if (response.equalsIgnoreCase("ERREUR DEBLOQUER_CARTE")) {
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Carte non débloquée";
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ACCEPTER ECHANGER_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = readLine();
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR ECHANGER_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = readLine();
+                    continue;
+                }
+                if (response.equalsIgnoreCase("REFUSER ECHANGER_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = readLine();
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK AJOUTER_MAIN")) {
@@ -501,6 +523,11 @@ public class Client {
                 }
                 if (cmd.commande.equalsIgnoreCase("DEBLOQUER_CARTE")) {
                     envoyerDemandeDebloquerCarte();
+                    nettoyerCommande();
+                    continue;
+                }
+                if (cmd.commande.equalsIgnoreCase("DEBLOQUER_CARTE")) {
+                    envoyerDemandeEchangerCarte();
                     nettoyerCommande();
                     continue;
                 }
@@ -787,6 +814,20 @@ public class Client {
         socketOut.write(request.getBytes("UTF-8"));
         socketOut.flush();
         System.out.println("Demande Debloquer Carte envoyée");
+    }
+    private void envoyerDemandeEchangerCarte() throws IOException{
+        String request = cmd.commande + "\n";
+
+        System.out.print("Requête : ");
+        for(int k = 0; k<3; k++){
+            request += cmd.arguments[k] + "\n";
+            System.out.print(" " + cmd.arguments[k]);
+        }
+        System.out.print("\n");
+
+        socketOut.write(request.getBytes("UTF-8"));
+        socketOut.flush();
+        System.out.println("Demande Echanger Carte envoyée");
     }
 
     private void envoyerDemandeAjouterMain() throws IOException{
