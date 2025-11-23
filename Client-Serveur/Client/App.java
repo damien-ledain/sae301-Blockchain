@@ -2,9 +2,12 @@ import java.io.*;
 import java.util.ArrayList;
 //import java.net.*;
 // Compilation :
-// javac App.java Serveur.java Commande.java Rarete.java Block.java BlockCombat.java BlockCreationCarte.java BlockDebloquageCarte.java BlockEchange.java BlockSuppressionCarte.java RetourServeur.java DemandeEchange.java
+// javac App.java Serveur.java Commande.java Rarete.java Block.java BlockCombat.java BlockCreationCarte.java BlockDebloquageCarte.java BlockEchange.java BlockSuppressionCarte.java RetourServeur.java DemandeEchange.java Client.java Carte.java
 
 public class App {
+    public void salut(){
+        System.out.println("Salut de App !");
+    }
     public static void main(String[] args) {
         BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
         String message = "";
@@ -176,6 +179,38 @@ public class App {
             if (message.equalsIgnoreCase("freeid carte")) {
                 int freeIdCarte = client.getFreeIdCarte();
                 System.out.println(freeIdCarte);
+                continue;
+            }
+            if (message.equalsIgnoreCase("get client")) {
+                System.out.print("Id Client : ");
+                String idClient = console.readLine();
+                Client clientRet = client.getClient(idClient);
+                System.out.println("idJoueur = " + clientRet.idJoueur);
+                System.out.println("nom = " + clientRet.nom);
+                System.out.println("estBot = " + clientRet.estBot);
+                System.out.println("idCartePref = " + clientRet.idCartePref);
+                System.out.println("idImageProfil = " + clientRet.idImageProfil); 
+                continue;
+            }
+            if (message.equalsIgnoreCase("get carte")) {
+                System.out.print("Id Carte : ");
+                String idCarte = console.readLine();
+                Carte carteRet = client.getCarte(idCarte);
+                System.out.println("idCarte = " + idCarte);
+                System.out.println("titre = " + carteRet.titre);
+                System.out.println("atq = " + carteRet.atq);
+                System.out.println("description = " + carteRet.description);
+                System.out.println("pv = " + carteRet.pv);
+                System.out.println("rarete = " + carteRet.rarete);
+                System.out.println("etat = " + carteRet.etat);
+                System.out.println("idImage = " + carteRet.idImage);
+                continue;
+            }
+            if (message.equalsIgnoreCase("get active client")) {
+                ArrayList<Client> listActiveClient = client.getActiveClient();
+                for(int i = 0; i<listActiveClient.size(); i++){
+                    System.out.println("ID " + i + " : " + listActiveClient.get(i).idJoueur);
+                }
                 continue;
             }
 

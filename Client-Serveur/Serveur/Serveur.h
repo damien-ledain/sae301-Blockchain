@@ -14,6 +14,7 @@ typedef struct {
     int idClient;
     int socketClient;
     pthread_t threadId;
+    int isConnected;
 } Client;
 
 typedef struct {

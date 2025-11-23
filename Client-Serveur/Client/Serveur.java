@@ -32,6 +32,9 @@ public class Serveur {
     private Thread listenerThread;
     private Thread senderThread;
     private volatile String argumentServeur = "";
+
+    // Instance du programme principal
+    private App client = new App();
     
     // Constructeur
     public Serveur(RetourServeur retourServeur, ArrayList<DemandeEchange> listDemandeEchange) {
@@ -113,6 +116,24 @@ public class Serveur {
         }
         
         System.out.println("Fermeture terminée !");
+    }
+
+    private void envoyerCommandeArguments(String commande, String[] args){
+        String request = commande + "\n";
+
+        System.out.print("Requête : ");
+        for(int k = 0; k<args.length; k++){
+            request += args[k] + "\n";
+            System.out.print(" " + args[k]);
+        }
+        System.out.print("\n");
+
+        try{
+            socketOut.write(request.getBytes("UTF-8"));
+            socketOut.flush();
+        }catch(IOException e){
+            System.out.println("Erreur lors de l'envoie du message vers le serveur : " + e.getMessage());
+        }
     }
 
     public void envoyerImage(String idImage, String cheminImage){
@@ -224,6 +245,61 @@ public class Serveur {
 
         return idFreeCarte;
     }
+    public Client getClient(String idClient){
+        String cmd = "GET_CLIENT";
+        String[] args = {idClient};
+        envoyerCommandeArguments(cmd, args);
+
+        // Récupération client
+        Client clientRec = new Client();
+        clientRec.idJoueur = Integer.parseInt(getArgServ());
+        clientRec.nom = getArgServ();
+        clientRec.estBot = getArgServ();
+        clientRec.idCartePref = Integer.parseInt(getArgServ());
+        clientRec.idImageProfil = Integer.parseInt(getArgServ());
+
+        return clientRec;
+    }
+    public Carte getCarte(String idCarte){
+        String cmd = "GET_CARTE";
+        String[] args = {idCarte};
+        envoyerCommandeArguments(cmd, args);
+
+        // Récupération carte
+        Carte carteRec = new Carte();
+        carteRec.idCarte = Integer.parseInt(getArgServ());
+        carteRec.titre = getArgServ();
+        carteRec.atq = Integer.parseInt(getArgServ());
+        carteRec.description = getArgServ();
+        carteRec.pv = Integer.parseInt(getArgServ());
+        carteRec.rarete = getArgServ();
+        carteRec.etat = getArgServ();
+        carteRec.idImage = Integer.parseInt(getArgServ());
+
+        return carteRec;
+    }
+    public ArrayList<Client> getActiveClient(){
+        String cmd = "GET_ID_ACTIVE_CLIENT";
+        String[] args = {};
+        envoyerCommandeArguments(cmd, args);
+
+        // Récupération du nombre et des id des client connectés au serveur
+        int nbrActiveClient = Integer.parseInt(getArgServ());
+        String[] listIdActiveClient = new String[nbrActiveClient];
+        for(int i = 0; i < nbrActiveClient; i++){
+            listIdActiveClient[i] = getArgServ();
+        }
+
+        // Récupération de leurs infos
+        ArrayList<Client> listActiveClient = new ArrayList<Client>();
+        for(int i = 0; i<nbrActiveClient; i++){
+            Client newClient = getClient(listIdActiveClient[i]);
+            listActiveClient.add(newClient);
+        }
+
+        return listActiveClient;
+    }
+
     public void reponseDemandeEchange(String idClientDistant, String reponseDemande){
         cmdBuilder.commande = "REPONSE_DEMANDE_ECHANGE";
         cmdBuilder.arguments[0] = idClientDistant;
@@ -444,6 +520,48 @@ public class Serveur {
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Erreur Free id Carte";
                     setArgServ(readLine());
+                    continue;
+                }
+                if (response.equalsIgnoreCase("RETURN GET_CLIENT")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Client reçu";
+                    for(int i = 0; i < 5; i++){
+                        setArgServ(readLine());
+                    }
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR GET_CLIENT")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Erreur Client";
+                    for(int i = 0; i < 5; i++){
+                        setArgServ("0");
+                    }
+                    continue;
+                }
+                if (response.equalsIgnoreCase("RETURN GET_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Carte reçu";
+                    for(int i = 0; i < 8; i++){
+                        setArgServ(readLine());
+                    }
+                    continue;
+                }
+                if (response.equalsIgnoreCase("ERREUR GET_CARTE")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Erreur Carte";
+                    for(int i = 0; i < 8; i++){
+                        setArgServ("0");
+                    }
+                    continue;
+                }
+                if (response.equalsIgnoreCase("RETURN GET_ID_ACTIVE_CLIENT")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Id Active Client reçu";
+                    String nbrIdActiveClient = readLine();
+                    setArgServ(nbrIdActiveClient);
+                    for(int i = 0; i < Integer.parseInt(nbrIdActiveClient); i++){
+                        setArgServ(readLine());
+                    }
                     continue;
                 }
 
@@ -995,7 +1113,7 @@ public class Serveur {
 
         socketOut.write(request.getBytes("UTF-8"));
         socketOut.flush();
-        System.out.println("Réponse demande Echange envoyée");
+        System.out.println("Reponse Echanger Carte envoyée");
     }
 
     private void recevoirDemandeEchangerCarte() throws IOException{
