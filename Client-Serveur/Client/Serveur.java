@@ -299,6 +299,82 @@ public class Serveur {
 
         return listActiveClient;
     }
+    public ArrayList<Carte> recupererMain(String idClient){
+        String cmd = "GET_ID_MAIN_CLIENT";
+        String[] args = {idClient};
+        envoyerCommandeArguments(cmd, args);
+
+        // Récupération du nombre et des id des client connectés au serveur
+        int nbrCarteDansMain = Integer.parseInt(getArgServ());
+        String[] listIdCarteDansMain = new String[nbrCarteDansMain];
+        for(int i = 0; i < nbrCarteDansMain; i++){
+            listIdCarteDansMain[i] = getArgServ();
+        }
+
+        // Récupération de leurs infos
+        ArrayList<Carte> mainClient = new ArrayList<Carte>();
+        for(int i = 0; i<nbrCarteDansMain; i++){
+            Carte newCarte = getCarte(listIdCarteDansMain[i]);
+            mainClient.add(newCarte);
+        }
+
+        return mainClient;
+    }
+    public ArrayList<Block> recupererActionClient(String idClient){
+        String cmd = "RECUP_ACTION_CLIENT";
+        String[] args = {idClient};
+        envoyerCommandeArguments(cmd, args);
+
+        // Récupération du nombre d'actions en lien avec le client
+        int nbrActionClient = Integer.parseInt(getArgServ());
+        ArrayList<Block> historiqueActionClient = new ArrayList<Block>();
+
+        for(int i = 0; i < nbrActionClient; i++){
+            String typeAction = getArgServ();
+            if(typeAction.equals("CREER_CARTE")){
+                BlockCreationCarte newCreationCarte = new BlockCreationCarte(getArgServ(), 
+                                                                            getArgServ(), 
+                                                                            Integer.parseInt(getArgServ()));
+                historiqueActionClient.add(newCreationCarte);
+            }
+            if(typeAction.equals("COMBATTRE_CARTE")){
+                BlockCombat newCombattreCartee = new BlockCombat(getArgServ(), 
+                                                                Boolean.parseBoolean(getArgServ()), 
+                                                                Integer.parseInt(getArgServ()), 
+                                                                getArgServ(), 
+                                                                Integer.parseInt(getArgServ()), 
+                                                                getArgServ());
+                historiqueActionClient.add(newCombattreCartee);
+            }
+            if(typeAction.equals("DEBLOQUER_CARTE")){
+                BlockDebloquageCarte newDebloquageCarte = new BlockDebloquageCarte(getArgServ(),
+                                                                                    getArgServ(),
+                                                                                    Integer.parseInt(getArgServ()));
+                historiqueActionClient.add(newDebloquageCarte);
+            }
+            if(typeAction.equals("ECHANGER_CARTE")){
+                BlockEchange newEchangeCarte = new BlockEchange(getArgServ(),
+                                                                Integer.parseInt(getArgServ()),
+                                                                getArgServ(),
+                                                                Integer.parseInt(getArgServ()),
+                                                                getArgServ(),
+                                                                Integer.parseInt(getArgServ()),
+                                                                getArgServ());
+                historiqueActionClient.add(newEchangeCarte);
+            }
+            if(typeAction.equals("SUPPRIMER_CARTE")){
+                BlockSuppressionCarte newSuppressionCarte = new BlockSuppressionCarte(getArgServ(), 
+                                                                            getArgServ(), 
+                                                                            Integer.parseInt(getArgServ()));
+                historiqueActionClient.add(newSuppressionCarte);
+            }
+            else{
+                System.out.println("Type Action non reconnue : " + typeAction);
+            }
+        }
+
+        return historiqueActionClient;
+    }
 
     public void reponseDemandeEchange(String idClientDistant, String reponseDemande){
         cmdBuilder.commande = "REPONSE_DEMANDE_ECHANGE";
@@ -564,7 +640,17 @@ public class Serveur {
                     }
                     continue;
                 }
-
+                if (response.equalsIgnoreCase("RETURN GET_ID_MAIN_CLIENT")) {
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Id Main Client reçu";
+                    String nbrIdCarteDansMain = readLine();
+                    setArgServ(nbrIdCarteDansMain);
+                    for(int i = 0; i < Integer.parseInt(nbrIdCarteDansMain); i++){
+                        setArgServ(readLine());
+                    }
+                    continue;
+                }
+                
 
                 System.out.println("\n[Serveur] " + response);
                 System.out.print("> ");

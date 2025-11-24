@@ -345,6 +345,9 @@ int main() {
     // Vérifie si la Blockchain de la BDD est vide
     verificationBlockchainVide();
 
+    // Vérification de la validité de la Blockchain
+    verificationBlockchain(bc);
+
     // Vérification d'images Originales manquantes dans la BDD
     verificationImagesOriginalesManquantes();
     

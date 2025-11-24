@@ -213,6 +213,24 @@ public class App {
                 }
                 continue;
             }
+            if (message.equalsIgnoreCase("recup main")) {
+                System.out.print("Id Client : ");
+                String idClient = console.readLine();
+                ArrayList<Carte> mainClient = client.recupererMain(idClient);
+                for(int i = 0; i<mainClient.size(); i++){
+                    System.out.println("ID " + i + " : " + mainClient.get(i).idCarte);
+                }
+                continue;
+            }
+            if (message.equalsIgnoreCase("recup action")) {
+                System.out.print("Id Client : ");
+                String idClient = console.readLine();
+                ArrayList<Block> historiqueActionClient = client.recupererActionClient(idClient);
+                for(int i = 0; i<historiqueActionClient.size(); i++){
+                    System.out.println("Action " + i + " : " + historiqueActionClient.get(i).getClass());
+                }
+                continue;
+            }
 
             if (message.equalsIgnoreCase("check demande echange")) {
                 for(int i = 0; i < listDemandeEchange.size(); i++){
