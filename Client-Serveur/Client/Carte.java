@@ -5,7 +5,6 @@ public class Carte {
     public String description;
     public int pv;
     public String rarete;
-    public String etat;
     public int idImage;
 }
 

@@ -170,21 +170,8 @@ int creerCarte(int idClient, int client_socket){
     char idClientStr[64];
     snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
 
-    char etatCarte[64] = "Jouable";
-
-    printf("Données récupérées\n");
-    
-    /* Affiche Données récoltées
-    printf("Info Creer Carte reçu :\n");
-    printf("ID : %s\n", idLine);
-    printf("Titre : %s\n", titreCarte);
-    printf("PV : %s\n", pvLine);
-    printf("ATQ : %s\n", atqLine);
-    printf("Rarete : %s\n", rareteCarte);
-    printf("Description : %s\n", descriptionCarte);*/
-
     // Ajout de la Carte dans la BDD
-    if(creerCarteDansBDD(conn, idLine, titreCarte, atqLine, descriptionCarte, pvLine, rareteCarte, etatCarte, idImageLine) < 0){
+    if(creerCarteDansBDD(conn, idLine, titreCarte, atqLine, descriptionCarte, pvLine, rareteCarte, idImageLine) < 0){
         printf("Erreur insertion carte dans BDD\n");
         return -1;
     }
@@ -192,7 +179,7 @@ int creerCarte(int idClient, int client_socket){
 
     // Création du bloc creer carte
     char data[256];
-    snprintf(data, sizeof(data), "CREER_CARTE %d %s %s %s %s %s %s", idClient, idLine, titreCarte, pvLine, atqLine, rareteCarte, descriptionCarte);
+    snprintf(data, sizeof(data), "CREER_CARTE %d %s %s", idClient, idLine, titreCarte);
     Block* newBlock = malloc(sizeof(Block));
     newBlock = creerBloc(bc, data);
     
@@ -245,13 +232,18 @@ int combattreCarte(int idClient, int client_socket){
     char client1Gagnant[6];
     snprintf(client1Gagnant, sizeof(client1Gagnant), "%s", "True"); // Change par rapport au résultat du combat
 
-    int idCarteGagneePerdue = 12; // Change par rapport aux chois des clients de la carte à voler
+    char idCarteGagneePerdue[64] = "53"; // Change par rapport aux chois des clients de la carte à voler
+    // Récupère nom de la Carte
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarteGagneePerdue);
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+    char *nomCarteGagneePerdue = PQgetvalue(result, 0, 0);
+    PQclear(result);
 
     // Création du bloc combattre carte
     char data[256];
-    snprintf(data, sizeof(data), "COMBATTRE_CARTE %s %s %d %s", idClient1, idClient2, idCarteGagneePerdue, client1Gagnant);
-    Block* newBlock = malloc(sizeof(Block));
-    newBlock = creerBloc(bc, data);
+    snprintf(data, sizeof(data), "COMBATTRE_CARTE %s %s %s %s %s", idClient1, idClient2, idCarteGagneePerdue, nomCarteGagneePerdue, client1Gagnant);
+    Block* newBlock = creerBloc(bc, data);
     
     // Ajout du Bloc de l'action combattre carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
@@ -287,11 +279,16 @@ int debloquerCarte(int idClient, int client_socket){
     char idClientstr[64];
     snprintf(idClientstr, sizeof(idClientstr), "%d", idClient);
 
-    printf("Données récupérées\n");
+    // Récupération nom de la carte
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarte);
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+    char *nomCarteDebloquer = PQgetvalue(result, 0, 0);
+    PQclear(result);
 
     // Création du bloc combattre carte
     char data[256];
-    snprintf(data, sizeof(data), "DEBLOQUER_CARTE %s %s", idClientstr, idCarte);
+    snprintf(data, sizeof(data), "DEBLOQUER_CARTE %s %s %s", idClientstr, idCarte, nomCarteDebloquer);
     Block* newBlock = malloc(sizeof(Block));
     newBlock = creerBloc(bc, data);
     
@@ -332,8 +329,6 @@ int echangerCarte(int idClient, int client_socket){
 
     char idClient1[64];
     snprintf(idClient1, sizeof(idClient1), "%d", idClient);
-
-    printf("Données récupérées\n");
     
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
@@ -357,9 +352,19 @@ int echangerCarte(int idClient, int client_socket){
     }
     printf("Le client %s %s l'échange\n", idClient2, client2Reponse);
 
+    // Récupération nom des cartes
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarte1);
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+    char *nomCarte1 = PQgetvalue(result, 0, 0);
+    snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarte2);
+    result = requeteBDDReturnPGresult(conn, requete);
+    char *nomCarte2 = PQgetvalue(result, 0, 0);
+    PQclear(result);
+
     // Création du bloc échanger carte
     char data[256];
-    snprintf(data, sizeof(data), "ECHANGER_CARTE %s %s %s %s", idClient1, idCarte1, idClient2, idCarte2);
+    snprintf(data, sizeof(data), "ECHANGER_CARTE %s %s %s %s %s %s", idClient1, idCarte1, nomCarte1, idClient2, idCarte2, nomCarte2);
     Block* newBlock = malloc(sizeof(Block));
     newBlock = creerBloc(bc, data);
     
@@ -402,11 +407,16 @@ int supprimerCarte(int idClient, int client_socket){
     char idClientstr[64];
     snprintf(idClientstr, sizeof(idClientstr), "%d", idClient);
 
-    printf("Données récupérées\n");
+    // Récupération du nom de la carte
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarte);
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+    char *nomCarte = PQgetvalue(result, 0, 0);
+    PQclear(result);
 
     // Création du bloc supprimer carte
     char data[256];
-    snprintf(data, sizeof(data), "SUPPRIMER_CARTE %s %s", idClientstr, idCarte);
+    snprintf(data, sizeof(data), "SUPPRIMER_CARTE %s %s %s", idClientstr, idCarte, nomCarte);
     Block* newBlock = malloc(sizeof(Block));
     newBlock = creerBloc(bc, data);
     
@@ -700,7 +710,7 @@ int getCarte(int client_socket){
     read_line(client_socket, idCarte2Get, sizeof(idCarte2Get));
 
     char requete[256];
-    snprintf(requete, sizeof(requete), "SELECT * FROM Carte WHERE id_carte = %s;", idCarte2Get);
+    snprintf(requete, sizeof(requete), "SELECT * FROM Carte WHERE id_carte = '%s';", idCarte2Get);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
 
     if(PQntuples(result) != 1){ // Si aucune carte trouvée
@@ -719,15 +729,13 @@ int getCarte(int client_socket){
     snprintf(pv, sizeof(pv), "%s", PQgetvalue(result, 0, 4));
     char rarete[64];
     snprintf(rarete, sizeof(rarete), "%s", PQgetvalue(result, 0, 5));
-    char etat[64];
-    snprintf(etat, sizeof(etat), "%s", PQgetvalue(result, 0, 6));
     char idImage[64];
-    snprintf(idImage, sizeof(idImage), "%s", PQgetvalue(result, 0, 7));
+    snprintf(idImage, sizeof(idImage), "%s", PQgetvalue(result, 0, 6));
     
 
     // Prévient le client de la réussite et envoie les données du Joueur
-    char message[64];
-    snprintf(message, sizeof(message), "RETURN GET_CARTE\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n", idCarte, titre, atq, description, pv, rarete, etat, idImage);
+    char message[1024];
+    snprintf(message, sizeof(message), "RETURN GET_CARTE\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n", idCarte, titre, atq, description, pv, rarete, idImage);
     send(client_socket, message, strlen(message), 0);
     return 0;
 }
@@ -788,21 +796,118 @@ int recupererActionClient(int client_socket){
     // Récupère le nombre de bloc d'action et leur id
     int nbActionClient = PQntuples(result);
     int listIdBlocActionClient[1024];
+    int indListIdBlocActionClient = 0;
     for(int i = 0; i < nbActionClient; i++){
-        listIdBlocActionClient[i] = PQgetvalue(result, i, 0);
+        listIdBlocActionClient[i] = atoi(PQgetvalue(result, i, 0));
     }
 
     // Envoie le nombre d'action du client
     char messageNbrActionClient[128];
     snprintf(messageNbrActionClient, sizeof(messageNbrActionClient), "RETURN NBR_ACTION_CLIENT\n%d\n", nbActionClient);
     send(client_socket, messageNbrActionClient, strlen(messageNbrActionClient), 0);
-
+    // Variable pour parcourir la chaine de caractère data
+    char *saveptr = NULL;
+    char data[256];
+    char *typeAction;
     // Parcours la Blockchain et envoie chaque Action au client
-    
+    char message[512];
+    Block *currentBlock = bc->head;
+    while(currentBlock != NULL){
+        if(indListIdBlocActionClient == nbActionClient) break; // Si on a parcouru toutes les actions du client
 
-    char message[128];
+        // C'est un bloc qui concerne le client
+        if(currentBlock->index == listIdBlocActionClient[indListIdBlocActionClient]){
+            saveptr = NULL;
+            strcpy(data, currentBlock->data);
 
-    send(client_socket, message, strlen(message), 0);
+            typeAction = strtok_r(data, " ", &saveptr); // Type Action
+            if(strcmp(typeAction, "CREER_CARTE") == 0 || strcmp(typeAction, "DEBLOQUER_CARTE") == 0 || strcmp(typeAction, "SUPPRIMER_CARTE") == 0){
+                strtok_r(NULL, " ", &saveptr); // Saute l'id du Joueur
+                
+                char *idCarte = strtok_r(NULL, " ", &saveptr);
+                char *nomCarte = strtok_r(NULL, " ", &saveptr);
+
+                snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%lld\n%s\n%s\n", 
+                                                        typeAction, currentBlock->timestamp, nomCarte, idCarte);
+                send(client_socket, message, strlen(message), 0);
+            }
+            if(strcmp(typeAction, "COMBATTRE_CARTE") == 0){
+                char *idClientDemandeCombat = strtok_r(NULL, " ", &saveptr);
+                int isClient1DemandeCombat = 1;
+                char *idClient2;
+                char idClient2_buf[64];  // buffer si nécessaire
+                if(strcmp(idClientDemandeCombat, idClient) == 0){ // Le client1 a demandé le combat
+                    idClient2 = strtok_r(NULL, " ", &saveptr);
+                }else{
+                    strcpy(idClient2_buf, idClientDemandeCombat); // Evite erreur segmentation avec le buffer
+                    idClient2 = idClient2_buf;
+                    strtok_r(NULL, " ", &saveptr); // Saute l'id du client1
+                    isClient1DemandeCombat = 0;
+                }
+
+                char *nomClient2;
+                snprintf(requete, sizeof(requete), "SELECT nom FROM Joueur WHERE id_joueur = %s;", idClient2);
+                result = requeteBDDReturnPGresult(conn, requete);
+                nomClient2 = PQgetvalue(result, 0, 0);
+
+                char *idCarteVolee = strtok_r(NULL, " ", &saveptr);
+                char *nomCarteVolee = strtok_r(NULL, " ", &saveptr);
+
+                char *resultatCombat = strtok_r(NULL, " ", &saveptr);
+                if(isClient1DemandeCombat == 0){ // Si c'est le client2 qui a demandé le combat
+                    // Changer le resultat du combat
+                    if(strcmp(resultatCombat, "True") == 0){
+                        resultatCombat = "False";
+                    }else{
+                        resultatCombat = "True";
+                    }
+                }
+
+                snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%lld\n%s\n%s\n%s\n%s\n%s\n", 
+                                                        typeAction, currentBlock->timestamp, resultatCombat, idClient2, nomClient2, idCarteVolee, nomCarteVolee);
+                send(client_socket, message, strlen(message), 0);
+            }
+            if(strcmp(typeAction, "ECHANGER_CARTE") == 0){
+                char *idClientDemandeEchange = strtok_r(NULL, " ", &saveptr);
+                char *idClient2;
+                char idClient2_buf[64];  // buffer si nécessaire
+                char *idCarteEchangee;
+                char *nomCarteEchangee;
+                char *idCarteRecu;
+                char *nomCarteRecu;
+                if(strcmp(idClientDemandeEchange, idClient) == 0){ // Le client1 a demandé l'echange
+                    idCarteEchangee = strtok_r(NULL, " ", &saveptr);
+                    nomCarteEchangee = strtok_r(NULL, " ", &saveptr);
+                    idClient2 = strtok_r(NULL, " ", &saveptr);
+                    idCarteRecu = strtok_r(NULL, " ", &saveptr);
+                    nomCarteRecu = strtok_r(NULL, " ", &saveptr);
+                }else{
+                    idCarteRecu = strtok_r(NULL, " ", &saveptr);
+                    nomCarteRecu = strtok_r(NULL, " ", &saveptr);
+                    strcpy(idClient2_buf, idClientDemandeEchange); // Evite erreur segmentation avec le buffer
+                    idClient2 = idClient2_buf;
+                    strtok_r(NULL, " ", &saveptr); // Saute l'id du client1
+                    idCarteEchangee = strtok_r(NULL, " ", &saveptr);
+                    nomCarteEchangee = strtok_r(NULL, " ", &saveptr);
+                }
+
+                char *nomClient2;
+                snprintf(requete, sizeof(requete), "SELECT nom FROM Joueur WHERE id_joueur = %s;", idClient2);
+                result = requeteBDDReturnPGresult(conn, requete);
+                nomClient2 = PQgetvalue(result, 0, 0);
+
+                snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%lld\n%s\n%s\n%s\n%s\n%s\n%s\n", 
+                                                        typeAction, currentBlock->timestamp, idClient2, nomClient2, idCarteEchangee, nomCarteEchangee, idCarteRecu, nomCarteRecu);
+                send(client_socket, message, strlen(message), 0);
+            }
+
+            indListIdBlocActionClient++; // Passer à l'id bloc action suivant
+        }
+        // Passer au bloc suivant
+        currentBlock = currentBlock->next;
+    }
+
+    PQclear(result);
     return 0;
 }
 
@@ -1117,7 +1222,7 @@ void* handle_client(void* arg) {
             
             if (getCarte(client_socket) < 0) {
                 printf("Erreur lors de récupération de la carte\n");
-                char message[] = "ERREUR GET_CARTE\n0\n";
+                char message[] = "ERREUR GET_CARTE\n";
                 send(client_socket, message, strlen(message), 0);
                 continue;
             }

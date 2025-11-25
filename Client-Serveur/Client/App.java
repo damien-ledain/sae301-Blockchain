@@ -196,13 +196,12 @@ public class App {
                 System.out.print("Id Carte : ");
                 String idCarte = console.readLine();
                 Carte carteRet = client.getCarte(idCarte);
-                System.out.println("idCarte = " + idCarte);
+                System.out.println("idCarte = " + carteRet.idCarte);
                 System.out.println("titre = " + carteRet.titre);
                 System.out.println("atq = " + carteRet.atq);
                 System.out.println("description = " + carteRet.description);
                 System.out.println("pv = " + carteRet.pv);
                 System.out.println("rarete = " + carteRet.rarete);
-                System.out.println("etat = " + carteRet.etat);
                 System.out.println("idImage = " + carteRet.idImage);
                 continue;
             }
@@ -229,6 +228,19 @@ public class App {
                 for(int i = 0; i<historiqueActionClient.size(); i++){
                     System.out.println("Action " + i + " : " + historiqueActionClient.get(i).getClass());
                 }
+                System.out.print("> ");
+                continue;
+            }
+            if (message.equalsIgnoreCase("recup collection")) {
+                System.out.print("Id Client : ");
+                String idClient = console.readLine();
+                ArrayList<Integer> collectionClient = client.recupererCollectionClient(idClient);
+                System.out.print("{");
+                for (Integer x : collectionClient) {
+                    System.out.print(x + " ");
+                }
+                System.out.println("}");
+                System.out.print("> ");
                 continue;
             }
 

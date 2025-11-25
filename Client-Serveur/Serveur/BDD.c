@@ -206,10 +206,10 @@ int ajouterBlocDansBDD(PGconn *conn, int idBloc, time_t timestamp, char data[256
     return requeteBDD(conn, requete);
 }
 
-int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char atqCarte[64], char descriptionCarte[64], char pvCarte[64], char rareteCarte[64], char etatCarte[64], char idImage[64]) {
+int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char atqCarte[64], char descriptionCarte[64], char pvCarte[64], char rareteCarte[64], char idImage[64]) {
     char requete[256];
-    snprintf(requete, sizeof(requete), "INSERT INTO Carte VALUES (%s, '%s', %s, '%s', %s, '%s', '%s', %s)"
-                                        ,idCarte, titreCarte, atqCarte, descriptionCarte, pvCarte, rareteCarte, etatCarte, idImage);
+    snprintf(requete, sizeof(requete), "INSERT INTO Carte VALUES (%s, '%s', %s, '%s', %s, '%s', %s)"
+                                        ,idCarte, titreCarte, atqCarte, descriptionCarte, pvCarte, rareteCarte, idImage);
 
     return requeteBDD(conn, requete);
 }

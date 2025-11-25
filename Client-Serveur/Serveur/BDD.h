@@ -15,7 +15,7 @@ int insererImageBDD(PGconn *conn, int idImage, const char *fileName, long fileSi
 PGresult *getIdImageBDD(PGconn *conn);
 int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, unsigned char **fileData);
 int ajouterBlocDansBDD(PGconn *conn, int idBloc, time_t timestamp, char data[256], char prevHash[65], int nonce, char hash[65]);
-int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char atqCarte[64], char descriptionCarte[64], char pvCarte[64], char rareteCarte[64], char etatCarte[64], char idImage[64]);
+int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char atqCarte[64], char descriptionCarte[64], char pvCarte[64], char rareteCarte[64], char idImage[64]);
 int ajouterMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]);
 int retirerMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]);
 int modifierNomDansBDD(PGconn *conn, char idJoueur[64], char nom[64]);

@@ -34,7 +34,7 @@ public class Serveur {
     private volatile String argumentServeur = "";
 
     // Instance du programme principal
-    private App client = new App();
+    //private App client = new App();
     
     // Constructeur
     public Serveur(RetourServeur retourServeur, ArrayList<DemandeEchange> listDemandeEchange) {
@@ -273,7 +273,6 @@ public class Serveur {
         carteRec.description = getArgServ();
         carteRec.pv = Integer.parseInt(getArgServ());
         carteRec.rarete = getArgServ();
-        carteRec.etat = getArgServ();
         carteRec.idImage = Integer.parseInt(getArgServ());
 
         return carteRec;
@@ -337,7 +336,7 @@ public class Serveur {
                                                                             Integer.parseInt(getArgServ()));
                 historiqueActionClient.add(newCreationCarte);
             }
-            if(typeAction.equals("COMBATTRE_CARTE")){
+            else if(typeAction.equals("COMBATTRE_CARTE")){
                 BlockCombat newCombattreCartee = new BlockCombat(getArgServ(), 
                                                                 Boolean.parseBoolean(getArgServ()), 
                                                                 Integer.parseInt(getArgServ()), 
@@ -346,13 +345,13 @@ public class Serveur {
                                                                 getArgServ());
                 historiqueActionClient.add(newCombattreCartee);
             }
-            if(typeAction.equals("DEBLOQUER_CARTE")){
+            else if(typeAction.equals("DEBLOQUER_CARTE")){
                 BlockDebloquageCarte newDebloquageCarte = new BlockDebloquageCarte(getArgServ(),
                                                                                     getArgServ(),
                                                                                     Integer.parseInt(getArgServ()));
                 historiqueActionClient.add(newDebloquageCarte);
             }
-            if(typeAction.equals("ECHANGER_CARTE")){
+            else if(typeAction.equals("ECHANGER_CARTE")){
                 BlockEchange newEchangeCarte = new BlockEchange(getArgServ(),
                                                                 Integer.parseInt(getArgServ()),
                                                                 getArgServ(),
@@ -362,7 +361,7 @@ public class Serveur {
                                                                 getArgServ());
                 historiqueActionClient.add(newEchangeCarte);
             }
-            if(typeAction.equals("SUPPRIMER_CARTE")){
+            else if(typeAction.equals("SUPPRIMER_CARTE")){
                 BlockSuppressionCarte newSuppressionCarte = new BlockSuppressionCarte(getArgServ(), 
                                                                             getArgServ(), 
                                                                             Integer.parseInt(getArgServ()));
@@ -374,6 +373,54 @@ public class Serveur {
         }
 
         return historiqueActionClient;
+    }
+    public ArrayList<Integer> recupererCollectionClient(String idClient){
+        ArrayList<Integer> collection = new ArrayList<>();
+        for (int i = 0; i < 50; i++) {
+            collection.add(0);
+        }
+
+        ArrayList<Block> actionsClient = recupererActionClient(idClient);
+        System.out.println("Historique du client récupéré");
+
+        for (Block blockAction : actionsClient) {
+            if (blockAction instanceof BlockCreationCarte creer) {
+                ajouterCarteDansCollection(collection, creer.getIdCarte());
+            }
+            else if (blockAction instanceof BlockCombat combattre) {
+                if (combattre.getGagnant()) {
+                    ajouterCarteDansCollection(collection, combattre.getIdCarte());
+                } else {
+                    retirerCarteDansCollection(collection, combattre.getIdCarte());
+                }
+            }
+            else if (blockAction instanceof BlockDebloquageCarte debloquer) {
+                ajouterCarteDansCollection(collection, debloquer.getIdCarte());
+            }
+            else if (blockAction instanceof BlockEchange echanger) {
+                retirerCarteDansCollection(collection, echanger.getIdCarteEchangee());
+                ajouterCarteDansCollection(collection, echanger.getIdCarteRecu());
+            }
+            else if (blockAction instanceof BlockSuppressionCarte supprimer) {
+                retirerCarteDansCollection(collection, supprimer.getIdCarte());
+            }
+        }
+
+        return collection;
+    }
+    private void ajouterCarteDansCollection(ArrayList<Integer> collection, int idCarte) {
+        if (idCarte <= 50) {
+            collection.set(idCarte - 1, idCarte);
+        } else {
+            collection.add(idCarte);
+        }
+    }
+    private void retirerCarteDansCollection(ArrayList<Integer> collection, int idCarte) {
+        if (idCarte <= 50) {
+            collection.set(idCarte - 1, 0);
+        } else {
+            collection.remove(Integer.valueOf(idCarte));
+        }
     }
 
     public void reponseDemandeEchange(String idClientDistant, String reponseDemande){
@@ -617,7 +664,7 @@ public class Serveur {
                 if (response.equalsIgnoreCase("RETURN GET_CARTE")) {
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Carte reçu";
-                    for(int i = 0; i < 8; i++){
+                    for(int i = 0; i < 7; i++){
                         setArgServ(readLine());
                     }
                     continue;
@@ -625,7 +672,7 @@ public class Serveur {
                 if (response.equalsIgnoreCase("ERREUR GET_CARTE")) {
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Erreur Carte";
-                    for(int i = 0; i < 8; i++){
+                    for(int i = 0; i < 7; i++){
                         setArgServ("0");
                     }
                     continue;
@@ -647,6 +694,36 @@ public class Serveur {
                     setArgServ(nbrIdCarteDansMain);
                     for(int i = 0; i < Integer.parseInt(nbrIdCarteDansMain); i++){
                         setArgServ(readLine());
+                    }
+                    continue;
+                }
+                if (response.equalsIgnoreCase("RETURN NBR_ACTION_CLIENT")) {
+                    setArgServ(readLine());
+                    continue;
+                }
+                if (response.equalsIgnoreCase("RETURN ACTION")) {
+                    String typeAction = readLine();
+                    // Pour chaque action
+                    setArgServ(typeAction); // Envoie le type de l'action
+                    setArgServ(readLine()); // Envoie le timestamp
+                    if(typeAction.equals("CREER_CARTE") || typeAction.equals("DEBLOQUER_CARTE") || typeAction.equals("SUPPRIMER_CARTE")){
+                        setArgServ(readLine()); // Nom Carte
+                        setArgServ(readLine()); // Id Carte
+                    }
+                    if(typeAction.equals("COMBATTRE_CARTE")){
+                        setArgServ(readLine()); // Est client gagnant
+                        setArgServ(readLine()); // idClient2
+                        setArgServ(readLine()); // nomClient2
+                        setArgServ(readLine()); // idCarteVolee
+                        setArgServ(readLine()); // nomCarteVolee
+                    }
+                    if(typeAction.equals("ECHANGER_CARTE")){
+                        setArgServ(readLine()); // idClient2
+                        setArgServ(readLine()); // nomClient2
+                        setArgServ(readLine()); // idCarteEchangee
+                        setArgServ(readLine()); // nomCarteEchangee
+                        setArgServ(readLine()); // idCarteRecu
+                        setArgServ(readLine()); // nomCarteRecu
                     }
                     continue;
                 }
@@ -676,12 +753,16 @@ public class Serveur {
     // Fonction pour définir et récupérer les arguments du serveur 
     // dans les fonctions de retour vers le programme principal
     void setArgServ(String argument){
-        while(!argumentServeur.equals("")){} // Attend que argumentServeur soit vide
+        while(!argumentServeur.equals("")){ // Attend que argumentServeur soit vide
+            try { Thread.sleep(1); } catch (InterruptedException e) { break; }
+        }
 
         argumentServeur = argument;
     }
     String getArgServ(){
-        while(argumentServeur.equals("")){} // Attend tant que argumentServeur est vide
+        while(argumentServeur.equals("")){ // Attend tant que argumentServeur est vide
+            try { Thread.sleep(1); } catch (InterruptedException e) { break; }
+        }
         
         String argumentServeurTemp = argumentServeur;
         argumentServeur = "";
