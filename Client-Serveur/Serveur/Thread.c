@@ -169,8 +169,9 @@ int creerCarte(int idClient, int client_socket){
 
     char idClientStr[64];
     snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
-
+    
     // Ajout de la Carte dans la BDD
+    pthread_mutex_lock(&lock);
     if(creerCarteDansBDD(conn, idLine, titreCarte, atqLine, descriptionCarte, pvLine, rareteCarte, idImageLine) < 0){
         printf("Erreur insertion carte dans BDD\n");
         return -1;
@@ -180,12 +181,12 @@ int creerCarte(int idClient, int client_socket){
     // Création du bloc creer carte
     char data[256];
     snprintf(data, sizeof(data), "CREER_CARTE %d %s %s", idClient, idLine, titreCarte);
-    Block* newBlock = malloc(sizeof(Block));
-    newBlock = creerBloc(bc, data);
+    Block* newBlock = creerBloc(bc, data);
     
     // Ajout du Bloc de l'action creer carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Bloc creerCarte inséré dans la BDD\n");
@@ -195,6 +196,7 @@ int creerCarte(int idClient, int client_socket){
     snprintf(typeAction, sizeof(typeAction), "CREER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, idClient, idClient) < 0){
         printf("Erreur insertion action dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Action creerCarte insérée dans la BDD\n");
@@ -202,6 +204,7 @@ int creerCarte(int idClient, int client_socket){
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc creerCarte créé dans Blockchain\n");
+    pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite
     char message[] = "OK CREER_CARTE\n";
@@ -234,6 +237,7 @@ int combattreCarte(int idClient, int client_socket){
 
     char idCarteGagneePerdue[64] = "53"; // Change par rapport aux chois des clients de la carte à voler
     // Récupère nom de la Carte
+    pthread_mutex_lock(&lock);
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarteGagneePerdue);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
@@ -248,6 +252,7 @@ int combattreCarte(int idClient, int client_socket){
     // Ajout du Bloc de l'action combattre carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Bloc combattreCarte inséré dans la BDD\n");
@@ -257,6 +262,7 @@ int combattreCarte(int idClient, int client_socket){
     snprintf(typeAction, sizeof(typeAction), "COMBATTRE_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClient1), atoi(idClient2)) < 0){
         printf("Erreur insertion action dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Action combattreCarte insérée dans la BDD\n");
@@ -264,6 +270,7 @@ int combattreCarte(int idClient, int client_socket){
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc combattreCarte créé dans Blockchain\n");
+    pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite
     char message[] = "OK COMBATTRE_CARTE\n";
@@ -280,37 +287,40 @@ int debloquerCarte(int idClient, int client_socket){
     snprintf(idClientstr, sizeof(idClientstr), "%d", idClient);
 
     // Récupération nom de la carte
+    pthread_mutex_lock(&lock);
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarte);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
     char *nomCarteDebloquer = PQgetvalue(result, 0, 0);
     PQclear(result);
 
-    // Création du bloc combattre carte
+    // Création du bloc debloquer carte
     char data[256];
     snprintf(data, sizeof(data), "DEBLOQUER_CARTE %s %s %s", idClientstr, idCarte, nomCarteDebloquer);
-    Block* newBlock = malloc(sizeof(Block));
-    newBlock = creerBloc(bc, data);
+    Block* newBlock = creerBloc(bc, data);
     
-    // Ajout du Bloc de l'action combattre carte dans la BDD
+    // Ajout du Bloc de l'action debloquer carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Bloc debloquerCarte inséré dans la BDD\n");
 
-    // Ajout l'Action combattre carte dans la BDD
+    // Ajout l'Action debloquer carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "DEBLOQUER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
         printf("Erreur insertion action dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Action debloquerCarte insérée dans la BDD\n");
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
-    printf("Bloc combattreCarte créé dans Blockchain\n");
+    printf("Bloc debloquerCarte créé dans Blockchain\n");
+    pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite
     char message[] = "OK DEBLOQUER_CARTE\n";
@@ -353,6 +363,7 @@ int echangerCarte(int idClient, int client_socket){
     printf("Le client %s %s l'échange\n", idClient2, client2Reponse);
 
     // Récupération nom des cartes
+    pthread_mutex_lock(&lock);
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarte1);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
@@ -365,21 +376,22 @@ int echangerCarte(int idClient, int client_socket){
     // Création du bloc échanger carte
     char data[256];
     snprintf(data, sizeof(data), "ECHANGER_CARTE %s %s %s %s %s %s", idClient1, idCarte1, nomCarte1, idClient2, idCarte2, nomCarte2);
-    Block* newBlock = malloc(sizeof(Block));
-    newBlock = creerBloc(bc, data);
+    Block* newBlock = creerBloc(bc, data);
     
-    // Ajout du Bloc de l'action combattre carte dans la BDD
+    // Ajout du Bloc de l'action echanger carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Bloc echangerCarte inséré dans la BDD\n");
 
-    // Ajout l'Action combattre carte dans la BDD
+    // Ajout l'Action echanger carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "ECHANGER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClient1), atoi(idClient2)) < 0){
         printf("Erreur insertion action dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Action echangerCarte insérée dans la BDD\n");
@@ -391,6 +403,7 @@ int echangerCarte(int idClient, int client_socket){
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc echangerCarte créé dans Blockchain\n");
+    pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite
     char message[64];
@@ -408,6 +421,7 @@ int supprimerCarte(int idClient, int client_socket){
     snprintf(idClientstr, sizeof(idClientstr), "%d", idClient);
 
     // Récupération du nom de la carte
+    pthread_mutex_lock(&lock);
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarte);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
@@ -417,21 +431,22 @@ int supprimerCarte(int idClient, int client_socket){
     // Création du bloc supprimer carte
     char data[256];
     snprintf(data, sizeof(data), "SUPPRIMER_CARTE %s %s %s", idClientstr, idCarte, nomCarte);
-    Block* newBlock = malloc(sizeof(Block));
-    newBlock = creerBloc(bc, data);
+    Block* newBlock = creerBloc(bc, data);
     
     // Ajout du Bloc de l'action supprimer carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Bloc supprimerCarte inséré dans la BDD\n");
 
-    // Ajout l'Action combattre carte dans la BDD
+    // Ajout l'Action supprimer carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "SUPPRIMER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
         printf("Erreur insertion action dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Action supprimerCarte insérée dans la BDD\n");
@@ -443,6 +458,7 @@ int supprimerCarte(int idClient, int client_socket){
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc supprimerCarte créé dans Blockchain\n");
+    pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite
     char message[] = "OK SUPPRIMER_CARTE\n";
@@ -1265,8 +1281,8 @@ void* handle_client(void* arg) {
         if (strcmp(line, "REPONSE_DEMANDE_ECHANGE") == 0) {
             printf("Commande REPONSE_DEMANDE_ECHANGE détectée\n");
             
-            if (supprimerCarte(myId ,client_socket) < 0) {
-                printf("Erreur lors de la suppression de la carte\n");
+            if (reponseDemandeEchangeCarte(myId ,client_socket) < 0) {
+                printf("Erreur lors de la réponse de la demande d'échange\n");
                 char message[] = "ERREUR REPONSE_DEMANDE_ECHANGE\n";
                 send(client_socket, message, strlen(message), 0);
                 continue;
@@ -1331,8 +1347,7 @@ void* command_listener(void* arg) {
             printf("Entrez les données du bloc : ");
             if (fgets(data, sizeof(data), stdin)) {
                 data[strcspn(data, "\r\n")] = 0; // retirer \n
-                Block* newBlock = malloc(sizeof(Block));
-                newBlock = creerBloc(bc, data);
+                Block* newBlock = creerBloc(bc, data);
                 insererBlocDansBlockchain(bc, newBlock);
             } else {
                 printf("Erreur lors de la saisie des données du bloc.\n");

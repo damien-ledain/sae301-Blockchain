@@ -115,8 +115,6 @@ void* creerBlocDansThread(void* arg) {
 
 // Insérer le bloc dans la Blockchain
 void insererBlocDansBlockchain(Blockchain* bc, Block* bloc) {
-    pthread_mutex_lock(&lock);
-
     // Si la blockchain est vide
     if (bc->head == NULL) {
         bc->head = bloc;
@@ -131,8 +129,6 @@ void insererBlocDansBlockchain(Blockchain* bc, Block* bloc) {
     }
 
     bc->length++;
-
-    pthread_mutex_unlock(&lock);
 }
 
 // Vérifie la validité de la blockchain

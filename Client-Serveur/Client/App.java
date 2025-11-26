@@ -203,6 +203,7 @@ public class App {
                 System.out.println("pv = " + carteRet.pv);
                 System.out.println("rarete = " + carteRet.rarete);
                 System.out.println("idImage = " + carteRet.idImage);
+                System.out.print("> ");
                 continue;
             }
             if (message.equalsIgnoreCase("get active client")) {
@@ -210,6 +211,7 @@ public class App {
                 for(int i = 0; i<listActiveClient.size(); i++){
                     System.out.println("ID " + i + " : " + listActiveClient.get(i).idJoueur);
                 }
+                System.out.print("> ");
                 continue;
             }
             if (message.equalsIgnoreCase("recup main")) {

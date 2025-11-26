@@ -17,9 +17,11 @@ public class Serveur {
     public String estBot = "none";
     public int cartePref = 0;
     public int imageProfil = 0;
+
+    // Info Image
+    private String cheminImagesOriginales;
+    private String cheminImagesPersonnalisees;
     
-    private Commande cmd; // Commande courante que l'on va traiter
-    private Commande cmdBuilder; // Commande qui permet de construire la commande courante
     private RetourServeur retourServeur; // Message des retours du serveur pour le programme principal
     private ArrayList<DemandeEchange> listDemandeEchange; // Liste de toutes les demandes d'Echange que reçoit le client
 
@@ -30,7 +32,7 @@ public class Serveur {
     
     // Thread
     private Thread listenerThread;
-    private Thread senderThread;
+    private Thread afficherRetourServeurThread;
     private volatile String argumentServeur = "";
 
     // Instance du programme principal
@@ -38,25 +40,8 @@ public class Serveur {
     
     // Constructeur
     public Serveur(RetourServeur retourServeur, ArrayList<DemandeEchange> listDemandeEchange) {
-        this.cmdBuilder = new Commande();
-        this.cmd = new Commande();
         this.retourServeur = retourServeur;
         this.listDemandeEchange = listDemandeEchange;
-    }
-    
-    // Récupère Commande
-    private void traiterCommande(Commande cmdBuilder){
-        // Crée une copie locale pour éviter que d’autres threads la modifient
-        this.cmd = new Commande();
-        for (int i = 0; i < cmdBuilder.arguments.length; i++) {
-            this.cmd.arguments[i] = cmdBuilder.arguments[i];
-        }
-        // écriture de l'attribut commande à la fin pour lancer le traitement de la commande
-        this.cmd.commande = cmdBuilder.commande; 
-    }
-    
-    private void nettoyerCommande(){
-        cmd.commande = "";
     }
 
     // --- Méthode public utilisait par le programme principal ---
@@ -68,9 +53,13 @@ public class Serveur {
             connectedToServeur = true;
             
             creerThreads();
+
+            if(Id == 0){
+                getId(); // Récupérer un Id initiale
+            }
             
             if (bloquant) {
-                senderThread.join(); // attend la fin
+                afficherRetourServeurThread.join(); // attend la fin
             }
 
         } catch (IOException | InterruptedException e) {
@@ -100,22 +89,38 @@ public class Serveur {
             System.out.print("|Thread listener| ");
         }
 
-        if (senderThread != null && senderThread.isAlive()) {
-            senderThread.interrupt();
-            System.out.print("|Thread sender| ");
+        if (afficherRetourServeurThread != null && afficherRetourServeurThread.isAlive()) {
+            afficherRetourServeurThread.interrupt();
+            System.out.print("|Thread retourServ| ");
         }
         System.out.print("\n");
         // Attend leur fin
         System.out.println("Attente de la vrai fin des threads");
         try {
             if (listenerThread != null) listenerThread.join(0);
-            if (senderThread != null) senderThread.join(0);
+            if (afficherRetourServeurThread != null) afficherRetourServeurThread.join(0);
             System.out.println("Bonne fermeture des threads !");
         } catch (InterruptedException e) {
             System.out.println("Tchetche des threads : " + e);
         }
         
         System.out.println("Fermeture terminée !");
+    }
+
+    private void creerThreads(){
+        try{
+          socketIn = socket.getInputStream();
+          socketOut = socket.getOutputStream();
+
+          listenerThread = new Thread(() -> serveurListener());
+          listenerThread.setDaemon(true);
+          listenerThread.start();
+
+          afficherRetourServeurThread = new Thread(() -> afficherRetourServeur());
+          afficherRetourServeurThread.start();
+        } catch (IOException  e) {
+            System.out.println("Erreur : " + e.getMessage());
+        }
     }
 
     private void envoyerCommandeArguments(String commande, String[] args){
@@ -136,110 +141,130 @@ public class Serveur {
         }
     }
 
+    private void getId(){
+        String cmd = "GET ID";
+        String[] args = {};
+        envoyerCommandeArguments(cmd, args);
+
+        this.Id = Integer.parseInt(getArgServ());
+    }
+
     public void envoyerImage(String idImage, String cheminImage){
-        cmdBuilder.commande = "IMAGE";
-        cmdBuilder.arguments[0] = idImage;
-        cmdBuilder.arguments[1] = cheminImage;
-        traiterCommande(cmdBuilder);
+        envoyerImageVersServeur(Integer.parseInt(idImage), cheminImage);
     }
 
     public void recupererImages(String cheminImagesOriginales, String cheminImagesPersonnalisees){
-        cmdBuilder.commande = "RECUP IMAGE";
-        cmdBuilder.arguments[0] = cheminImagesOriginales;
-        cmdBuilder.arguments[1] = cheminImagesPersonnalisees;
-        traiterCommande(cmdBuilder);
+        String cmd = "GET ID IMAGE";
+        this.cheminImagesOriginales = cheminImagesOriginales;
+        this.cheminImagesPersonnalisees = cheminImagesPersonnalisees;
+        String[] args = {};
+        envoyerCommandeArguments(cmd, args);
     }
 
     public void creerCarte(String idCarte, String titreCarte, String pvCarte, String atqCarte, String idImage, String cheminImage, String rareteCarte, String descriptionCarte){
-        cmdBuilder.commande = "CREER_CARTE";
-        cmdBuilder.arguments[0] = idCarte;
-        cmdBuilder.arguments[1] = titreCarte;
-        cmdBuilder.arguments[2] = pvCarte;
-        cmdBuilder.arguments[3] = atqCarte;
-        cmdBuilder.arguments[4] = idImage;
-        cmdBuilder.arguments[5] = cheminImage;
-        cmdBuilder.arguments[6] = rareteCarte;
-        cmdBuilder.arguments[7] = descriptionCarte;
-        traiterCommande(cmdBuilder);
+        // Si c'est une nouvelle image est utilisé que celles du jeu (id > 50)
+        // Et que le nom de l'image n'est pas None (pour les Test)
+        if(Integer.parseInt(idImage) > 50 && !cheminImage.equalsIgnoreCase("./images_a_envoyer/none")){
+            envoyerImageVersServeur(Integer.parseInt(idImage), cheminImage); // Envoyer l'image à la BDD
+        }
+
+        String cmd = "CREER_CARTE";
+        String[] args = {idCarte, titreCarte, pvCarte, atqCarte, idImage, rareteCarte, descriptionCarte};
+        envoyerCommandeArguments(cmd, args);
     }
     public void combattreCarte(String idClient2){
-        cmdBuilder.commande = "COMBATTRE_CARTE";
-        cmdBuilder.arguments[0] = idClient2;
-        traiterCommande(cmdBuilder);
+        String cmd = "COMBATTRE_CARTE";
+        String[] args = {idClient2};
+        envoyerCommandeArguments(cmd, args);
     }
     public void debloquerCarte(String idCarte){
-        cmdBuilder.commande = "DEBLOQUER_CARTE";
-        cmdBuilder.arguments[0] = idCarte;
-        traiterCommande(cmdBuilder);
+        String cmd = "DEBLOQUER_CARTE";
+        String[] args = {idCarte};
+        envoyerCommandeArguments(cmd, args);
     }
     public void echangerCarte(String idCarte1, String idClient2, String idCarte2){
-        cmdBuilder.commande = "ECHANGER_CARTE";
-        cmdBuilder.arguments[0] = idCarte1;
-        cmdBuilder.arguments[1] = idClient2;
-        cmdBuilder.arguments[2] = idCarte2;
-        traiterCommande(cmdBuilder);
+        String cmd = "ECHANGER_CARTE";
+        String[] args = {idCarte1, idClient2, idCarte2};
+        envoyerCommandeArguments(cmd, args);
     }
     public void supprimerCarte(String idCarte){
-        cmdBuilder.commande = "SUPPRIMER_CARTE";
-        cmdBuilder.arguments[0] = idCarte;
-        traiterCommande(cmdBuilder);
+        String cmd = "SUPPRIMER_CARTE";
+        String[] args = {idCarte};
+        envoyerCommandeArguments(cmd, args);
     }
 
     public void ajouterMain(String idCarte){
-        cmdBuilder.commande = "AJOUTER_MAIN";
-        cmdBuilder.arguments[0] = idCarte;
-        traiterCommande(cmdBuilder);
+        String cmd = "AJOUTER_MAIN";
+        String[] args = {idCarte};
+        envoyerCommandeArguments(cmd, args);
     }
     public void retirerMain(String idCarte){
-        cmdBuilder.commande = "RETIRER_MAIN";
-        cmdBuilder.arguments[0] = idCarte;
-        traiterCommande(cmdBuilder);
+        String cmd = "RETIRER_MAIN";
+        String[] args = {idCarte};
+        envoyerCommandeArguments(cmd, args);
     }
 
     public void inscriptionClient(String nomClient, String idClient, String mdpClient, String estBot){
-        cmdBuilder.commande = "INSCRIPTION_CLIENT";
-        cmdBuilder.arguments[0] = nomClient;
-        cmdBuilder.arguments[1] = idClient;
-        cmdBuilder.arguments[2] = mdpClient;
-        cmdBuilder.arguments[3] = estBot;
-        traiterCommande(cmdBuilder);
+        String cmd = "INSCRIPTION_CLIENT";
+        String[] args = {nomClient, idClient, mdpClient, estBot};
+        envoyerCommandeArguments(cmd, args);
     }
 
     public void modifierNom(String nom){
-        cmdBuilder.commande = "NOM_CLIENT";
-        cmdBuilder.arguments[0] = nom;
-        traiterCommande(cmdBuilder);
+        String cmd = "NOM_CLIENT";
+        String[] args = {nom};
+        envoyerCommandeArguments(cmd, args);
+
+        this.nom = getArgServ();
     }
     public void modifierCartePref(String idCarte){
-        cmdBuilder.commande = "CARTE_PREF";
-        cmdBuilder.arguments[0] = idCarte;
-        traiterCommande(cmdBuilder);
+        String cmd = "CARTE_PREF";
+        String[] args = {idCarte};
+        envoyerCommandeArguments(cmd, args);
+
+        this.cartePref = Integer.parseInt(getArgServ());
     }
     public void modifierImageProfil(String idImage){
-        cmdBuilder.commande = "IMAGE_PROFIL";
-        cmdBuilder.arguments[0] = idImage;
-        traiterCommande(cmdBuilder);
+        String cmd = "IMAGE_PROFIL";
+        String[] args = {idImage};
+        envoyerCommandeArguments(cmd, args);
+
+        this.imageProfil = Integer.parseInt(getArgServ());
     }
     
     public void connexionClient(String idClient, String mdpClient){
-        cmdBuilder.commande = "CONNEXION_CLIENT";
-        cmdBuilder.arguments[0] = idClient;
-        cmdBuilder.arguments[1] = mdpClient;
-        traiterCommande(cmdBuilder);
+        String cmd = "CONNEXION_CLIENT";
+        String[] args = {idClient, mdpClient};
+        envoyerCommandeArguments(cmd, args);
+
+        this.Id = Integer.parseInt(getArgServ());
+        this.nom = getArgServ();
+        this.identifiant = getArgServ();
+        this.mdp = getArgServ();
+        this.estBot = getArgServ();
+        this.cartePref = Integer.parseInt(getArgServ());
+        this.imageProfil = Integer.parseInt(getArgServ());
+        this.connectedToAccount = Boolean.parseBoolean(getArgServ());
     }
     public void deconnexionClient(){
-        cmdBuilder.commande = "DECONNEXION_CLIENT";
-        traiterCommande(cmdBuilder);
+        String cmd = "DECONNEXION_CLIENT";
+        String[] args = {};
+        envoyerCommandeArguments(cmd, args);
+
+        this.Id = Integer.parseInt(getArgServ());
+        this.nom = "none";
+        this.identifiant = "none";
+        this.mdp = "none";
+        this.estBot = "none";
+        this.cartePref = 0;
+        this.imageProfil = 0;
+        this.connectedToAccount = false;
     }
 
     public int getFreeIdCarte() throws IOException{
-        // Envoie requête
-        String request = "GET_FREE_ID_CARTE\n";
-        System.out.printf("Requête : %s", request);
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande get free id envoyée");
-
+        String cmd = "GET_FREE_ID_CARTE";
+        String[] args = {};
+        envoyerCommandeArguments(cmd, args);
 
         int idFreeCarte = Integer.parseInt(getArgServ());
 
@@ -424,34 +449,18 @@ public class Serveur {
     }
 
     public void reponseDemandeEchange(String idClientDistant, String reponseDemande){
-        cmdBuilder.commande = "REPONSE_DEMANDE_ECHANGE";
-        cmdBuilder.arguments[0] = idClientDistant;
-        cmdBuilder.arguments[1] = reponseDemande;
-        traiterCommande(cmdBuilder);
+        String cmd = "REPONSE_DEMANDE_ECHANGE";
+        String[] args = {idClientDistant, reponseDemande};
+        envoyerCommandeArguments(cmd, args);
     }
 
 
     public void autreCommande(String message){
-        cmdBuilder.commande = message;
-        traiterCommande(cmdBuilder);
+        String cmd = message;
+        String[] args = {};
+        envoyerCommandeArguments(cmd, args);
     }
 
-    
-    private void creerThreads(){
-        try{
-          socketIn = socket.getInputStream();
-          socketOut = socket.getOutputStream();
-
-          listenerThread = new Thread(() -> serveurListener());
-          listenerThread.setDaemon(true);
-          listenerThread.start();
-
-          senderThread = new Thread(() -> envoyerMessages());
-          senderThread.start();
-        } catch (IOException  e) {
-            System.out.println("Erreur : " + e.getMessage());
-        }
-    }
 
     // -------------------------
     // Thread d'écoute
@@ -466,7 +475,7 @@ public class Serveur {
                 if (response == null) break;
 
                 if (response.equalsIgnoreCase("RETURN ID")) {
-                    Id = Integer.parseInt(readLine());
+                    setArgServ(readLine());
                     continue;
                 }
 
@@ -578,7 +587,7 @@ public class Serveur {
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK NOM_CLIENT")) {
-                    recevoirNom();
+                    setArgServ(readLine());
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Nom du client modifiée";
                     continue;
@@ -589,7 +598,7 @@ public class Serveur {
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK CARTE_PREF")) {
-                    recevoirCartePref();
+                    setArgServ(readLine());
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Carte pref du client modifiée";
                     continue;
@@ -600,7 +609,7 @@ public class Serveur {
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK IMAGE_PROFIL")) {
-                    recevoirImageProfil();
+                    setArgServ(readLine());
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Image profil du client modifiée";
                     continue;
@@ -611,7 +620,9 @@ public class Serveur {
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK CONNEXION_CLIENT")) {
-                    recevoirConnexion();
+                    for(int i = 0; i < 8; i++){
+                        setArgServ(readLine());
+                    }
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Connexion réussie du client";
                     continue;
@@ -622,7 +633,7 @@ public class Serveur {
                     continue;
                 }
                 if (response.equalsIgnoreCase("OK DECONNEXION_CLIENT")) {
-                    recevoirDeconnexion();
+                    setArgServ(readLine());
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Deconnexion réussie du client";
                     continue;
@@ -771,158 +782,30 @@ public class Serveur {
     }
 
     // -------------------------
-    // Thread d'envoi
+    // Thread Affiche Retour Serveur
     // -------------------------
-    private void envoyerMessages() {
-        try {
-            while (connectedToServeur) {
-                // Pause pour éviter que le processus boucle trop vite
-                if (cmd.commande.isEmpty()) {
-                    // Affichage test du retour serveur
-                    // Si le serveur à fait un retour
-                    if(!retourServeur.typeMessage.equals("") || !retourServeur.message.equals("")){
-                        System.out.println(retourServeur.typeMessage + " : " + retourServeur.message);
-                        retourServeur.typeMessage = "";
-                        retourServeur.message = "";
-                        System.out.print("> ");
-                    }
-
-                    try { Thread.sleep(10); } catch (InterruptedException e) { break; }
-                    continue;
-                }
-
-
-                // Afficher ID
-                if(Id == 0){
-                    socketOut.write(("GET ID\n").getBytes("UTF-8"));
-                    socketOut.flush();
-                }
-                
-                if (cmd.commande == null || cmd.commande.equalsIgnoreCase("QUIT")) {
-                    System.out.println("Fermeture du client...");
-                    nettoyerCommande();
-                    seDeconnecter();
-                    break;
-                }
-                
-                if (cmd.commande.equalsIgnoreCase("IMAGE")) {
-                    // on passe socket et console, on récupère OutputStream à l'intérieur
-                    envoyerImage(Integer.parseInt(cmd.arguments[0]), cmd.arguments[1]);
-                    nettoyerCommande();
-                    System.out.print("> ");
-                    continue;
-                }
-
-                if (cmd.commande.equalsIgnoreCase("RECUP IMAGE")) {
-                    envoyerDemandeIdImage();
-                    nettoyerCommande();
-                    System.out.print("> ");
-                    continue;
-                }
-
-                if (cmd.commande.equalsIgnoreCase("CREER_CARTE")) {
-                    // Si c'est une nouvelle image est utilisé que celles du jeu (id > 50)
-                    // Et que le nom de l'image n'est pas None (pour les Test)
-                    if(Integer.parseInt(cmd.arguments[4]) > 50 && !cmd.arguments[5].equalsIgnoreCase("./images_a_envoyer/none")){
-                        envoyerImage(Integer.parseInt(cmd.arguments[4]), cmd.arguments[5]); // Envoyer l'image à la BDD
-                    }
-                    
-                    envoyerDemandeCreerCarte();
-                    nettoyerCommande();
-                    continue;
-                }
-                if (cmd.commande.equalsIgnoreCase("COMBATTRE_CARTE")) {
-                    envoyerDemandeCombattreCarte();
-                    nettoyerCommande();
-                    continue;
-                }
-                if (cmd.commande.equalsIgnoreCase("DEBLOQUER_CARTE")) {
-                    envoyerDemandeDebloquerCarte();
-                    nettoyerCommande();
-                    continue;
-                }
-                if (cmd.commande.equalsIgnoreCase("ECHANGER_CARTE")) {
-                    envoyerDemandeEchangerCarte();
-                    nettoyerCommande();
-                    continue;
-                }
-                if (cmd.commande.equalsIgnoreCase("SUPPRIMER_CARTE")) {
-                    envoyerDemandeSupprimerCarte();
-                    nettoyerCommande();
-                    continue;
-                }
-
-                if (cmd.commande.equalsIgnoreCase("AJOUTER_MAIN")) {
-                    envoyerDemandeAjouterMain();
-                    nettoyerCommande();
-                    continue;
-                }
-                if (cmd.commande.equalsIgnoreCase("RETIRER_MAIN")) {
-                    envoyerDemandeRetirerMain();
-                    nettoyerCommande();
-                    continue;
-                }
-                
-                if (cmd.commande.equalsIgnoreCase("INSCRIPTION_CLIENT")) {
-                    envoyerDemandeInscriptionClient();
-                    nettoyerCommande();
-                    continue;
-                }
-
-                if (cmd.commande.equalsIgnoreCase("NOM_CLIENT")) {
-                    envoyerDemandeModifierNom();
-                    nettoyerCommande();
-                    continue;
-                }
-                if (cmd.commande.equalsIgnoreCase("CARTE_PREF")) {
-                    envoyerDemandeModifierCartePref();
-                    nettoyerCommande();
-                    continue;
-                }
-                if (cmd.commande.equalsIgnoreCase("IMAGE_PROFIL")) {
-                    envoyerDemandeModifierImageProfil();
-                    nettoyerCommande();
-                    continue;
-                }
-
-                if (cmd.commande.equalsIgnoreCase("CONNEXION_CLIENT")) {
-                    envoyerDemandeConnexionClient();
-                    nettoyerCommande();
-                    continue;
-                }
-                if (cmd.commande.equalsIgnoreCase("DECONNEXION_CLIENT")) {
-                    envoyerDemandeDeconnexionClient();
-                    nettoyerCommande();
-                    continue;
-                }
-
-                if (cmd.commande.equalsIgnoreCase("REPONSE_DEMANDE_ECHANGE")) {
-                    envoyerReponseDemandeEchangerCarte();
-                    nettoyerCommande();
-                    continue;
-                }
-                
-                // Arrête l'exécution du thread si déconnecté 
-                // avant envoie de message pour éviter l'erreur
-                if (connectedToServeur == false) break;
-
-                
-                socketOut.write((cmd.commande + "\n").getBytes("UTF-8"));
-                nettoyerCommande();
-                socketOut.flush();
+    private void afficherRetourServeur() {
+        while (connectedToServeur) {
+            // Pause pour éviter que le processus boucle trop vite
+            // Affichage test du retour serveur
+            // Si le serveur à fait un retour
+            if(!retourServeur.typeMessage.equals("") || !retourServeur.message.equals("")){
+                System.out.println(retourServeur.typeMessage + " : " + retourServeur.message);
+                retourServeur.typeMessage = "";
+                retourServeur.message = "";
+                System.out.print("> ");
             }
-        } catch (IOException e) {
-            if (connectedToServeur) // éviter spam après fermeture
-                System.out.println("Erreur lors de la communication : " + e.getMessage());
+
+            try { Thread.sleep(10); } catch (InterruptedException e) { break; }
         }
     }
     
     // -------------------------
     // Envoie une image au serveur
     // -------------------------
-    private void envoyerImage(int idImage, String pathImage) {
+    private void envoyerImageVersServeur(int idImage, String pathImage) {
         try {
-            System.out.println("Image à envoyée : ID: " + idImage + " path : " + cmd.arguments[1]);
+            System.out.println("Image à envoyée : ID: " + idImage + " path : " + pathImage);
 
             File file = new File(pathImage);
             if (!file.exists()) {
@@ -953,14 +836,9 @@ public class Serveur {
         }
     }
 
-    private void envoyerDemandeIdImage() throws IOException{
-        String request = "GET ID IMAGE\n";
-        socketOut.write(request.getBytes("UTF-8"));
-    }
-
     private void recupererImagesManquantes() throws IOException{
         // -- Récupérer tous les id image du client --
-        File dossier = new File(cmd.arguments[0]); // Dossier Originale
+        File dossier = new File(this.cheminImagesOriginales); // Dossier Originale
         String[] fichiers;
 
         String[] idImageClient = new String[101]; // Tous les id image du client
@@ -979,7 +857,7 @@ public class Serveur {
                 System.out.println("Le dossier " + dossier.getName() + " n'existe pas ou une erreur est survenue.");
             }
 
-            dossier = new File(cmd.arguments[1]); // Dossier Personnalisee
+            dossier = new File(this.cheminImagesPersonnalisees); // Dossier Personnalisee
         }
         indIdImageClient = 0;
 
@@ -1063,9 +941,9 @@ public class Serveur {
             
             String folder;
             if(isImageOriginale == true){
-                folder = cmd.arguments[0]; // Vers Dossier Originale
+                folder = this.cheminImagesOriginales; // Vers Dossier Originale
             }
-            else{folder = cmd.arguments[1];} // Vers Dossier Personnalisee
+            else{folder = this.cheminImagesPersonnalisees;} // Vers Dossier Personnalisee
             
             
             if (folder == null || folder.isEmpty()) {
@@ -1101,222 +979,12 @@ public class Serveur {
         }
     }
 
-    private void envoyerDemandeCreerCarte() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        for(int k = 0; k<8; k++){
-            if(k != 5){ // Ne pas envoyer l'emplacement de la carte
-                request += cmd.arguments[k] + "\n";
-                System.out.print(" " + cmd.arguments[k]);
-            }
-        }
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Creer Carte envoyée");
-    }
-    private void envoyerDemandeCombattreCarte() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        request += cmd.arguments[0] + "\n";
-        System.out.print(" " + cmd.arguments[0]);
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Combattre Carte envoyée");
-    }
-    private void envoyerDemandeDebloquerCarte() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        request += cmd.arguments[0] + "\n";
-        System.out.print(" " + cmd.arguments[0]);
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Debloquer Carte envoyée");
-    }
-    private void envoyerDemandeEchangerCarte() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        for(int k = 0; k<3; k++){
-            request += cmd.arguments[k] + "\n";
-            System.out.print(" " + cmd.arguments[k]);
-        }
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Echanger Carte envoyée");
-    }
-    private void envoyerDemandeSupprimerCarte() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        request += cmd.arguments[0] + "\n";
-        System.out.print(" " + cmd.arguments[0]);
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Supprimer Carte envoyée");
-    }
-
-    private void envoyerDemandeAjouterMain() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        request += cmd.arguments[0] + "\n";
-        System.out.print(" " + cmd.arguments[0]);
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Ajouter Main envoyée");
-    }
-    private void envoyerDemandeRetirerMain() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        request += cmd.arguments[0] + "\n";
-        System.out.print(" " + cmd.arguments[0]);
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Retirer Main envoyée");
-    }
-
-    private void envoyerDemandeInscriptionClient() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        for(int k = 0; k<4; k++){
-            request += cmd.arguments[k] + "\n";
-            System.out.print(" " + cmd.arguments[k]);
-        }
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Inscription Client envoyée");
-    }
-
-    private void envoyerDemandeModifierNom() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        request += cmd.arguments[0] + "\n";
-        System.out.print(" " + cmd.arguments[0]);
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Modifier Nom envoyée");
-    }
-    private void envoyerDemandeModifierCartePref() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        request += cmd.arguments[0] + "\n";
-        System.out.print(" " + cmd.arguments[0]);
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Modifier Carte Pref envoyée");
-    }
-    private void envoyerDemandeModifierImageProfil() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        request += cmd.arguments[0] + "\n";
-        System.out.print(" " + cmd.arguments[0]);
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Modifier Image Profil envoyée");
-    }
-
-    private void envoyerDemandeConnexionClient() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        for(int k = 0; k<2; k++){
-            request += cmd.arguments[k] + "\n";
-            System.out.print(" " + cmd.arguments[k]);
-        }
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Connexion Client envoyée");
-    }
-    private void envoyerDemandeDeconnexionClient() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.printf("Requête : %s", request);
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Demande Deconnexion Client envoyée");
-    }
-    private void envoyerReponseDemandeEchangerCarte() throws IOException{
-        String request = cmd.commande + "\n";
-
-        System.out.print("Requête : ");
-        for(int k = 0; k<2; k++){
-            request += cmd.arguments[k] + "\n";
-            System.out.print(" " + cmd.arguments[k]);
-        }
-        System.out.print("\n");
-
-        socketOut.write(request.getBytes("UTF-8"));
-        socketOut.flush();
-        System.out.println("Reponse Echanger Carte envoyée");
-    }
 
     private void recevoirDemandeEchangerCarte() throws IOException{
         DemandeEchange demandeEchange = new DemandeEchange();
         demandeEchange.idClientDistant = readLine();
 
         listDemandeEchange.add(demandeEchange);
-    }
-    private void recevoirNom() throws IOException{
-        this.nom = readLine();
-    }
-    private void recevoirCartePref() throws IOException{
-        this.cartePref = Integer.parseInt(readLine());
-    }
-    private void recevoirImageProfil() throws IOException{
-        this.imageProfil = Integer.parseInt(readLine());
-    }
-    private void recevoirConnexion() throws IOException{
-        this.Id = Integer.parseInt(readLine());
-        this.nom = readLine();
-        this.identifiant = readLine();
-        this.mdp = readLine();
-        this.estBot = readLine();
-        this.cartePref = Integer.parseInt(readLine());
-        this.imageProfil = Integer.parseInt(readLine());
-        this.connectedToAccount = Boolean.parseBoolean(readLine());
-    }
-    private void recevoirDeconnexion() throws IOException{
-        this.Id = Integer.parseInt(readLine());
-        this.nom = "none";
-        this.identifiant = "none";
-        this.mdp = "none";
-        this.estBot = "none";
-        this.cartePref = 0;
-        this.imageProfil = 0;
-        this.connectedToAccount = false;
     }
 }
 
