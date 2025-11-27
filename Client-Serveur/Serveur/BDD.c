@@ -2,15 +2,12 @@
 #include <stdlib.h>
 #include "BDD.h"
 
-PGconn* connexionBDD() {
-    const char *conninfo = "host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629";
-
-    PGconn *conn = PQconnectdb(conninfo);
+PGconn* connexionBDD(char *info_bdd) {
+    PGconn *conn = PQconnectdb(info_bdd);
 
     if(checkConnection(conn) != 1) {
-        fprintf(stderr, "Erreur de connexion : %s\n", PQerrorMessage(conn));
-        PQfinish(conn);
-        exit(1);
+        fprintf(stderr, "Erreur de connexion à la BDD : %s", PQerrorMessage(conn));
+        return NULL;
     }
 
     printf("Connexion réussie à PostgreSQL ! (%s)\n", PQdb(conn));
@@ -312,9 +309,4 @@ int viderBDD(PGconn *conn){
     printf("Suppressions des lignes de la BDD réussis\n");
     return 0;
 }
-
-// Fonctions à venir
-void recupererBlochain() {}
-void echangerCarteDansBDD() {}
-void combattreCarteDansBDD() {}
 

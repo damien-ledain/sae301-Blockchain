@@ -169,11 +169,17 @@ int creerCarte(int idClient, int client_socket){
 
     char idClientStr[64];
     snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
+
+    char requeteAnnulerInsert[256];
     
     // Ajout de la Carte dans la BDD
     pthread_mutex_lock(&lock);
     if(creerCarteDansBDD(conn, idLine, titreCarte, atqLine, descriptionCarte, pvLine, rareteCarte, idImageLine) < 0){
         printf("Erreur insertion carte dans BDD\n");
+        // Annule l'image
+        snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Image WHERE id = %s;", idImageLine);
+        requeteBDD(conn, requeteAnnulerInsert);
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Carte insérée dans la BDD\n");
@@ -186,6 +192,12 @@ int creerCarte(int idClient, int client_socket){
     // Ajout du Bloc de l'action creer carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
+        // Annule l'image et la carte
+        snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Image WHERE id = %s;", idImageLine);
+        requeteBDD(conn, requeteAnnulerInsert);
+        snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Carte WHERE id_carte = %s;", idLine);
+        requeteBDD(conn, requeteAnnulerInsert);
+        free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -196,6 +208,14 @@ int creerCarte(int idClient, int client_socket){
     snprintf(typeAction, sizeof(typeAction), "CREER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, idClient, idClient) < 0){
         printf("Erreur insertion action dans BDD\n");
+        // Annule l'image, la carte et le bloc
+        snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Image WHERE id = %s;", idImageLine);
+        requeteBDD(conn, requeteAnnulerInsert);
+        snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Carte WHERE id_carte = %s;", idLine);
+        requeteBDD(conn, requeteAnnulerInsert);
+        snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
+        requeteBDD(conn, requeteAnnulerInsert);
+        free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -232,6 +252,8 @@ int combattreCarte(int idClient, int client_socket){
     --- Logique du combat (demande de combat, combat, résulat)
     */
 
+    char requeteAnnulerInsert[256];
+
     char client1Gagnant[6];
     snprintf(client1Gagnant, sizeof(client1Gagnant), "%s", "True"); // Change par rapport au résultat du combat
 
@@ -252,6 +274,7 @@ int combattreCarte(int idClient, int client_socket){
     // Ajout du Bloc de l'action combattre carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
+        free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -262,6 +285,10 @@ int combattreCarte(int idClient, int client_socket){
     snprintf(typeAction, sizeof(typeAction), "COMBATTRE_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClient1), atoi(idClient2)) < 0){
         printf("Erreur insertion action dans BDD\n");
+        // Annuler Bloc
+        snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
+        requeteBDD(conn, requeteAnnulerInsert);
+        free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -294,6 +321,8 @@ int debloquerCarte(int idClient, int client_socket){
     char *nomCarteDebloquer = PQgetvalue(result, 0, 0);
     PQclear(result);
 
+    char requeteAnnulerInsert[256];
+
     // Création du bloc debloquer carte
     char data[256];
     snprintf(data, sizeof(data), "DEBLOQUER_CARTE %s %s %s", idClientstr, idCarte, nomCarteDebloquer);
@@ -302,6 +331,7 @@ int debloquerCarte(int idClient, int client_socket){
     // Ajout du Bloc de l'action debloquer carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
+        free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -312,6 +342,10 @@ int debloquerCarte(int idClient, int client_socket){
     snprintf(typeAction, sizeof(typeAction), "DEBLOQUER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
         printf("Erreur insertion action dans BDD\n");
+        // Annuler Bloc
+        snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
+        requeteBDD(conn, requeteAnnulerInsert);
+        free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -348,7 +382,7 @@ int echangerCarte(int idClient, int client_socket){
     
     //--- Logique de l'échange (demande d'échange, le client distant accepte ou refuse)
     // Envoie de la demande au client 2
-    char demande[64];
+    char demande[256];
     snprintf(demande, sizeof(demande), "DEMANDE ECHANGER_CARTE\n%s\n", idClient1);
     send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, demande, strlen(demande), 0);
 
@@ -362,6 +396,8 @@ int echangerCarte(int idClient, int client_socket){
     }
     printf("Le client %s %s l'échange\n", idClient2, client2Reponse);
 
+    char requeteAnnulerInsert[256];
+
     // Récupération nom des cartes
     pthread_mutex_lock(&lock);
     char requete[256];
@@ -374,13 +410,14 @@ int echangerCarte(int idClient, int client_socket){
     PQclear(result);
 
     // Création du bloc échanger carte
-    char data[256];
+    char data[512];
     snprintf(data, sizeof(data), "ECHANGER_CARTE %s %s %s %s %s %s", idClient1, idCarte1, nomCarte1, idClient2, idCarte2, nomCarte2);
     Block* newBlock = creerBloc(bc, data);
     
     // Ajout du Bloc de l'action echanger carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
+        free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -391,6 +428,10 @@ int echangerCarte(int idClient, int client_socket){
     snprintf(typeAction, sizeof(typeAction), "ECHANGER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClient1), atoi(idClient2)) < 0){
         printf("Erreur insertion action dans BDD\n");
+        // Annuler Bloc
+        snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
+        requeteBDD(conn, requeteAnnulerInsert);
+        free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -406,7 +447,7 @@ int echangerCarte(int idClient, int client_socket){
     pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite
-    char message[64];
+    char message[512];
     snprintf(message, sizeof(message), "ACCEPTER ECHANGER_CARTE\n%s %s %s %s\n", idClient1, idCarte1, idClient2, idCarte2);
     send(client_socket, message, strlen(message), 0);
     
@@ -419,6 +460,8 @@ int supprimerCarte(int idClient, int client_socket){
 
     char idClientstr[64];
     snprintf(idClientstr, sizeof(idClientstr), "%d", idClient);
+
+    char requeteAnnulerInsert[256];
 
     // Récupération du nom de la carte
     pthread_mutex_lock(&lock);
@@ -436,6 +479,7 @@ int supprimerCarte(int idClient, int client_socket){
     // Ajout du Bloc de l'action supprimer carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
+        free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -446,6 +490,10 @@ int supprimerCarte(int idClient, int client_socket){
     snprintf(typeAction, sizeof(typeAction), "SUPPRIMER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
         printf("Erreur insertion action dans BDD\n");
+        // Annuler Bloc
+        snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
+        requeteBDD(conn, requeteAnnulerInsert);
+        free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -561,7 +609,7 @@ int modifierNom(int idClient, int client_socket){
     printf("Nom modifié dans la BDD\n");
     
     // Prévient le client de la réussite et envoie son nouveau nom
-    char message[64];
+    char message[256];
     snprintf(message, sizeof(message), "OK NOM_CLIENT\n%s\n", nom);
     send(client_socket, message, strlen(message), 0);
     return 0;
@@ -582,7 +630,7 @@ int modifierCartePref(int idClient, int client_socket){
     printf("Carte Pref modifié dans la BDD\n");
     
     // Prévient le client de la réussite et envoie sa nouvelle carte pref
-    char message[64];
+    char message[256];
     snprintf(message, sizeof(message), "OK CARTE_PREF\n%s\n", idCarte);
     send(client_socket, message, strlen(message), 0);
     return 0;
@@ -603,7 +651,7 @@ int modifierImageProfil(int idClient, int client_socket){
     printf("Image Profil modifié dans la BDD\n");
     
     // Prévient le client de la réussite et envoie sa nouvelle image de profil
-    char message[64];
+    char message[256];
     snprintf(message, sizeof(message), "OK IMAGE_PROFIL\n%s\n", idImage);
     send(client_socket, message, strlen(message), 0);
     return 0;
@@ -652,7 +700,7 @@ int connexionClient(int *myId, int client_socket){
     *myId = atoi(idJoueur);
 
     // Prévient le client de la réussite et envoie les données du Joueur
-    char message[64];
+    char message[512];
     snprintf(message, sizeof(message), "OK CONNEXION_CLIENT\n%s\n%s\n%s\n%s\n%s\n%s\n%s\ntrue\n",
                                         idJoueur, nom, id_user, mot_de_passe, est_bot, cartePref, imageProfil);
     send(client_socket, message, strlen(message), 0);
@@ -716,7 +764,7 @@ int getClient(int client_socket){
     
 
     // Prévient le client de la réussite et envoie les données du Joueur
-    char message[64];
+    char message[512];
     snprintf(message, sizeof(message), "RETURN GET_CLIENT\n%s\n%s\n%s\n%s\n%s\n", idJoueur, nom, estBot, idCartePref, idImageProfil);
     send(client_socket, message, strlen(message), 0);
     return 0;
@@ -843,7 +891,7 @@ int recupererActionClient(int client_socket){
                 char *idCarte = strtok_r(NULL, " ", &saveptr);
                 char *nomCarte = strtok_r(NULL, " ", &saveptr);
 
-                snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%lld\n%s\n%s\n", 
+                snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%ld\n%s\n%s\n", 
                                                         typeAction, currentBlock->timestamp, nomCarte, idCarte);
                 send(client_socket, message, strlen(message), 0);
             }
@@ -879,7 +927,7 @@ int recupererActionClient(int client_socket){
                     }
                 }
 
-                snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%lld\n%s\n%s\n%s\n%s\n%s\n", 
+                snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%ld\n%s\n%s\n%s\n%s\n%s\n", 
                                                         typeAction, currentBlock->timestamp, resultatCombat, idClient2, nomClient2, idCarteVolee, nomCarteVolee);
                 send(client_socket, message, strlen(message), 0);
             }
@@ -912,7 +960,7 @@ int recupererActionClient(int client_socket){
                 result = requeteBDDReturnPGresult(conn, requete);
                 nomClient2 = PQgetvalue(result, 0, 0);
 
-                snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%lld\n%s\n%s\n%s\n%s\n%s\n%s\n", 
+                snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%ld\n%s\n%s\n%s\n%s\n%s\n%s\n", 
                                                         typeAction, currentBlock->timestamp, idClient2, nomClient2, idCarteEchangee, nomCarteEchangee, idCarteRecu, nomCarteRecu);
                 send(client_socket, message, strlen(message), 0);
             }
@@ -938,7 +986,7 @@ int reponseDemandeEchangeCarte(int idClient, int client_socket){
     snprintf(idClient1, sizeof(idClient1), "%d", idClient);
 
     // Prévient le client de la réussite
-    char message[64];
+    //char message[64];
     //snprintf(message, sizeof(message), "REPONSE_DEMANDE_ECHANGER_CARTE\n%s\n%s", reponseDemande, idCarte1, idClient2, idCarte2);
     //send(client_socket, message, strlen(message), 0);
     
@@ -966,9 +1014,8 @@ void* handle_client(void* arg) {
     snprintf(msg, sizeof(msg), "Ton ID est %d\n", myId);
     send(client_socket, msg, strlen(msg), 0);
     // Envoie l'ID du client pour qu'il le récupère
-    char message[64] = "RETURN ID\n";
-    send(client_socket, message, strlen(message), 0);
-    snprintf(message, sizeof(message), "%d\n", myId);
+    char message[64];
+    snprintf(message, sizeof(message), "RETURN ID\n%d\n", myId);
     send(client_socket, message, strlen(message), 0);
 
     char line[1024];
@@ -984,6 +1031,13 @@ void* handle_client(void* arg) {
             printf("Client %d a demandé à quitter.\n", myId);
             remove_client(myId);
             break;
+        }
+
+        if (strcmp(line, "GET ID") == 0) {
+            char message[64];
+            snprintf(message, sizeof(message), "RETURN ID\n%d\n", myId);
+            send(client_socket, message, strlen(message), 0);
+            continue;
         }
 
         // Détecter IMAGE
@@ -1324,7 +1378,7 @@ void* handle_client(void* arg) {
 
 // ========== THREAD COMMANDE SERVEUR ==========
 
-void* command_listener(void* arg) {
+void* command_listener() {
     char cmd[64];
     while (fgets(cmd, sizeof(cmd), stdin)) {
         cmd[strcspn(cmd, "\r\n")] = 0; // enlever \n
@@ -1357,7 +1411,19 @@ void* command_listener(void* arg) {
             verificationBlockchain(bc);
         }
         else if (strcmp(cmd, "connect BDD") == 0) {
-            conn = connexionBDD();
+            char info_bdd[256];
+            printf("Entrez les infos de la BDD : ");
+            if (fgets(info_bdd, sizeof(info_bdd), stdin)) {
+                info_bdd[strcspn(info_bdd, "\r\n")] = 0; // retirer \n
+                conn = connexionBDD(info_bdd);
+                libereBlockchain(bc);
+                bc = creerBlockchain();
+                if(checkConnection(conn) == 1){ // Si bien connecté à la BDD
+                    verificationBlockchainVide();
+                    verificationBlockchain(bc);
+                    verificationImagesOriginalesManquantes();
+                }
+            }
         }
         else if (strcmp(cmd, "deconnect BDD") == 0) {
             fermerBDD(conn);
@@ -1373,22 +1439,7 @@ void* command_listener(void* arg) {
             viderBDD(conn);
         }
         else if (strcmp(cmd, "ajout image manquante") == 0) {
-            char requete[256];
-            // Requête SQL pour récupérer tous les ids des images Originales manquantes de la BDD
-            snprintf(requete, sizeof(requete), "SELECT i AS missing_id FROM generate_series(1, 50) AS s(i) WHERE i NOT IN (SELECT id FROM Image);");
-            PGresult *res = requeteBDDReturnPGresult(conn, requete);
-
-            int nbLignes = PQntuples(res);
-            if(nbLignes > 0){ // Il y a des images manquantes
-                int idImageOriginaleManquante;
-                for(int i = 0; i<nbLignes; i++){
-                    idImageOriginaleManquante = atoi(PQgetvalue(res, i, 0));
-
-                    envoyerImagesOriginalesManquantes(idImageOriginaleManquante);
-                }
-                printf("Récupération de %d images Originales manquante\n", nbLignes);
-            }
-            else{printf("La BDD n'a pas d'image Originale manquante\n");}
+            verificationImagesOriginalesManquantes();
         }
         else {
             printf("Commande inconnue: %s\n", cmd);
@@ -1412,27 +1463,4 @@ void affichageDesThreads() {
     }
     pthread_mutex_unlock(&lock);
     printf("==========================\n\n");
-}
-
-
-// ========== FONCTIONS DE TRAITEMENT DE MESSAGES ==========
-
-void traiterMessage(const char *message, int idClient) {
-    printf("[Client %d] Message reçu à traiter : %s\n", idClient, message);
-
-    // TODO : analyse du message et appel de la bonne fonction
-    // ex: si message commence par "creer"
-    // -> verificationCreerCarte(message, idClient);
-}
-
-void verificationCreerCarte(const char *message, int idClient) {
-    printf("[Client %d] Vérification création de carte : %s\n", idClient, message);
-}
-
-void verificationEchangerCarte(const char *message, int idClient) {
-    printf("[Client %d] Vérification échange de carte : %s\n", idClient, message);
-}
-
-void verificationCombattreCarte(const char *message, int idClient) {
-    printf("[Client %d] Vérification combat de carte : %s\n", idClient, message);
 }

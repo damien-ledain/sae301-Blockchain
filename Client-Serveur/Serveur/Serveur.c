@@ -12,6 +12,7 @@
 #include "BDD.h"
 
 // Compilation : gcc Serveur.c Thread.c Blockchain.c BDD.c -o serveur -lcrypto -I/usr/include/postgresql -lpq -pthread
+// Makefile : make run DB_INFO="host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629"
 
 Client clients[MAX_CLIENTS];
 int nbClients = 0;
@@ -20,6 +21,7 @@ int server_fd;
 Blockchain* bc;
 pthread_t creer_bloc_thread;
 pthread_t command_thread;
+char *info_bdd;
 
 // ========== GESTION CLIENTS ==========
 
@@ -244,8 +246,8 @@ void traiterImageLocal(PGconn *conn, int idImage, const char *fileName, FILE *im
 
 void envoyerImagesOriginalesManquantes(int idImageOriginaleManquante){
     char dossierPath[] = "images_cartes/";
-    char fileName[64];
-    char imagePath[64];
+    char fileName[256];
+    char imagePath[512];
     char idImageStr[16];  // pour stocker la partie numérique
     int idImage;
 
@@ -290,6 +292,7 @@ void verificationImagesOriginalesManquantes(){
         }
         printf("Récupération de %d images Originales manquante\n", nbLignes);
     }
+    else{printf("La BDD n'a pas d'image Originale manquante\n");}
     PQclear(res);
 }
 
@@ -314,10 +317,9 @@ void affichageDesCommandesServeur() {
 
 // ========== MAIN SERVEUR ==========
 
-int main() {
+int main(int argc, char *argv[]) {
     struct sockaddr_in address;
     int addrlen = sizeof(address);
-    int *new_socket;
 
     server_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (server_fd == -1) { perror("socket failed"); exit(EXIT_FAILURE); }
@@ -333,24 +335,33 @@ int main() {
     if (listen(server_fd, 5) < 0) { perror("listen failed"); exit(EXIT_FAILURE); }
 
     printf("Serveur en attente sur le port %d...\n", PORT);
+    printf("Adresse IP de cette machine : \n");
+    system("hostname -I | awk '{print $1}'"); // Affiche uniquement la première IP trouvée
 
     command_thread = creerThread(command_listener, NULL);
     
     // Connexion automatique à la BDD
-    conn = connexionBDD();
+    if (argc < 2) { // Aucun argument pour la connexion à la BDD
+        conn = NULL;
+    }else{
+        info_bdd = argv[1];
+        conn = connexionBDD(info_bdd);
+    }
     
     // Créer Blockchain
     bc = creerBlockchain();
 
-    // Vérifie si la Blockchain de la BDD est vide
-    verificationBlockchainVide();
+    if(checkConnection(conn) == 1){ // Si bien connecté à la BDD
+        // Vérifie si la Blockchain de la BDD est vide
+        verificationBlockchainVide();
 
-    // Vérification de la validité de la Blockchain
-    verificationBlockchain(bc);
+        // Vérification de la validité de la Blockchain
+        verificationBlockchain(bc);
 
-    // Vérification d'images Originales manquantes dans la BDD
-    verificationImagesOriginalesManquantes();
-    
+        // Vérification d'images Originales manquantes dans la BDD
+        verificationImagesOriginalesManquantes();
+    }
+
 
     while (1) {
         // Nouvelle connexion client

@@ -44,6 +44,7 @@ extern int server_fd;
 extern Blockchain* bc;
 extern pthread_t creer_bloc_thread;
 extern pthread_t command_thread;
+extern char *info_bdd;
 
 // Fonctions accessibles ailleurs
 void stopServeur();
@@ -54,7 +55,8 @@ int get_free_id();
 Joueur *getJoueurByID(int idJoueur);
 Carte *getCarteByID(int idCarte);
 void remove_client(int id);
-void envoyerImagesOriginalesManquantes(int idImageOriginaleManquante);
+void verificationBlockchainVide();
+void verificationImagesOriginalesManquantes();
 void affichageDesCommandesServeur();
 
 #endif

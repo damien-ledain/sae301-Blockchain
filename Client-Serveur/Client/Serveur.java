@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 public class Serveur {
     
-    public String host = "127.0.0.1";
+    public String host = "127.0.0.1"; // LOCALHOST
     public int port = 65432;
     public boolean connectedToServeur = false;
     public boolean connectedToAccount = false;
@@ -46,7 +46,16 @@ public class Serveur {
 
     // --- Méthode public utilisait par le programme principal ---
     
-    public void seConnecter(boolean bloquant) {
+    public void seConnecter(String host, int port, boolean bloquant) {
+        // Empêcher double connexion
+        if (connectedToServeur) {
+            System.out.println("Déjà connecté !");
+            return;
+        }
+
+        this.host = host;
+        this.port = port;
+        
         try {
             socket = new Socket(host, port);
             System.out.println("Connecté au serveur " + host + ":" + port);
@@ -64,47 +73,70 @@ public class Serveur {
 
         } catch (IOException | InterruptedException e) {
             System.out.println("Erreur : " + e.getMessage());
-            seDeconnecter();
             return;
         }
     }
     
     public void seDeconnecter() {
-        connectedToServeur = false;
-        System.out.print("Fermeture : ");
+        // Si déjà déconnecté, on ne fait rien
+        if (!connectedToServeur && (socket == null || socket.isClosed())) {
+            return;
+        }
+
+        System.out.println("\n--- Déconnexion en cours ---");
         
+        connectedToServeur = false;
+
+        // Fermeture socket
         try {
-            if (socketOut != null) socketOut.close();
-            if (socketIn != null) socketIn.close();
             if (socket != null && !socket.isClosed()) {
-                socket.close();
-                System.out.print("|Socket| ");
+                socket.close(); // Ferme aussi socketIn et socketOut
+                System.out.println("[OK] Socket fermé.");
             }
         } catch (IOException e) {
-            System.out.println("Erreur fermeture socket : " + e.getMessage());
+            System.out.println("[Erreur] Fermeture socket : " + e.getMessage());
         }
 
+        // Interrompt les threads
         if (listenerThread != null && listenerThread.isAlive()) {
             listenerThread.interrupt();
-            System.out.print("|Thread listener| ");
         }
-
         if (afficherRetourServeurThread != null && afficherRetourServeurThread.isAlive()) {
             afficherRetourServeurThread.interrupt();
-            System.out.print("|Thread retourServ| ");
         }
-        System.out.print("\n");
-        // Attend leur fin
-        System.out.println("Attente de la vrai fin des threads");
+
+        // Attend la fin de la fermeture des threads
         try {
-            if (listenerThread != null) listenerThread.join(0);
-            if (afficherRetourServeurThread != null) afficherRetourServeurThread.join(0);
-            System.out.println("Bonne fermeture des threads !");
+            if (listenerThread != null) {
+                listenerThread.join(1000); // Attend max 1 seconde
+                if (!listenerThread.isAlive()) System.out.println("[OK] Thread Listener arrêté.");
+            }
+            if (afficherRetourServeurThread != null) {
+                afficherRetourServeurThread.join(1000); // Attend max 1 seconde
+                if (!afficherRetourServeurThread.isAlive()) System.out.println("[OK] Thread Affichage arrêté.");
+            }
         } catch (InterruptedException e) {
-            System.out.println("Tchetche des threads : " + e);
+            System.out.println("Interruption lors de l'attente des threads.");
         }
         
-        System.out.println("Fermeture terminée !");
+        resetInfosLocales();
+        System.out.println("--- Déconnexion terminée ---\n");
+    }
+
+    private void resetInfosLocales() {
+        this.host = "127.0.0.1"; // LOCALHOST
+        this.port = 65432;
+        this.connectedToServeur = false;
+        this.connectedToAccount = false;
+
+        // Info Utilisateur
+        this.Id = 0;
+        this.nom = "none";
+        this.identifiant = "none";
+        this.mdp = "none";
+        this.estBot = "none";
+        this.cartePref = 0;
+        this.imageProfil = 0;
     }
 
     private void creerThreads(){
@@ -126,12 +158,12 @@ public class Serveur {
     private void envoyerCommandeArguments(String commande, String[] args){
         String request = commande + "\n";
 
-        System.out.print("Requête : ");
+        //System.out.print("Requête : ");
         for(int k = 0; k<args.length; k++){
             request += args[k] + "\n";
-            System.out.print(" " + args[k]);
+            //System.out.print(" " + args[k]);
         }
-        System.out.print("\n");
+        //System.out.print("\n");
 
         try{
             socketOut.write(request.getBytes("UTF-8"));
@@ -472,7 +504,9 @@ public class Serveur {
                 // On lit une ligne simple du serveur
                 response = readLine();
                 
-                if (response == null) break;
+                if (response == null){
+                    throw new IOException("Flux fermé"); // On traite ça comme une déconnexion
+                }
 
                 if (response.equalsIgnoreCase("RETURN ID")) {
                     setArgServ(readLine());

@@ -6,7 +6,7 @@
 #include <libpq-fe.h>
 
 // Fonctions principales
-PGconn* connexionBDD();
+PGconn* connexionBDD(char *info_bdd);
 int requeteBDD(PGconn *conn, const char *requete);
 PGresult * requeteBDDReturnPGresult(PGconn *conn, const char *requete);
 
@@ -22,7 +22,7 @@ int modifierNomDansBDD(PGconn *conn, char idJoueur[64], char nom[64]);
 int modifierCartePrefDansBDD(PGconn *conn, char idJoueur[64], char idCarte[64]);
 int modifierImageProfilDansBDD(PGconn *conn, char idJoueur[64], char idImage[64]);
 int ajouterActionDansBDD(PGconn *conn, char typeAction[20], char data[256], int idBloc, int joueurSource, int joueurCible);
-int ajouterJoueurDansBDD(PGconn *conn, char nomClient[50], char idClient[50], char mdpClient[255], char estBot[5]);
+int ajouterJoueurDansBDD(PGconn *conn, char nomClient[50], char idClient[50], char mdpClient[255], char estBot[6]);
 
 // Fonctions techniques BDD
 void afficheBDD(PGconn *conn);

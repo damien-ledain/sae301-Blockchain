@@ -10,7 +10,7 @@ extern PGconn *conn;
 
 void* handle_client(void* arg);
 void* server_worker(void* arg);
-void* command_listener(void* arg);
+void* command_listener();
 pthread_t creerThread(void* (*fonction)(void*), void* arg);
 
 // Nouvelles fonctions à implémenter

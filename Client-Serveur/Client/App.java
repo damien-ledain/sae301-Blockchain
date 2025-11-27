@@ -17,7 +17,21 @@ public class App {
 
         Serveur client = new Serveur(retourServeur, listDemandeEchange);
 
-        client.seConnecter(false);
+        int rentrerInfoServeur = 0;
+        while(client.connectedToServeur == false){
+            if(rentrerInfoServeur == 1){
+                try {
+                    System.out.print("Adresse IP du serveur : ");
+                    client.host = console.readLine();
+                    System.out.print("Port du serveur : ");
+                    client.port = Integer.parseInt(console.readLine());
+                } catch (IOException e) {
+                    System.out.println("Erreur lecture console : " + e.getMessage());
+                }
+            }
+            
+            client.seConnecter(client.host, client.port, false);
+        }
 
         while(message != null && !message.equalsIgnoreCase("quit")) {
             try {
