@@ -37,6 +37,23 @@ public class App {
             try {
                 message = console.readLine();
 
+            if (message.equalsIgnoreCase("connect serveur")) {
+                try {
+                    System.out.print("Adresse IP du serveur : ");
+                    client.host = console.readLine();
+                    System.out.print("Port du serveur : ");
+                    client.port = Integer.parseInt(console.readLine());
+                } catch (IOException e) {
+                    System.out.println("Erreur lecture console : " + e.getMessage());
+                }
+                client.seConnecter(client.host, client.port, false);
+                continue;
+            }
+            if (message.equalsIgnoreCase("deconnect serveur")) {
+                client.seDeconnecter();
+                continue;
+            }
+
             if (message.equalsIgnoreCase("image")) {
                 System.out.print("Id de l'image à envoyée : ");
                 String idImage = console.readLine();

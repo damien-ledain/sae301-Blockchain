@@ -57,6 +57,7 @@ Carte *getCarteByID(int idCarte);
 void remove_client(int id);
 void verificationBlockchainVide();
 void verificationImagesOriginalesManquantes();
+void verificationCartesOriginalesManquantes();
 void affichageDesCommandesServeur();
 
 #endif

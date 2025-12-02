@@ -13,6 +13,7 @@
 
 // Compilation : gcc Serveur.c Thread.c Blockchain.c BDD.c -o serveur -lcrypto -I/usr/include/postgresql -lpq -pthread
 // Makefile : make run DB_INFO="host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629"
+// host=linserv-info-01.campus.unice.fr dbname=ln406275 user=ln406275 password=ln406275
 
 Client clients[MAX_CLIENTS];
 int nbClients = 0;
@@ -296,6 +297,58 @@ void verificationImagesOriginalesManquantes(){
     PQclear(res);
 }
 
+void envoyerCartesOriginalesManquantes(){
+    char *filename = "carte.sql";
+    FILE *file = fopen(filename, "r");
+    if (!file) {
+        fprintf(stderr, "Erreur : impossible d'ouvrir le fichier %s\n", filename);
+        return;
+    }
+
+    fseek(file, 0, SEEK_END);
+    long filesize = ftell(file);
+    fseek(file, 0, SEEK_SET);
+
+    char *sql = malloc(filesize + 1);
+    if (!sql) {
+        printf("Problème d'allocation pour la requête de carte.sql\n");
+        fclose(file);
+        return;
+    }
+
+    fread(sql, 1, filesize, file);
+    sql[filesize] = '\0';
+    fclose(file);
+
+    PGresult *res = requeteBDDReturnPGresult(conn, sql);
+    free(sql);
+
+    if (PQresultStatus(res) != PGRES_COMMAND_OK) {
+        fprintf(stderr, "Erreur lors de l'exécution du fichier SQL : %s\n", PQerrorMessage(conn));
+        PQclear(res);
+        return;
+    }
+
+    PQclear(res);
+    printf("Insertion des cartes originales effectuée avec succés\n");
+    return;
+}
+
+void verificationCartesOriginalesManquantes() {
+    char *requete = "SELECT id_carte FROM Carte WHERE 1 <= id_carte AND id_carte <= 50;";
+    PGresult *allCarteOriginale = requeteBDDReturnPGresult(conn, requete);
+
+    if(PQntuples(allCarteOriginale) != 50){
+        PQclear(allCarteOriginale);
+        envoyerCartesOriginalesManquantes();
+        return;
+    }
+
+    PQclear(allCarteOriginale);
+    printf("La BDD n'a pas de carte Originale manquante\n");
+    return;
+}
+
 // Commandes //
 void affichageDesCommandesServeur() {
     printf("\n===== Commandes du serveur =====\n");
@@ -311,6 +364,7 @@ void affichageDesCommandesServeur() {
     printf("  check connexion BDD    : Vérifie si la connexion à la base de données est active\n");
     printf("  vide BDD               : Suprime les attributs de Bloc, Action, Carte et Collection\n");
     printf("  ajout image manquante  : Ajoutes les images Originales manquantes de la BDD dans la BDD\n");
+    printf("  ajout carte manquante  : Ajoutes les cartes Originales manquantes de la BDD dans la BDD\n");
 
     printf("================================\n\n");
 }
@@ -360,6 +414,9 @@ int main(int argc, char *argv[]) {
 
         // Vérification d'images Originales manquantes dans la BDD
         verificationImagesOriginalesManquantes();
+
+        // Vérification des cartes Originales manquantes dans la BDD
+        verificationCartesOriginalesManquantes();
     }
 
 

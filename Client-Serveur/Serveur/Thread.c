@@ -725,6 +725,7 @@ int deconnexionClient(int *myId, int client_socket){
 int getFreeIdCarte(int client_socket){
     int freeIdCarte;
 
+    pthread_mutex_lock(&lock);
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT MAX(id_carte) FROM Carte;");
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
@@ -732,6 +733,7 @@ int getFreeIdCarte(int client_socket){
     freeIdCarte = atoi(PQgetvalue(result, 0, 0)); // Récupérer l'id le plus haut
     if(freeIdCarte < 50) freeIdCarte = 50;
     freeIdCarte++; // Utiliser l'id suivant non utilisé
+    pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite et envoie les données du Joueur
     char message[64];
@@ -1013,10 +1015,6 @@ void* handle_client(void* arg) {
     char msg[64];
     snprintf(msg, sizeof(msg), "Ton ID est %d\n", myId);
     send(client_socket, msg, strlen(msg), 0);
-    // Envoie l'ID du client pour qu'il le récupère
-    char message[64];
-    snprintf(message, sizeof(message), "RETURN ID\n%d\n", myId);
-    send(client_socket, message, strlen(message), 0);
 
     char line[1024];
     while (1) {
@@ -1441,6 +1439,9 @@ void* command_listener() {
         else if (strcmp(cmd, "ajout image manquante") == 0) {
             verificationImagesOriginalesManquantes();
         }
+        else if (strcmp(cmd, "ajout carte manquante") == 0) {
+            verificationCartesOriginalesManquantes();
+        }
         else {
             printf("Commande inconnue: %s\n", cmd);
         }
@@ -1452,7 +1453,7 @@ void* command_listener() {
 void affichageDesThreads() {
     printf("\n===== THREADS ACTIFS =====\n");
     printf("Thread principal (main) : %lu\n", (unsigned long)pthread_self());
-    printf("Thread commande         : %lu\n", (unsigned long)command_thread);
+    //printf("Thread commande         : %lu\n", (unsigned long)command_thread);
 
     pthread_mutex_lock(&lock);
     for (int i = 0; i < nbClients; i++) {
