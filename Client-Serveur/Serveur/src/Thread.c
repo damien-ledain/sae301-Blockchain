@@ -362,7 +362,7 @@ int debloquerCarte(int idClient, int client_socket){
     
     return 0;
 }
-int echangerCarte(int idClient, int client_socket){
+int envoyerDemandeEchangerCarte(int idClient, int client_socket){
     // Récupération des données
     char idCarte1[64];
     read_line(client_socket, idCarte1, sizeof(idCarte1));
@@ -377,14 +377,20 @@ int echangerCarte(int idClient, int client_socket){
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
         printf("Le client %s distant n'est plus connecté\n", idClient2);
+        char clientDeconnecte[] = "RESULTAT ECHANGER_CARTE\nfalse\nfalse\ntrue\n";
+        send(client_socket, clientDeconnecte, strlen(clientDeconnecte), 0);
         return -1;
     }
-    
-    //--- Logique de l'échange (demande d'échange, le client distant accepte ou refuse)
+
     // Envoie de la demande au client 2
-    char demande[256];
-    snprintf(demande, sizeof(demande), "DEMANDE ECHANGER_CARTE\n%s\n", idClient1);
-    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, demande, strlen(demande), 0);
+    char message[256];
+    snprintf(message, sizeof(message), "DEMANDE ECHANGER_CARTE\n%s\n", idClient1);
+    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
+    
+    return 0;
+}
+/*
+//--- Logique de l'échange (demande d'échange, le client distant accepte ou refuse)
 
     //return -1;
 
@@ -452,7 +458,7 @@ int echangerCarte(int idClient, int client_socket){
     send(client_socket, message, strlen(message), 0);
     
     return 0;
-}
+*/
 int supprimerCarte(int idClient, int client_socket){
     // Récupération des données
     char idCarte[64];
@@ -977,23 +983,6 @@ int recupererActionClient(int client_socket){
     return 0;
 }
 
-int reponseDemandeEchangeCarte(int idClient, int client_socket){
-    // Récupération des données
-    char idClient2[64];
-    read_line(client_socket, idClient2, sizeof(idClient2));
-    char reponseDemande[64];
-    read_line(client_socket, reponseDemande, sizeof(reponseDemande));
-
-    char idClient1[64];
-    snprintf(idClient1, sizeof(idClient1), "%d", idClient);
-
-    // Prévient le client de la réussite
-    //char message[64];
-    //snprintf(message, sizeof(message), "REPONSE_DEMANDE_ECHANGER_CARTE\n%s\n%s", reponseDemande, idCarte1, idClient2, idCarte2);
-    //send(client_socket, message, strlen(message), 0);
-    
-    return 0;
-}
 
 // ========== THREAD CLIENT ==========
 
@@ -1125,28 +1114,14 @@ void* handle_client(void* arg) {
             }
             continue; // retour au début de la boucle
         }
-        // Récupération arguments Echanger Carte
-        if (strcmp(line, "ECHANGER_CARTE") == 0) {
-            printf("Commande ECHANGER_CARTE détectée\n");
+        /// Echanger Carte ///
+        if (strcmp(line, "DEMANDE ECHANGER_CARTE") == 0) {
+            printf("Commande DEMANDE ECHANGER_CARTE détectée\n");
             
-            int result = echangerCarte(myId, client_socket);
-            if(result < 0) {
-                printf("Echange de carte annulé\n");
-                char message[256];
-                if(result == -1){
-                    snprintf(message, sizeof(message),
-                            "ERREUR ECHANGER_CARTE\nErreur lors de l'échange\n");
-                }
-                if(result == -2){
-                    snprintf(message, sizeof(message),
-                            "REFUSER ECHANGER_CARTE\nLe client distant a refuser l'échange\n");
-                }
-                
-                send(client_socket, message, strlen(message), 0);
-                continue;
-            }
+            envoyerDemandeEchangerCarte(myId, client_socket);
             continue; // retour au début de la boucle
         }
+        /// Fin Echanger Carte ///
         // Récupération arguments Supprimer Carte
         if (strcmp(line, "SUPPRIMER_CARTE") == 0) {
             printf("Commande SUPPRIMER_CARTE détectée\n");
@@ -1324,18 +1299,6 @@ void* handle_client(void* arg) {
             if (recupererActionClient(client_socket) < 0) {
                 printf("Erreur lors de la récupération des actions du client\n");
                 char message[] = "ERREUR RECUP_ACTION_CLIENT\n0\n";
-                send(client_socket, message, strlen(message), 0);
-                continue;
-            }
-            continue; // retour au début de la boucle
-        }
-
-        if (strcmp(line, "REPONSE_DEMANDE_ECHANGE") == 0) {
-            printf("Commande REPONSE_DEMANDE_ECHANGE détectée\n");
-            
-            if (reponseDemandeEchangeCarte(myId ,client_socket) < 0) {
-                printf("Erreur lors de la réponse de la demande d'échange\n");
-                char message[] = "ERREUR REPONSE_DEMANDE_ECHANGE\n";
                 send(client_socket, message, strlen(message), 0);
                 continue;
             }

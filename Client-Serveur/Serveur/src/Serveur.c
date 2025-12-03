@@ -172,11 +172,19 @@ int verificationConnexion(struct sockaddr_in address, int addrlen) {
 
 void remove_client(int id) {
     pthread_mutex_lock(&lock);
+    char deconnexionClient[256];
+    snprintf(deconnexionClient, sizeof(deconnexionClient), "DECONNEXION_CLIENT_DISTANT\n%d\n", id);
     for (int i = 0; i < nbClients; i++) {
+        // Envoie à tous les clients la déconnexion de celui-ci
+        send(clients[i].socketClient, deconnexionClient, strlen(deconnexionClient), 0);
+
         if (clients[i].idClient == id) {
             clients[i] = clients[nbClients - 1];
+            if(i < nbClients-1){
+                // Envoie la deconnexion à celui qui vient d'être remplacer
+                send(clients[i].socketClient, deconnexionClient, strlen(deconnexionClient), 0);
+            }
             nbClients--;
-            break;
         }
     }
     pthread_mutex_unlock(&lock);
@@ -246,7 +254,7 @@ void traiterImageLocal(PGconn *conn, int idImage, const char *fileName, FILE *im
 }
 
 void envoyerImagesOriginalesManquantes(int idImageOriginaleManquante){
-    char dossierPath[] = "images_cartes/";
+    char dossierPath[] = "data/images_cartes/";
     char fileName[256];
     char imagePath[512];
     char idImageStr[16];  // pour stocker la partie numérique
@@ -258,7 +266,6 @@ void envoyerImagesOriginalesManquantes(int idImageOriginaleManquante){
     FILE *img = fopen(imagePath, "rb");
     if (!img) {
         perror("Erreur ouverture image");
-        fclose(img);
         return;
     }
 
@@ -298,7 +305,7 @@ void verificationImagesOriginalesManquantes(){
 }
 
 void envoyerCartesOriginalesManquantes(){
-    char *filename = "carte.sql";
+    char *filename = "scripts/carte.sql";
     FILE *file = fopen(filename, "r");
     if (!file) {
         fprintf(stderr, "Erreur : impossible d'ouvrir le fichier %s\n", filename);

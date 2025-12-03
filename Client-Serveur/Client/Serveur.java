@@ -36,7 +36,7 @@ public class Serveur {
     private volatile String argumentServeur = "";
 
     // Instance du programme principal
-    //private App client = new App();
+    private App client = new App();
     
     // Constructeur
     public Serveur(RetourServeur retourServeur, ArrayList<DemandeEchange> listDemandeEchange) {
@@ -214,11 +214,23 @@ public class Serveur {
         String[] args = {idCarte};
         envoyerCommandeArguments(cmd, args);
     }
-    public void echangerCarte(String idCarte1, String idClient2, String idCarte2){
-        String cmd = "ECHANGER_CARTE";
+    /// Echanger Carte ///
+    public void envoyerDemandeEchangerCarte(String idCarte1, String idClient2, String idCarte2){
+        String cmd = "DEMANDE ECHANGER_CARTE";
         String[] args = {idCarte1, idClient2, idCarte2};
         envoyerCommandeArguments(cmd, args);
     }
+    private void recevoirDemandeEchangerCarte(){
+        
+    }
+    private void recevoirResultatEchangerCarte(){
+        boolean echangeAccepte = Boolean.parseBoolean(getArgServ());
+        boolean erreurCarteInexistante = Boolean.parseBoolean(getArgServ());
+        boolean clientDeconnecte = Boolean.parseBoolean(getArgServ());
+
+        client.resultatEchange(echangeAccepte, erreurCarteInexistante, clientDeconnecte);
+    }
+    /// Fin Echanger Carte ///
     public void supprimerCarte(String idCarte){
         String cmd = "SUPPRIMER_CARTE";
         String[] args = {idCarte};
@@ -480,12 +492,6 @@ public class Serveur {
         }
     }
 
-    public void reponseDemandeEchange(String idClientDistant, String reponseDemande){
-        String cmd = "REPONSE_DEMANDE_ECHANGE";
-        String[] args = {idClientDistant, reponseDemande};
-        envoyerCommandeArguments(cmd, args);
-    }
-
 
     public void autreCommande(String message){
         String cmd = message;
@@ -559,27 +565,20 @@ public class Serveur {
                     retourServeur.message = "Carte non débloquée";
                     continue;
                 }
+                /// Echanger Carte ///
                 if (response.equalsIgnoreCase("DEMANDE ECHANGER_CARTE")) {
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Demande d'un echange de carte";
                     recevoirDemandeEchangerCarte();
                     continue;
                 }
-                if (response.equalsIgnoreCase("ACCEPTER ECHANGER_CARTE")) {
+                if (response.equalsIgnoreCase("RESULTAT ECHANGER_CARTE")) {
                     retourServeur.typeMessage = response;
-                    retourServeur.message = readLine();
+                    retourServeur.message = "Résultat d'un echange de carte";
+                    recevoirResultatEchangerCarte();
                     continue;
                 }
-                if (response.equalsIgnoreCase("REFUSER ECHANGER_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = readLine();
-                    continue;
-                }
-                if (response.equalsIgnoreCase("ERREUR ECHANGER_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = readLine();
-                    continue;
-                }
+                /// Echanger Carte ///
                 if (response.equalsIgnoreCase("OK SUPPRIMER_CARTE")) {
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Carte supprimée";
@@ -675,6 +674,14 @@ public class Serveur {
                 if (response.equalsIgnoreCase("ERREUR DECONNEXION_CLIENT")) {
                     retourServeur.typeMessage = response;
                     retourServeur.message = "Deconnexion non réussie du client";
+                    continue;
+                }
+                if (response.equalsIgnoreCase("DECONNEXION_CLIENT_DISTANT")) {
+                    // Quand un client distant se déconnecte
+                    client.enAttenteJoueurQuiSeDeconnecte(Integer.parseInt(readLine()));
+                    
+                    retourServeur.typeMessage = response;
+                    retourServeur.message = "Deconnexion d'un client distant";
                     continue;
                 }
 
@@ -1011,14 +1018,6 @@ public class Serveur {
         } catch (IOException e) {
             System.out.println("Erreur lors de la réception de l'image : " + e.getMessage());
         }
-    }
-
-
-    private void recevoirDemandeEchangerCarte() throws IOException{
-        DemandeEchange demandeEchange = new DemandeEchange();
-        demandeEchange.idClientDistant = readLine();
-
-        listDemandeEchange.add(demandeEchange);
     }
 }
 

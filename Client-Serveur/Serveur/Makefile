@@ -1,3 +1,11 @@
+#make           # Compile le serveur
+#make tests     # Compile tous les tests
+#make run       # Lance le serveur
+#make run-test-bdd          # Lance le test BDD
+#make run-test-blockchain   # Lance le test Blockchain
+#make clean     # Nettoie tout
+#make re        # Recompile depuis zéro
+
 # --- CONFIGURATION ---
 NAME = serveur
 CC = gcc

@@ -8,6 +8,12 @@ public class App {
     public void salut(){
         System.out.println("Salut de App !");
     }
+    public void ajouterDansListeEchange(Client c, int carteDemandee, int carteClient2){}
+    public void resultatEchange(boolean echangeAccepte, boolean erreurCarteInexistante, boolean clientDeconnecte){}
+    public void enAttenteJoueurQuiSeDeconnecte(int idClient2){}
+    public void supprimerDansListeEchange(int idClient){}
+    public void toujoursEnAttenteJoueur(int idClient){}
+    public void client2ConsulteEchange(){}
     public static void main(String[] args) {
         BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
         String message = "";
@@ -122,17 +128,6 @@ public class App {
                 String idCarte = console.readLine();
 
                 client.debloquerCarte(idCarte);
-                continue;
-            }
-            if (message.equalsIgnoreCase("echanger")) {
-                System.out.print("Id Carte donné : ");
-                String idCarte1 = console.readLine();
-                System.out.print("Id client distant : ");
-                String idClient2 = console.readLine();
-                System.out.print("Id Carte à recevoir : ");
-                String idCarte2 = console.readLine();
-
-                client.echangerCarte(idCarte1, idClient2, idCarte2);
                 continue;
             }
             if (message.equalsIgnoreCase("supprimer")) {
@@ -274,22 +269,6 @@ public class App {
                 }
                 System.out.println("}");
                 System.out.print("> ");
-                continue;
-            }
-
-            if (message.equalsIgnoreCase("check demande echange")) {
-                for(int i = 0; i < listDemandeEchange.size(); i++){
-                    System.out.println("Demande : " + listDemandeEchange.get(i).idClientDistant);
-                }
-                System.out.print("> ");
-                continue;
-            }
-            if (message.equalsIgnoreCase("reponse demande echange")) {
-                System.out.print("Répondre à la demande du Client : ");
-                String idClientDistant = console.readLine();
-                System.out.print("Réponse (ACCEPTE / REFUSE) : ");
-                String reponseDemande = console.readLine();
-                client.reponseDemandeEchange(idClientDistant, reponseDemande);
                 continue;
             }
 
