@@ -1,32 +1,89 @@
-# --- VARIABLES ---
+# --- CONFIGURATION ---
 NAME = serveur
 CC = gcc
-SRCS = Serveur.c Thread.c Blockchain.c BDD.c
-OBJS = $(SRCS:.c=.o)
-CFLAGS = -I/usr/include/postgresql -pthread -Wall -Wextra
+BUILD_DIR = build
+BIN_DIR = $(BUILD_DIR)/bin
+OBJ_DIR = $(BUILD_DIR)/obj
+
+# Chemins sources
+SRC_DIR = src
+INC_DIR = include
+TEST_DIR = tests
+
+# Fichiers
+SRCS = $(SRC_DIR)/Serveur.c $(SRC_DIR)/Thread.c $(SRC_DIR)/Blockchain.c $(SRC_DIR)/BDD.c
+OBJS = $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
+
+# Tests
+TEST_BDD_SRC = $(TEST_DIR)/testBDD.c
+TEST_BDD_OBJ = $(OBJ_DIR)/testBDD.o
+TEST_BDD_BIN = $(BIN_DIR)/testBDD
+
+TEST_BLOCKCHAIN_SRC = $(TEST_DIR)/testBlockchain.c
+TEST_BLOCKCHAIN_OBJ = $(OBJ_DIR)/testBlockchain.o
+TEST_BLOCKCHAIN_BIN = $(BIN_DIR)/testBlockchain
+
+# Flags de compilation
+PG_CFLAGS = $(shell pg_config --includedir)
+CFLAGS = -I$(INC_DIR) -I$(PG_CFLAGS) -pthread -Wall -Wextra
 LIBS = -lcrypto -lpq -pthread
 
-# Valeur PAR DÉFAUT (si tu ne précises rien)
+# Base de données
 DB_INFO = "host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629"
 
-# --- RÈGLES ---
+# --- RÈGLES PRINCIPALES ---
+all: $(BIN_DIR)/$(NAME)
 
-all: $(NAME)
+# Compilation du serveur principal
+$(BIN_DIR)/$(NAME): $(OBJS) | $(BIN_DIR)
+	$(CC) $(OBJS) -o $@ $(LIBS)
+	@echo "✓ Serveur compilé : $@"
 
-$(NAME): $(OBJS)
-	$(CC) $(OBJS) -o $(NAME) $(LIBS)
+# Compilation des fichiers objets
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "✓ Compilé : $<"
 
-%.o: %.c
+# Compilation des tests
+$(TEST_BDD_OBJ): $(TEST_BDD_SRC) | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# C'est ici que la magie opère : on utilise la variable $(DB_INFO)
+$(TEST_BDD_BIN): $(TEST_BDD_OBJ) $(OBJ_DIR)/BDD.o | $(BIN_DIR)
+	$(CC) $^ -o $@ $(LIBS)
+	@echo "✓ Test BDD compilé : $@"
+
+$(TEST_BLOCKCHAIN_OBJ): $(TEST_BLOCKCHAIN_SRC) | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(TEST_BLOCKCHAIN_BIN): $(TEST_BLOCKCHAIN_OBJ) $(OBJ_DIR)/Blockchain.o | $(BIN_DIR)
+	$(CC) $^ -o $@ $(LIBS)
+	@echo "✓ Test Blockchain compilé : $@"
+
+# Compilation de tous les tests
+tests: $(TEST_BDD_BIN) $(TEST_BLOCKCHAIN_BIN)
+
+# --- CRÉATION DES DOSSIERS ---
+$(BIN_DIR):
+	@mkdir -p $(BIN_DIR)
+
+$(OBJ_DIR):
+	@mkdir -p $(OBJ_DIR)
+
+# --- EXÉCUTION ---
 run: all
-	./$(NAME) $(DB_INFO)
+	./$(BIN_DIR)/$(NAME) $(DB_INFO)
 
+run-test-bdd: $(TEST_BDD_BIN)
+	./$(TEST_BDD_BIN) $(DB_INFO)
+
+run-test-blockchain: $(TEST_BLOCKCHAIN_BIN)
+	./$(TEST_BLOCKCHAIN_BIN)
+
+# --- NETTOYAGE ---
 clean:
-	rm -f $(OBJS)
+	rm -rf $(BUILD_DIR)
+	@echo "✓ Nettoyage effectué"
 
-fclean: clean
-	rm -f $(NAME)
+re: clean all
 
-re: fclean all
+.PHONY: all tests run run-test-bdd run-test-blockchain clean re
