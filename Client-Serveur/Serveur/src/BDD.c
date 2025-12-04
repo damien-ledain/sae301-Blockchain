@@ -299,7 +299,7 @@ int checkConnection(PGconn *conn) {
 
 int viderBDD(PGconn *conn){
     char requete[256];
-    snprintf(requete, sizeof(requete), "DELETE FROM MainJoueur; DELETE FROM Carte; DELETE FROM Action; DELETE FROM Bloc;");
+    snprintf(requete, sizeof(requete), "DELETE FROM MainJoueur; DELETE FROM Carte; DELETE FROM Image; DELETE FROM Action; DELETE FROM Bloc;");
 
     if(requeteBDD(conn, requete) < 0){
         printf("Erreur dans les suppressions des lignes de la BDD\n");

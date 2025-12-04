@@ -23,7 +23,6 @@ public class Serveur {
     private String cheminImagesPersonnalisees;
     
     private RetourServeur retourServeur; // Message des retours du serveur pour le programme principal
-    private ArrayList<DemandeEchange> listDemandeEchange; // Liste de toutes les demandes d'Echange que reçoit le client
 
     // Communication socket
     private Socket socket;
@@ -39,9 +38,8 @@ public class Serveur {
     private App client = new App();
     
     // Constructeur
-    public Serveur(RetourServeur retourServeur, ArrayList<DemandeEchange> listDemandeEchange) {
+    public Serveur(RetourServeur retourServeur) {
         this.retourServeur = retourServeur;
-        this.listDemandeEchange = listDemandeEchange;
     }
 
     // --- Méthode public utilisait par le programme principal ---
@@ -221,7 +219,51 @@ public class Serveur {
         envoyerCommandeArguments(cmd, args);
     }
     private void recevoirDemandeEchangerCarte(){
-        
+        int idClientDistant = Integer.parseInt(getArgServ());
+        int idCarteDonnee = Integer.parseInt(getArgServ());
+        int idCarteDemandee = Integer.parseInt(getArgServ());
+
+        client.ajouterDansListeEchange(idClientDistant, idCarteDemandee, idCarteDonnee);
+    }
+    public void envoyerAnnulerDemandeEchangerCarte(String idClient2){
+        String cmd = "ANNULER DEMANDE ECHANGER_CARTE";
+        String[] args = {idClient2};
+        envoyerCommandeArguments(cmd, args);
+    }
+    private void recevoirAnnulerDemandeEchangerCarte(){
+        int idClientDistant = Integer.parseInt(getArgServ());
+
+        client.supprimerDansListeEchange(idClientDistant);
+    }
+    public boolean envoyerDemandeSiClientEnAttenteEchangerCarte(String idClient2){
+        String cmd = "DEMANDE CLIENT_EN_ATTENTE ECHANGER_CARTE";
+        String[] args = {idClient2};
+        envoyerCommandeArguments(cmd, args);
+
+        boolean reponse = Boolean.parseBoolean(getArgServ());
+        return reponse;
+    }
+    private void reponseSiClientEnAttenteEchangerCarte(){
+        String idClientDistant = getArgServ();
+
+        String reponse = "" + client.toujoursEnAttenteJoueur(Integer.parseInt(idClientDistant));
+
+        String cmd = "REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE";
+        String[] args = {idClientDistant, reponse};
+        envoyerCommandeArguments(cmd, args);
+    }
+    public void envoyerConsulteEchangerCarte(String idClient2){
+        String cmd = "CONSULTE ECHANGER_CARTE";
+        String[] args = {idClient2};
+        envoyerCommandeArguments(cmd, args);
+    }
+    private void recevoirConsulteEchangerCarte(){
+        client.client2ConsulteEchange();
+    }
+    public void reponseEchangerCarte(String idCarte1, String idClient2, String idCarte2, String isEchangeAccepted, String isSurCarteInexistante){
+        String cmd = "REPONSE ECHANGER_CARTE";
+        String[] args = {idCarte1, idClient2, idCarte2, isEchangeAccepted, isSurCarteInexistante};
+        envoyerCommandeArguments(cmd, args);
     }
     private void recevoirResultatEchangerCarte(){
         boolean echangeAccepte = Boolean.parseBoolean(getArgServ());
@@ -514,276 +556,137 @@ public class Serveur {
                     throw new IOException("Flux fermé"); // On traite ça comme une déconnexion
                 }
 
-                if (response.equalsIgnoreCase("RETURN ID")) {
+                else if (response.equalsIgnoreCase("RETURN ID")) {
                     setArgServ(readLine());
-                    continue;
                 }
 
-                if (response.equalsIgnoreCase("RETURN ID IMAGE")) {
+                else if (response.equalsIgnoreCase("RETURN ID IMAGE")) {
                     recupererImagesManquantes();
                     System.out.print("> ");
-                    continue;
                 }
 
-                if (response.equalsIgnoreCase("RECUP IMAGE ORIGINALE")) {
+                else if (response.equalsIgnoreCase("RECUP IMAGE ORIGINALE")) {
                     recevoirImage(true);
                     System.out.print("> ");
-                    continue;
                 }
-                if (response.equalsIgnoreCase("RECUP IMAGE PERSONNALISEE")) {
+                else if (response.equalsIgnoreCase("RECUP IMAGE PERSONNALISEE")) {
                     recevoirImage(false);
                     System.out.print("> ");
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK CREER_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte créée";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("ERREUR CREER_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte non créée";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK COMBATTRE_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Combat terminé";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("ERREUR COMBATTRE_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Le combat a rencontré une erreur";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK DEBLOQUER_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte débloquée";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("ERREUR DEBLOQUER_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte non débloquée";
-                    continue;
                 }
                 /// Echanger Carte ///
-                if (response.equalsIgnoreCase("DEMANDE ECHANGER_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Demande d'un echange de carte";
+                else if (response.equalsIgnoreCase("DEMANDE ECHANGER_CARTE")) {
                     recevoirDemandeEchangerCarte();
-                    continue;
+                    for(int i = 0; i < 3; i++){
+                        setArgServ(readLine());
+                    }
                 }
-                if (response.equalsIgnoreCase("RESULTAT ECHANGER_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Résultat d'un echange de carte";
+                else if (response.equalsIgnoreCase("ANNULER DEMANDE ECHANGER_CARTE")) {
+                    recevoirAnnulerDemandeEchangerCarte();
+                    setArgServ(readLine());
+                }
+                else if (response.equalsIgnoreCase("DEMANDE CLIENT_EN_ATTENTE ECHANGER_CARTE")) {
+                    reponseSiClientEnAttenteEchangerCarte();
+                    setArgServ(readLine());
+                }
+                else if (response.equalsIgnoreCase("REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE")) {
+                    setArgServ(readLine());
+                }
+                else if (response.equalsIgnoreCase("CONSULTE ECHANGER_CARTE")) {
+                    recevoirConsulteEchangerCarte();
+                }
+                else if (response.equalsIgnoreCase("RESULTAT ECHANGER_CARTE")) {
                     recevoirResultatEchangerCarte();
-                    continue;
                 }
-                /// Echanger Carte ///
-                if (response.equalsIgnoreCase("OK SUPPRIMER_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte supprimée";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("ERREUR SUPPRIMER_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte non supprimée";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK AJOUTER_MAIN")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte ajoutée à la main";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("ERREUR AJOUTER_MAIN")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte non ajoutée à la main";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK RETIRER_MAIN")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte retirée de la main";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("ERREUR RETIRER_MAIN")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte non retirée de la main";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK INSCRIPTION_CLIENT")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Inscription réussie du client";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("ERREUR INSCRIPTION_CLIENT")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = readLine();
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK NOM_CLIENT")) {
+                /// Fin Echanger Carte ///
+                else if (response.equalsIgnoreCase("OK NOM_CLIENT")) {
                     setArgServ(readLine());
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Nom du client modifiée";
-                    continue;
                 }
-                if (response.equalsIgnoreCase("ERREUR NOM_CLIENT")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Problème modification Nom du client";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK CARTE_PREF")) {
+                else if (response.equalsIgnoreCase("OK CARTE_PREF")) {
                     setArgServ(readLine());
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte pref du client modifiée";
-                    continue;
                 }
-                if (response.equalsIgnoreCase("ERREUR CARTE_PREF")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Problème modification Carte Pref du client";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK IMAGE_PROFIL")) {
+                else if (response.equalsIgnoreCase("OK IMAGE_PROFIL")) {
                     setArgServ(readLine());
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Image profil du client modifiée";
-                    continue;
                 }
-                if (response.equalsIgnoreCase("ERREUR IMAGE_PROFIL")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Problème modification Image profil du client";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK CONNEXION_CLIENT")) {
+                else if (response.equalsIgnoreCase("OK CONNEXION_CLIENT")) {
                     for(int i = 0; i < 8; i++){
                         setArgServ(readLine());
                     }
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Connexion réussie du client";
-                    continue;
                 }
-                if (response.equalsIgnoreCase("ERREUR CONNEXION_CLIENT")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Connexion non réussie du client";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("OK DECONNEXION_CLIENT")) {
+                else if (response.equalsIgnoreCase("OK DECONNEXION_CLIENT")) {
                     setArgServ(readLine());
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Deconnexion réussie du client";
-                    continue;
                 }
-                if (response.equalsIgnoreCase("ERREUR DECONNEXION_CLIENT")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Deconnexion non réussie du client";
-                    continue;
-                }
-                if (response.equalsIgnoreCase("DECONNEXION_CLIENT_DISTANT")) {
+                else if (response.equalsIgnoreCase("DECONNEXION_CLIENT_DISTANT")) {
                     // Quand un client distant se déconnecte
                     client.enAttenteJoueurQuiSeDeconnecte(Integer.parseInt(readLine()));
-                    
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Deconnexion d'un client distant";
-                    continue;
                 }
 
-                if (response.equalsIgnoreCase("RETURN GET_FREE_ID_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Free id Carte reçu";
+                else if (response.equalsIgnoreCase("RETURN GET_FREE_ID_CARTE")) {
                     setArgServ(readLine());
-                    continue;
                 }
-                if (response.equalsIgnoreCase("ERREUR GET_FREE_ID_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Erreur Free id Carte";
+                else if (response.equalsIgnoreCase("ERREUR GET_FREE_ID_CARTE")) {
                     setArgServ(readLine());
-                    continue;
                 }
-                if (response.equalsIgnoreCase("RETURN GET_CLIENT")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Client reçu";
+                else if (response.equalsIgnoreCase("RETURN GET_CLIENT")) {
                     for(int i = 0; i < 5; i++){
                         setArgServ(readLine());
                     }
-                    continue;
                 }
-                if (response.equalsIgnoreCase("ERREUR GET_CLIENT")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Erreur Client";
+                else if (response.equalsIgnoreCase("ERREUR GET_CLIENT")) {
                     for(int i = 0; i < 5; i++){
                         setArgServ("0");
                     }
-                    continue;
                 }
-                if (response.equalsIgnoreCase("RETURN GET_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Carte reçu";
+                else if (response.equalsIgnoreCase("RETURN GET_CARTE")) {
                     for(int i = 0; i < 7; i++){
                         setArgServ(readLine());
                     }
-                    continue;
                 }
-                if (response.equalsIgnoreCase("ERREUR GET_CARTE")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Erreur Carte";
+                else if (response.equalsIgnoreCase("ERREUR GET_CARTE")) {
                     for(int i = 0; i < 7; i++){
                         setArgServ("0");
                     }
-                    continue;
                 }
-                if (response.equalsIgnoreCase("RETURN GET_ID_ACTIVE_CLIENT")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Id Active Client reçu";
+                else if (response.equalsIgnoreCase("RETURN GET_ID_ACTIVE_CLIENT")) {
                     String nbrIdActiveClient = readLine();
                     setArgServ(nbrIdActiveClient);
                     for(int i = 0; i < Integer.parseInt(nbrIdActiveClient); i++){
                         setArgServ(readLine());
                     }
-                    continue;
                 }
-                if (response.equalsIgnoreCase("RETURN GET_ID_MAIN_CLIENT")) {
-                    retourServeur.typeMessage = response;
-                    retourServeur.message = "Id Main Client reçu";
+                else if (response.equalsIgnoreCase("RETURN GET_ID_MAIN_CLIENT")) {
                     String nbrIdCarteDansMain = readLine();
                     setArgServ(nbrIdCarteDansMain);
                     for(int i = 0; i < Integer.parseInt(nbrIdCarteDansMain); i++){
                         setArgServ(readLine());
                     }
-                    continue;
                 }
-                if (response.equalsIgnoreCase("RETURN NBR_ACTION_CLIENT")) {
+                else if (response.equalsIgnoreCase("RETURN NBR_ACTION_CLIENT")) {
                     setArgServ(readLine());
-                    continue;
                 }
-                if (response.equalsIgnoreCase("RETURN ACTION")) {
+                else if (response.equalsIgnoreCase("RETURN ACTION")) {
                     String typeAction = readLine();
                     // Pour chaque action
                     setArgServ(typeAction); // Envoie le type de l'action
                     setArgServ(readLine()); // Envoie le timestamp
                     if(typeAction.equals("CREER_CARTE") || typeAction.equals("DEBLOQUER_CARTE") || typeAction.equals("SUPPRIMER_CARTE")){
-                        setArgServ(readLine()); // Nom Carte
-                        setArgServ(readLine()); // Id Carte
+                        for(int i = 0; i < 2; i++){
+                            setArgServ(readLine());
+                        }
                     }
                     if(typeAction.equals("COMBATTRE_CARTE")){
-                        setArgServ(readLine()); // Est client gagnant
-                        setArgServ(readLine()); // idClient2
-                        setArgServ(readLine()); // nomClient2
-                        setArgServ(readLine()); // idCarteVolee
-                        setArgServ(readLine()); // nomCarteVolee
+                        for(int i = 0; i < 5; i++){
+                            setArgServ(readLine());
+                        }
                     }
                     if(typeAction.equals("ECHANGER_CARTE")){
-                        setArgServ(readLine()); // idClient2
-                        setArgServ(readLine()); // nomClient2
-                        setArgServ(readLine()); // idCarteEchangee
-                        setArgServ(readLine()); // nomCarteEchangee
-                        setArgServ(readLine()); // idCarteRecu
-                        setArgServ(readLine()); // nomCarteRecu
+                        for(int i = 0; i < 6; i++){
+                            setArgServ(readLine());
+                        }
                     }
-                    continue;
                 }
                 
-
-                System.out.println("\n[Serveur] " + response);
-                System.out.print("> ");
-                
+                // Affiche la réponse du serveur
+                retourServeur.typeMessage = response;
 
                 if (response.contains("Connexion refusée")) {
                     seDeconnecter();
@@ -831,7 +734,7 @@ public class Serveur {
             // Affichage test du retour serveur
             // Si le serveur à fait un retour
             if(!retourServeur.typeMessage.equals("") || !retourServeur.message.equals("")){
-                System.out.println(retourServeur.typeMessage + " : " + retourServeur.message);
+                System.out.println("[Serveur] " + retourServeur.typeMessage + " : " + retourServeur.message);
                 retourServeur.typeMessage = "";
                 retourServeur.message = "";
                 System.out.print("> ");

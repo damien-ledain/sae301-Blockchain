@@ -8,20 +8,19 @@ public class App {
     public void salut(){
         System.out.println("Salut de App !");
     }
-    public void ajouterDansListeEchange(Client c, int carteDemandee, int carteClient2){}
+    public void ajouterDansListeEchange(int idClient, int carteDemandee, int carteClient2){}
     public void resultatEchange(boolean echangeAccepte, boolean erreurCarteInexistante, boolean clientDeconnecte){}
     public void enAttenteJoueurQuiSeDeconnecte(int idClient2){}
     public void supprimerDansListeEchange(int idClient){}
-    public void toujoursEnAttenteJoueur(int idClient){}
+    public boolean toujoursEnAttenteJoueur(int idClient){return true;}
     public void client2ConsulteEchange(){}
     public static void main(String[] args) {
         BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
         String message = "";
 
         RetourServeur retourServeur = new RetourServeur();
-        ArrayList<DemandeEchange> listDemandeEchange = new ArrayList<DemandeEchange>();
 
-        Serveur client = new Serveur(retourServeur, listDemandeEchange);
+        Serveur client = new Serveur(retourServeur);
 
         int rentrerInfoServeur = 0;
         while(client.connectedToServeur == false){
