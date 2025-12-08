@@ -4,6 +4,7 @@
 
 #include <pthread.h>
 #include <arpa/inet.h>
+#include <libpq-fe.h>
 
 #include "Blockchain.h"
 
@@ -30,8 +31,10 @@ extern int nbBots;
 extern pthread_mutex_t lock;
 extern int server_fd;
 extern Blockchain* bc;
-extern pthread_t creer_bloc_thread;
+// Threads
 extern pthread_t command_thread;
+// BDD
+extern PGconn *conn;
 extern char *info_bdd;
 
 // Fonctions accessibles ailleurs

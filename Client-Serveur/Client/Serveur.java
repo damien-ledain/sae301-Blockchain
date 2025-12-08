@@ -534,6 +534,28 @@ public class Serveur {
         }
     }
 
+    public ArrayList<Client> getFreeBot(){
+        String cmd = "GET_ID_FREE_BOT";
+        String[] args = {};
+        envoyerCommandeArguments(cmd, args);
+
+        int nbrFreeBot = Integer.parseInt(getArgServ());
+        String[] listIdFreeBot = new String[nbrFreeBot];
+        for(int i = 0; i < nbrFreeBot; i++){
+            listIdFreeBot[i] = getArgServ();
+        }
+
+        // Récupération de leurs infos
+        ArrayList<Client> listFreeBot = new ArrayList<Client>();
+        for(int i = 0; i<nbrFreeBot; i++){
+            Client newClient = getClient(listIdFreeBot[i]);
+            listFreeBot.add(newClient);
+        }
+
+        return listFreeBot;
+    }
+    
+
 
     public void autreCommande(String message){
         String cmd = message;
@@ -687,6 +709,13 @@ public class Serveur {
                         for(int i = 0; i < 6; i++){
                             setArgServ(readLine());
                         }
+                    }
+                }
+                else if (response.equalsIgnoreCase("RETURN GET_ID_FREE_BOT")) {
+                    String nbrIdFreeBot = readLine();
+                    setArgServ(nbrIdFreeBot);
+                    for(int i = 0; i < Integer.parseInt(nbrIdFreeBot); i++){
+                        setArgServ(readLine());
                     }
                 }
                 

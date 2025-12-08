@@ -22,8 +22,8 @@ int nbBots = 0;
 pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 int server_fd;
 Blockchain* bc;
-pthread_t creer_bloc_thread;
 pthread_t command_thread;
+PGconn *conn;
 char *info_bdd;
 
 // ========== GESTION CLIENTS ==========
@@ -332,18 +332,6 @@ void verificationTablesManquantes() {
     printf("La BDD n'a pas de tables manquantes\n");
     return;
 }
-
-/*SELECT table_name 
-FROM information_schema.tables 
-WHERE table_schema = 'public' 
-  AND table_name IN ('image', 'carte', 'joueur', 'bloc', 'action', 'mainjoueur');
-*/
-
-/*INSERT INTO joueur (id_joueur, nom, id_user, mot_de_passe, est_bot, idcartepref, idimageprofil)
-VALUES 
-    (20, 'Rougiflan', 'id', 'mdp', false, 2, 17),
-    (21, 'Admin', 'admin', 'admin', false, 0, 0);
-*/
 
 // Commandes //
 void affichageDesCommandesServeur() {

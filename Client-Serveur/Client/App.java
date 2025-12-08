@@ -271,6 +271,15 @@ public class App {
                 continue;
             }
 
+            if (message.equalsIgnoreCase("get free bot")) {
+                ArrayList<Client> listFreeBot = client.getFreeBot();
+                for(int i = 0; i<listFreeBot.size(); i++){
+                    System.out.println("ID " + i + " : " + listFreeBot.get(i).idJoueur);
+                }
+                System.out.print("> ");
+                continue;
+            }
+
             // Autre commande et message
             if(!message.equalsIgnoreCase("quit")){
                 client.autreCommande(message);
