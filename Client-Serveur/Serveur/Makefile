@@ -19,7 +19,19 @@ INC_DIR = include
 TEST_DIR = tests
 
 # Fichiers
-SRCS = $(SRC_DIR)/Serveur.c $(SRC_DIR)/Thread.c $(SRC_DIR)/Blockchain.c $(SRC_DIR)/BDD.c
+SRCS = $(SRC_DIR)/Serveur.c \
+       $(SRC_DIR)/Thread.c \
+       $(SRC_DIR)/Blockchain.c \
+       $(SRC_DIR)/BDD.c \
+       $(SRC_DIR)/ActionsCarte.c \
+       $(SRC_DIR)/CombattreCarte.c \
+       $(SRC_DIR)/EchangerCarte.c \
+       $(SRC_DIR)/GestionJoueur.c \
+       $(SRC_DIR)/MainJoueur.c \
+       $(SRC_DIR)/RecuperationDonnees.c \
+       $(SRC_DIR)/TransfertImage.c \
+       $(SRC_DIR)/GestionBot.c
+
 OBJS = $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 # Tests
