@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "BDD.h"
+#include "../include/BDD.h"
 
 PGconn* connexionBDD(char *info_bdd) {
     PGconn *conn = PQconnectdb(info_bdd);

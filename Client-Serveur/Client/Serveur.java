@@ -612,6 +612,11 @@ public class Serveur {
                         setArgServ(readLine());
                     }
                 }
+                else if (response.equalsIgnoreCase("ERREUR CONNEXION_CLIENT")) {
+                    for(int i = 0; i < 8; i++){
+                        setArgServ(readLine());
+                    }
+                }
                 else if (response.equalsIgnoreCase("OK DECONNEXION_CLIENT")) {
                     setArgServ(readLine());
                 }

@@ -6,10 +6,10 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 
-#include "Serveur.h"
-#include "Thread.h"
-#include "Blockchain.h"
-#include "BDD.h"
+#include "../include/Serveur.h"
+#include "../include/Thread.h"
+#include "../include/Blockchain.h"
+#include "../include/BDD.h"
 
 // Compilation : gcc Serveur.c Thread.c Blockchain.c BDD.c -o serveur -lcrypto -I/usr/include/postgresql -lpq -pthread
 // Makefile : make run DB_INFO="host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629"
@@ -17,6 +17,8 @@
 
 Client clients[MAX_CLIENTS];
 int nbClients = 0;
+Bot bots[MAX_BOTS];
+int nbBots = 0;
 pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 int server_fd;
 Blockchain* bc;
@@ -94,48 +96,6 @@ int get_free_id() {
         if (!used) return i;
     }
     return -1;
-}
-
-Joueur *getJoueurByID(int idJoueur){
-    char requete[256];
-    snprintf(requete, sizeof(requete), "SELECT id_joueur, nom, est_bot, idcartepref, idimageprofil FROM Joueur WHERE id_joueur = %d;", idJoueur);
-    PGresult *result = requeteBDDReturnPGresult(conn, requete);
-
-    if(PQntuples(result) != 1){
-        return NULL;
-    }
-
-    Joueur *joueur = malloc(sizeof(Joueur));
-    joueur->idJoueur = atoi(PQgetvalue(result, 0, 0));
-    snprintf(joueur->nom, sizeof(joueur->nom), PQgetvalue(result, 0, 1));
-    snprintf(joueur->estBot, sizeof(joueur->estBot), PQgetvalue(result, 0, 2));
-    joueur->idCartePref = atoi(PQgetvalue(result, 0, 3));
-    joueur->idImageProfil = atoi(PQgetvalue(result, 0, 4));
-
-    return joueur;
-}
-
-Carte *getCarteByID(int idCarte){
-    char requete[256];
-    snprintf(requete, sizeof(requete), "SELECT * FROM Carte WHERE id_carte = %d;", idCarte);
-    PGresult *result = requeteBDDReturnPGresult(conn, requete);
-
-    if(PQntuples(result) != 1){
-        return NULL;
-    }
-
-    Carte *carte = malloc(sizeof(Carte));
-    carte->idCarte = atoi(PQgetvalue(result, 0, 0));
-    snprintf(carte->titre, sizeof(carte->titre), PQgetvalue(result, 0, 1));
-    carte->atq = atoi(PQgetvalue(result, 0, 2));
-    snprintf(carte->description, sizeof(carte->description), PQgetvalue(result, 0, 3));
-    carte->pv = atoi(PQgetvalue(result, 0, 4));
-    snprintf(carte->rarete, sizeof(carte->rarete), PQgetvalue(result, 0, 5));
-    snprintf(carte->etat, sizeof(carte->etat), PQgetvalue(result, 0, 6));
-    carte->idJoueur = atoi(PQgetvalue(result, 0, 7));
-    carte->idImage = atoi(PQgetvalue(result, 0, 8));    
-
-    return carte;
 }
 
 int verificationConnexion(struct sockaddr_in address, int addrlen) {
@@ -300,12 +260,11 @@ void verificationImagesOriginalesManquantes(){
         }
         printf("Récupération de %d images Originales manquante\n", nbLignes);
     }
-    else{printf("La BDD n'a pas d'image Originale manquante\n");}
+    else{printf("La BDD n'a pas d'images Originales manquantes\n");}
     PQclear(res);
 }
 
-void envoyerCartesOriginalesManquantes(){
-    char *filename = "scripts/carte.sql";
+void executeSQLFile(char *filename){
     FILE *file = fopen(filename, "r");
     if (!file) {
         fprintf(stderr, "Erreur : impossible d'ouvrir le fichier %s\n", filename);
@@ -337,7 +296,6 @@ void envoyerCartesOriginalesManquantes(){
     }
 
     PQclear(res);
-    printf("Insertion des cartes originales effectuée avec succés\n");
     return;
 }
 
@@ -347,14 +305,45 @@ void verificationCartesOriginalesManquantes() {
 
     if(PQntuples(allCarteOriginale) != 50){
         PQclear(allCarteOriginale);
-        envoyerCartesOriginalesManquantes();
+        char *filename = "scripts/carte.sql";
+        executeSQLFile(filename);
+        printf("Insertion des cartes originales effectuée avec succés\n");
         return;
     }
 
     PQclear(allCarteOriginale);
-    printf("La BDD n'a pas de carte Originale manquante\n");
+    printf("La BDD n'a pas de cartes Originales manquantes\n");
     return;
 }
+
+void verificationTablesManquantes() {
+    char *requete = "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('image', 'carte', 'joueur', 'bloc', 'action', 'mainjoueur');";
+    PGresult *allTables = requeteBDDReturnPGresult(conn, requete);
+
+    if(PQntuples(allTables) != 6){
+        PQclear(allTables);
+        char *filename = "scripts/init.sql";
+        executeSQLFile(filename);
+        printf("Création des tables effectuée avec succés\n");
+        return;
+    }
+
+    PQclear(allTables);
+    printf("La BDD n'a pas de tables manquantes\n");
+    return;
+}
+
+/*SELECT table_name 
+FROM information_schema.tables 
+WHERE table_schema = 'public' 
+  AND table_name IN ('image', 'carte', 'joueur', 'bloc', 'action', 'mainjoueur');
+*/
+
+/*INSERT INTO joueur (id_joueur, nom, id_user, mot_de_passe, est_bot, idcartepref, idimageprofil)
+VALUES 
+    (20, 'Rougiflan', 'id', 'mdp', false, 2, 17),
+    (21, 'Admin', 'admin', 'admin', false, 0, 0);
+*/
 
 // Commandes //
 void affichageDesCommandesServeur() {
@@ -397,7 +386,7 @@ int main(int argc, char *argv[]) {
 
     printf("Serveur en attente sur le port %d...\n", PORT);
     printf("Adresse IP de cette machine : \n");
-    system("hostname -I | awk '{print $1}'"); // Affiche uniquement la première IP trouvée
+    system("ip -4 addr show | grep -E 'inet .* (eth|enp|wlan|wlp)' | awk '{print \"  - \" $NF \": \" $2}' | cut -d/ -f1"); // Affiche uniquement la première IP trouvée
 
     command_thread = creerThread(command_listener, NULL);
     
@@ -413,6 +402,9 @@ int main(int argc, char *argv[]) {
     bc = creerBlockchain();
 
     if(checkConnection(conn) == 1){ // Si bien connecté à la BDD
+        // Vérification de tables manquantes dans la BDD
+        verificationTablesManquantes();
+
         // Vérifie si la Blockchain de la BDD est vide
         verificationBlockchainVide();
 

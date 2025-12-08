@@ -6,10 +6,10 @@
 #include <pthread.h>
 #include <sys/socket.h>
 
-#include "Serveur.h"
-#include "Thread.h"
-#include "Blockchain.h"
-#include "BDD.h"
+#include "../include/Serveur.h"
+#include "../include/Thread.h"
+#include "../include/Blockchain.h"
+#include "../include/BDD.h"
 
 // Déclaration fonctions
 void affichageDesThreads();
@@ -803,6 +803,11 @@ int connexionClient(int *myId, int client_socket){
     char imageProfil[64];
     snprintf(imageProfil, sizeof(imageProfil), "%s", PQgetvalue(result, 0, 6));
 
+    if(strcmp(est_bot, "t") == 0){
+        printf("Impossible de se connecter à un compte d'un ordinateur\n");
+        return -1;
+    }
+
     //Changement de l'id du client dans le serveur
     pthread_mutex_lock(&lock);
     clients[getIdActiveClientByIdJoueur(*myId)].isConnected = 1;
@@ -930,7 +935,7 @@ int getIdActiveClient(int client_socket){
     // Remplie le message des id des clients actifs 
     for(int i = 0; i < nbClients; i++) {
         if(clients[i].isConnected == 1){
-            char tmp[32];
+            char tmp[256];
             snprintf(tmp, sizeof(tmp), "%d\n", clients[i].idClient);
             strcat(message, tmp);
         }
@@ -1085,6 +1090,50 @@ int recupererActionClient(int client_socket){
     }
 
     PQclear(result);
+    return 0;
+}
+
+int connexionBot(int idBot){
+    pthread_mutex_lock(&lock);
+    bots[nbBots].idBot = idBot;
+    nbBots++;
+    pthread_mutex_unlock(&lock);
+
+    return 0;
+}
+int deconnexionBot(int idBot){
+    pthread_mutex_lock(&lock);
+    for (int i = 0; i < nbBots; i++) {
+        if (bots[i].idBot == idBot) {
+            bots[i] = bots[nbBots - 1];
+            nbBots--;
+        }
+    }
+    pthread_mutex_unlock(&lock);
+
+    return 0;
+}
+int getIdFreeBot(int client_socket){
+    // Calcul le nombre de bot libre (non occupé dans un combat)
+    int nbBotLibre = 0;
+    for(int i = 0; i<nbBots; i++){
+        if(bots[i].isOccupied == 0){
+            nbBotLibre++;
+        }
+    }
+    // Donne le nombre de bot libre
+    char message[128];
+    snprintf(message, sizeof(message), "RETURN GET_ID_FREE_BOT\n%d\n", nbBotLibre);
+    // Remplie le message des id des clients actifs 
+    for(int i = 0; i < nbBots; i++) {
+        if(bots[i].isOccupied == 0){
+            char tmp[256];
+            snprintf(tmp, sizeof(tmp), "%d\n", bots[i].idBot);
+            strcat(message, tmp);
+        }
+    }
+
+    send(client_socket, message, strlen(message), 0);
     return 0;
 }
 
@@ -1356,7 +1405,7 @@ void* handle_client(void* arg) {
             
             if (connexionClient(&myId, client_socket) < 0) {
                 printf("Erreur lors de la connexion du client\n");
-                char message[] = "ERREUR CONNEXION_CLIENT\n";
+                char message[] = "ERREUR CONNEXION_CLIENT\n0\n0\n0\n0\n0\n0\n0\nf\n";
                 send(client_socket, message, strlen(message), 0);
                 continue;
             }
@@ -1539,6 +1588,47 @@ void* command_listener() {
         }
         else if (strcmp(cmd, "ajout carte manquante") == 0) {
             verificationCartesOriginalesManquantes();
+        }
+        else if (strcmp(cmd, "connexion bot") == 0) {
+            char identifiant[256];
+            printf("Identifiant du bot : ");
+            if (fgets(identifiant, sizeof(identifiant), stdin)) {
+                identifiant[strcspn(identifiant, "\r\n")] = 0; // retirer \n
+            }
+            char mdp[256];
+            printf("Mot de passe du bot : ");
+            if (fgets(mdp, sizeof(mdp), stdin)) {
+                mdp[strcspn(mdp, "\r\n")] = 0; // retirer \n
+            }
+
+            char requete[1024];
+            snprintf(requete, sizeof(requete), "SELECT id_joueur FROM Joueur WHERE id_user = '%s' AND mot_de_passe = '%s' AND est_bot = 't';", identifiant, mdp);
+            PGresult *result = requeteBDDReturnPGresult(conn, requete);
+
+            if(PQntuples(result) == 1){ // Si un bot est trouvé dans la BDD
+                connexionBot(atoi(PQgetvalue(result, 0, 0)));
+            }else{
+                printf("Aucun compte bot trouvé dans la BDD avec ces identifiants\n");
+            }
+
+            for(int kk = 0; kk<nbBots; kk++){
+                printf("%d, ", bots[kk].idBot);
+            }
+            printf("\n");
+        }
+        else if (strcmp(cmd, "deconnexion bot") == 0) {
+            char id[256];
+            printf("Id du bot : ");
+            if (fgets(id, sizeof(id), stdin)) {
+                id[strcspn(id, "\r\n")] = 0; // retirer \n
+            }
+
+            deconnexionBot(atoi(id));
+
+            for(int kk = 0; kk< nbBots; kk++){
+                printf("%d, ", bots[kk].idBot);
+            }
+            printf("\n");
         }
         else {
             printf("Commande inconnue: %s\n", cmd);

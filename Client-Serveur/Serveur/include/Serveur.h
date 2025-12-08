@@ -9,6 +9,7 @@
 
 #define PORT 65432
 #define MAX_CLIENTS 10
+#define MAX_BOTS 10
 
 typedef struct {
     int idClient;
@@ -18,27 +19,14 @@ typedef struct {
 } Client;
 
 typedef struct {
-    int idJoueur;
-    char nom[64];
-    char estBot[6];
-    int idCartePref;
-    int idImageProfil;
-} Joueur;
-
-typedef struct {
-    int idCarte;
-    char titre[64];
-    int atq;
-    char description[64];
-    int pv;
-    char rarete[64];
-    char etat[64];
-    int idJoueur;
-    int idImage;
-} Carte;
+    int idBot;
+    int isOccupied;
+} Bot;
 
 extern Client clients[MAX_CLIENTS];
+extern Bot bots[MAX_BOTS];
 extern int nbClients;
+extern int nbBots;
 extern pthread_mutex_t lock;
 extern int server_fd;
 extern Blockchain* bc;
@@ -52,8 +40,6 @@ int get_id_by_socket(int socketClient);
 int get_socket_by_id(int id);
 int getIdActiveClientByIdJoueur(int idJoueur);
 int get_free_id();
-Joueur *getJoueurByID(int idJoueur);
-Carte *getCarteByID(int idCarte);
 void remove_client(int id);
 void verificationBlockchainVide();
 void verificationImagesOriginalesManquantes();

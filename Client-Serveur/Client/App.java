@@ -272,7 +272,9 @@ public class App {
             }
 
             // Autre commande et message
-            client.autreCommande(message);
+            if(!message.equalsIgnoreCase("quit")){
+                client.autreCommande(message);
+            }
             
             } catch (IOException e) {
                 System.out.println("Erreur lecture console : " + e.getMessage());
