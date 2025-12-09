@@ -374,7 +374,7 @@ int main(int argc, char *argv[]) {
 
     printf("Serveur en attente sur le port %d...\n", PORT);
     printf("Adresse IP de cette machine : \n");
-    system("ip -4 addr show | grep -E 'inet .* (eth|enp|wlan|wlp)' | awk '{print \"  - \" $NF \": \" $2}' | cut -d/ -f1"); // Affiche uniquement la première IP trouvée
+    system("hostname -I | tr ' ' '\n' | grep -v '^$' | grep -v ':' | awk '{print \"  - \" $1}'");
 
     command_thread = creerThread(command_listener, NULL);
     

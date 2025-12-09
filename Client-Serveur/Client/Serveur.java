@@ -202,11 +202,6 @@ public class Serveur {
         String[] args = {idCarte, titreCarte, pvCarte, atqCarte, idImage, rareteCarte, descriptionCarte};
         envoyerCommandeArguments(cmd, args);
     }
-    public void combattreCarte(String idClient2){
-        String cmd = "COMBATTRE_CARTE";
-        String[] args = {idClient2};
-        envoyerCommandeArguments(cmd, args);
-    }
     public void debloquerCarte(String idCarte){
         String cmd = "DEBLOQUER_CARTE";
         String[] args = {idCarte};
@@ -273,6 +268,87 @@ public class Serveur {
         client.resultatEchange(echangeAccepte, erreurCarteInexistante, clientDeconnecte);
     }
     /// Fin Echanger Carte ///
+
+    /// Combattre Carte ///
+    public void envoyerDemandeCombattreCarte(String idClient2){
+        String cmd = "DEMANDE COMBATTRE_CARTE";
+        String[] args = {idClient2};
+        envoyerCommandeArguments(cmd, args);
+    }
+    private void recevoirDemandeCombattreCarte(){
+        int idClientDistant = Integer.parseInt(getArgServ());
+
+        client.ajouterDansListeCombat(idClientDistant);
+    }
+    public void envoyerAnnulerDemandeCombattreCarte(String idClient2){
+        String cmd = "ANNULER DEMANDE COMBATTRE_CARTE";
+        String[] args = {idClient2};
+        envoyerCommandeArguments(cmd, args);
+    }
+    private void recevoirAnnulerDemandeCombattreCarte(){
+        int idClientDistant = Integer.parseInt(getArgServ());
+
+        client.supprimerDansListeCombat(idClientDistant);
+    }
+    public void envoyerRefuserCombattreCarte(String idClient2){
+        String cmd = "REFUSER COMBATTRE_CARTE";
+        String[] args = {idClient2};
+        envoyerCommandeArguments(cmd, args);
+    }
+    private void recevoirRefuserCombattreCarte(){
+        client.client2RefusePropositionCombat();
+    }
+    public boolean envoyerDemandeSiClientEnAttenteCombattreCarte(String idClient2){
+        String cmd = "DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE";
+        String[] args = {idClient2};
+        envoyerCommandeArguments(cmd, args);
+
+        boolean reponse = Boolean.parseBoolean(getArgServ());
+        return reponse;
+    }
+    private void reponseSiClientEnAttenteCombattreCarte(){
+        String idClientDistant = getArgServ();
+
+        String reponse = "" + client.toujoursEnAttenteJoueurCombat(Integer.parseInt(idClientDistant));
+
+        String cmd = "REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE";
+        String[] args = {idClientDistant, reponse};
+        envoyerCommandeArguments(cmd, args);
+    }
+    public void envoyerLancerCombattreCarte(String idClient2){
+        String cmd = "LANCER COMBATTRE_CARTE";
+        String[] args = {idClient2};
+        envoyerCommandeArguments(cmd, args);
+    }
+    private void recevoirLancerCombattreCarte(){
+        int idClientDistant = Integer.parseInt(getArgServ());
+
+        client.lancerCombat(idClientDistant, 2);
+    }
+    public void envoyerAttaqueCombattreCarte(String idClient2, String idCarte1, String idCarte2, String degats){
+        String cmd = "ATTAQUE COMBATTRE_CARTE";
+        String[] args = {idClient2, idCarte1, idCarte2, degats};
+        envoyerCommandeArguments(cmd, args);
+    }
+    private void recevoirAttaqueCombattreCarte(){
+        int idCarteDistant = Integer.parseInt(getArgServ());
+        int idCarteLocal = Integer.parseInt(getArgServ());
+        int degats = Integer.parseInt(getArgServ());
+
+        client.client2LanceAttaque(idCarteDistant, idCarteLocal, degats);
+    }
+    public void envoyerResultatCombattreCarte(String idClientDemandeur, String idClientAccepteur, String isClientDemandeurAGagnee, String idCartePassee){
+        String cmd = "RESULTAT COMBATTRE_CARTE";
+        String[] args = {idClientDemandeur, idClientAccepteur, isClientDemandeurAGagnee, idCartePassee};
+        envoyerCommandeArguments(cmd, args);
+    }
+    private void recevoirResultatCombattreCarte(){
+        int idCarteGagnee = Integer.parseInt(getArgServ());
+
+        client.resultCombatGagne(idCarteGagnee);
+    }
+    /// Fin Combattre Carte ///
+    
     public void supprimerCarte(String idCarte){
         String cmd = "SUPPRIMER_CARTE";
         String[] args = {idCarte};
@@ -620,6 +696,40 @@ public class Serveur {
                     recevoirResultatEchangerCarte();
                 }
                 /// Fin Echanger Carte ///
+                /// Combattre Carte ///
+                else if (response.equalsIgnoreCase("DEMANDE COMBATTRE_CARTE")) {
+                    recevoirDemandeCombattreCarte();
+                    setArgServ(readLine());
+                }
+                else if (response.equalsIgnoreCase("ANNULER DEMANDE COMBATTRE_CARTE")) {
+                    recevoirAnnulerDemandeCombattreCarte();
+                    setArgServ(readLine());
+                }
+                else if (response.equalsIgnoreCase("REFUSER COMBATTRE_CARTE")) {
+                    recevoirRefuserCombattreCarte();
+                }
+                else if (response.equalsIgnoreCase("DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE")) {
+                    reponseSiClientEnAttenteCombattreCarte();
+                    setArgServ(readLine());
+                }
+                else if (response.equalsIgnoreCase("REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE")) {
+                    setArgServ(readLine());
+                }
+                else if (response.equalsIgnoreCase("LANCER COMBATTRE_CARTE")) {
+                    recevoirLancerCombattreCarte();
+                    setArgServ(readLine());
+                }
+                else if (response.equalsIgnoreCase("ATTAQUE COMBATTRE_CARTE")) {
+                    recevoirAttaqueCombattreCarte();
+                    for(int i = 0; i < 3; i++){
+                        setArgServ(readLine());
+                    }
+                }
+                else if (response.equalsIgnoreCase("RESULTAT COMBATTRE_CARTE")) {
+                    recevoirResultatCombattreCarte();
+                    setArgServ(readLine());
+                }
+                /// Fin Combattre Carte ///
                 else if (response.equalsIgnoreCase("OK NOM_CLIENT")) {
                     setArgServ(readLine());
                 }
@@ -644,7 +754,9 @@ public class Serveur {
                 }
                 else if (response.equalsIgnoreCase("DECONNEXION_CLIENT_DISTANT")) {
                     // Quand un client distant se déconnecte
-                    client.enAttenteJoueurQuiSeDeconnecte(Integer.parseInt(readLine()));
+                    int idClientDistantDeconnectee = Integer.parseInt(readLine());
+                    client.enAttenteJoueurQuiSeDeconnecte(idClientDistantDeconnectee);
+                    client.enAttenteCombatJoueurQuiSeDeconnecte(idClientDistantDeconnectee);
                 }
 
                 else if (response.equalsIgnoreCase("RETURN GET_FREE_ID_CARTE")) {

@@ -153,18 +153,6 @@ void* handle_client(void* arg) {
             }
             continue; // retour au début de la boucle
         }
-        // Récupération arguments Combattre Carte
-        if (strcmp(line, "COMBATTRE_CARTE") == 0) {
-            printf("Commande COMBATTRE_CARTE détectée\n");
-            
-            if (combattreCarte(myId ,client_socket) < 0) {
-                printf("Erreur lors du combat de la carte\n");
-                char message[] = "ERREUR COMBATTRE_CARTE\n";
-                send(client_socket, message, strlen(message), 0);
-                continue;
-            }
-            continue; // retour au début de la boucle
-        }
         // Récupération arguments Debloquer Carte
         if (strcmp(line, "DEBLOQUER_CARTE") == 0) {
             printf("Commande DEBLOQUER_CARTE détectée\n");
@@ -215,6 +203,56 @@ void* handle_client(void* arg) {
             continue; // retour au début de la boucle
         }
         /// Fin Echanger Carte ///
+        /// Combattre Carte ///
+        if (strcmp(line, "DEMANDE COMBATTRE_CARTE") == 0) {
+            printf("Commande DEMANDE COMBATTRE_CARTE détectée\n");
+            
+            envoyerDemandeCombattreCarte(myId, client_socket);
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "ANNULER DEMANDE COMBATTRE_CARTE") == 0) {
+            printf("Commande ANNULER DEMANDE COMBATTRE_CARTE détectée\n");
+            
+            annulerDemandeCombattreCarte(myId, client_socket);
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "REFUSER COMBATTRE_CARTE") == 0) {
+            printf("Commande REFUSER COMBATTRE_CARTE détectée\n");
+            
+            refuserCombattreCarte(client_socket);
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE") == 0) {
+            printf("Commande DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE détectée\n");
+            
+            demanderSiClientEnAttenteCombattreCarte(myId, client_socket);
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE") == 0) {
+            printf("Commande REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE détectée\n");
+            
+            reponseSiClientEnAttenteCombattreCarte(client_socket);
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "LANCER COMBATTRE_CARTE") == 0) {
+            printf("Commande LANCER COMBATTRE_CARTE détectée\n");
+            
+            lancerCombattreCarte(myId, client_socket);
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "ATTAQUE COMBATTRE_CARTE") == 0) {
+            printf("Commande ATTAQUE COMBATTRE_CARTE détectée\n");
+            
+            attaqueCombattreCarte(client_socket);
+            continue; // retour au début de la boucle
+        }
+        if (strcmp(line, "RESULTAT COMBATTRE_CARTE") == 0) {
+            printf("Commande RESULTAT COMBATTRE_CARTE détectée\n");
+            
+            resultatCombattreCarte(client_socket);
+            continue; // retour au début de la boucle
+        }
+        /// Fin Combattre Carte ///
         // Récupération arguments Supprimer Carte
         if (strcmp(line, "SUPPRIMER_CARTE") == 0) {
             printf("Commande SUPPRIMER_CARTE détectée\n");

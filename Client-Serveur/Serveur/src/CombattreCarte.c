@@ -1,6 +1,6 @@
 #include "../include/CombattreCarte.h"
 
-int combattreCarte(int idClient, int client_socket){
+int envoyerDemandeCombattreCarte(int idClient, int client_socket){
     // Récupération des données
     char idClient2[64];
     read_line(client_socket, idClient2, sizeof(idClient2));
@@ -8,35 +8,194 @@ int combattreCarte(int idClient, int client_socket){
     char idClient1[64];
     snprintf(idClient1, sizeof(idClient1), "%d", idClient);
 
-    printf("Données récupérées\n");
+    // Vérification si echange avec un bot
+    if(getIdFreeBotByIdBot(atoi(idClient2)) != -1){
+        //echangerCarteBot(client_socket, idClient1, idCarte1, idClient2, idCarte2);
+        return 0;
+    }
     
+    // Verification si le client est connecté
+    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
+        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        char clientDeconnecte[] = "RESULTAT ECHANGER_CARTE\nfalse\nfalse\ntrue\n";
+        send(client_socket, clientDeconnecte, strlen(clientDeconnecte), 0);
+        return -1;
+    }
+
+    // Envoie de la demande au client 2
+    char message[256];
+    snprintf(message, sizeof(message), "DEMANDE COMBATTRE_CARTE\n%s\n", idClient1);
+    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
+    
+    return 0;
+}
+
+int annulerDemandeEchangerCarte(int idClient, int client_socket){
+    // Récupération des données
+    char idClient2[64];
+    read_line(client_socket, idClient2, sizeof(idClient2));
+
+    char idClient1[64];
+    snprintf(idClient1, sizeof(idClient1), "%d", idClient);
 
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
         printf("Le client %s distant n'est plus connecté\n", idClient2);
         return -1;
     }
-    /*
-    --- Logique du combat (demande de combat, combat, résulat)
-    */
+
+    // Envoie au client 2
+    char message[256];
+    snprintf(message, sizeof(message), "ANNULER DEMANDE COMBATTRE_CARTE\n%s\n", idClient1);
+    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
+    
+    return 0;
+}
+
+int refuserEchangerCarte(int client_socket){
+    // Récupération des données
+    char idClient2[64];
+    read_line(client_socket, idClient2, sizeof(idClient2));
+
+    // Verification si le client est connecté 
+    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
+        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        return -1;
+    }
+
+    // Envoie au client 2
+    char message[256];
+    snprintf(message, sizeof(message), "REFUSER COMBATTRE_CARTE\n");
+    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
+    
+    return 0;
+}
+
+int demanderSiClientEnAttenteCombattreCarte(int idClient, int client_socket){
+    // Récupération des données
+    char idClient2[64];
+    read_line(client_socket, idClient2, sizeof(idClient2));
+
+    char idClient1[64];
+    snprintf(idClient1, sizeof(idClient1), "%d", idClient);
+
+    // Verification si le client est connecté 
+    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
+        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        // Envoyer au client 1 false
+        char message[256];
+        snprintf(message, sizeof(message), "REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE\n%s\n", "false");
+        send(client_socket, message, strlen(message), 0);
+        return -1;
+    }
+
+    // Envoie au client 2
+    char message[256];
+    snprintf(message, sizeof(message), "DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE\n%s\n", idClient1);
+    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
+    
+    return 0;
+}
+
+int reponseSiClientEnAttenteCombattreCarte(int client_socket){
+    // Récupération des données
+    char idClient2[64];
+    read_line(client_socket, idClient2, sizeof(idClient2));
+    char reponse[64];
+    read_line(client_socket, reponse, sizeof(reponse));
+
+    // Verification si le client est connecté 
+    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
+        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        return -1;
+    }
+
+    // Envoie au client 2
+    char message[256];
+    snprintf(message, sizeof(message), "REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE\n%s\n", reponse);
+    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
+    
+    return 0;
+}
+
+int lancerCombattreCarte(int idClient, int client_socket){
+    // Récupération des données
+    char idClient2[64];
+    read_line(client_socket, idClient2, sizeof(idClient2));
+
+    char idClient1[64];
+    snprintf(idClient1, sizeof(idClient1), "%d", idClient);
+
+    // Verification si le client est connecté 
+    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
+        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        return -1;
+    }
+
+    // Envoie au client 2
+    char message[256];
+    snprintf(message, sizeof(message), "LANCER COMBATTRE_CARTE\n%s\n", idClient1);
+    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
+    
+    return 0;
+}
+
+int attaqueCombattreCarte(int client_socket){
+    // Récupération des données
+    char idClient2[64];
+    read_line(client_socket, idClient2, sizeof(idClient2));
+    char idCarte1[64];
+    read_line(client_socket, idCarte1, sizeof(idCarte1));
+    char idCarte2[64];
+    read_line(client_socket, idCarte2, sizeof(idCarte2));
+    char degats[64];
+    read_line(client_socket, degats, sizeof(degats));
+    
+    // Verification si le client est connecté
+    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
+        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        return -1;
+    }
+
+    // Envoie au client 2
+    char message[256];
+    snprintf(message, sizeof(message), "ATTAQUE COMBATTRE_CARTE\n%s\n%s\n%s\n", idCarte1, idCarte2, degats);
+    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
+    
+    return 0;
+}
+
+int resultatCombattreCarte(int client_socket){
+    // Récupération des données
+    char idClientDemandeur[64];
+    read_line(client_socket, idClientDemandeur, sizeof(idClientDemandeur));
+    char idClientAccepteur[64];
+    read_line(client_socket, idClientAccepteur, sizeof(idClientAccepteur));
+    char isClientDemandeurAGagnee[64];
+    read_line(client_socket, isClientDemandeurAGagnee, sizeof(isClientDemandeurAGagnee));
+    char idCartePassee[64];
+    read_line(client_socket, idCartePassee, sizeof(idCartePassee));
+
+    int idClientGagnant;
+    if(strcmp(isClientDemandeurAGagnee, "True")){
+        idClientGagnant = atoi(idClientDemandeur);
+    }else{
+        idClientGagnant = atoi(idClientAccepteur);
+    }
 
     char requeteAnnulerInsert[256];
 
-    char client1Gagnant[6];
-    snprintf(client1Gagnant, sizeof(client1Gagnant), "%s", "True"); // Change par rapport au résultat du combat
-
-    char idCarteGagneePerdue[64] = "53"; // Change par rapport aux chois des clients de la carte à voler
     // Récupère nom de la Carte
     pthread_mutex_lock(&lock);
     char requete[256];
-    snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarteGagneePerdue);
+    snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCartePassee);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
-    char *nomCarteGagneePerdue = PQgetvalue(result, 0, 0);
+    char *nomCartePassee = PQgetvalue(result, 0, 0);
     PQclear(result);
 
     // Création du bloc combattre carte
     char data[256];
-    snprintf(data, sizeof(data), "COMBATTRE_CARTE %s %s %s %s %s", idClient1, idClient2, idCarteGagneePerdue, nomCarteGagneePerdue, client1Gagnant);
+    snprintf(data, sizeof(data), "COMBATTRE_CARTE %s %s %s %s %s", idClientDemandeur, idClientAccepteur, idCartePassee, nomCartePassee, isClientDemandeurAGagnee);
     Block* newBlock = creerBloc(bc, data);
     
     // Ajout du Bloc de l'action combattre carte dans la BDD
@@ -51,7 +210,7 @@ int combattreCarte(int idClient, int client_socket){
     // Ajout l'Action combattre carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "COMBATTRE_CARTE");
-    if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClient1), atoi(idClient2)) < 0){
+    if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClientDemandeur), atoi(idClientAccepteur)) < 0){
         printf("Erreur insertion action dans BDD\n");
         // Annuler Bloc
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
@@ -67,9 +226,16 @@ int combattreCarte(int idClient, int client_socket){
     printf("Bloc combattreCarte créé dans Blockchain\n");
     pthread_mutex_unlock(&lock);
 
-    // Prévient le client de la réussite
-    char message[] = "OK COMBATTRE_CARTE\n";
-    send(client_socket, message, strlen(message), 0);
+    // Prévient le client gagnant de la carte qu'il a gagnée
+    // Verification si le client est connecté 
+    if(getIdActiveClientByIdJoueur(idClientGagnant) == -1){
+        printf("Le client %d distant n'est plus connecté\n", idClientGagnant);
+        return -1;
+    }
+
+    char message[256];
+    snprintf(message, sizeof(message), "RESULTAT COMBATTRE_CARTE\n%s\n", idCartePassee);
+    send(clients[getIdActiveClientByIdJoueur(idClientGagnant)].socketClient, message, strlen(message), 0);
     
     return 0;
 }

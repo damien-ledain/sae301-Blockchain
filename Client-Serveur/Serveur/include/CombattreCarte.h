@@ -10,6 +10,6 @@
 #include "../include/Blockchain.h"
 #include "../include/Thread.h"
 
-int combattreCarte(int idClient, int client_socket);
+
 
 #endif // COMBATTRE_CARTE_H

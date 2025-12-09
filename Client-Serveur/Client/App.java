@@ -14,6 +14,15 @@ public class App {
     public void supprimerDansListeEchange(int idClient){}
     public boolean toujoursEnAttenteJoueur(int idClient){return true;}
     public void client2ConsulteEchange(){}
+
+    public void ajouterDansListeCombat(int idClient){}
+    public void supprimerDansListeCombat(int idClient){}
+    public void enAttenteCombatJoueurQuiSeDeconnecte(int idClient){}
+    public void client2RefusePropositionCombat(){}
+    public boolean toujoursEnAttenteJoueurCombat(int idClient){return true;}
+    public void lancerCombat(int idClient, int quiCommence){}
+    public void client2LanceAttaque(int idCarte2, int idCarte1, int degats){}
+    public void resultCombatGagne(int carteGagnee){}
     public static void main(String[] args) {
         BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
         String message = "";
@@ -113,13 +122,6 @@ public class App {
                 String description = "Description";
 
                 client.creerCarte(idCarte, titre, pv, atq, idImage, cheminImage, rarete, description);
-                continue;
-            }
-            if (message.equalsIgnoreCase("combattre")) {
-                System.out.print("Id client a attaquer : ");
-                String idClient2 = console.readLine();
-
-                client.combattreCarte(idClient2);
                 continue;
             }
             if (message.equalsIgnoreCase("debloquer")) {
