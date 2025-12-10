@@ -195,7 +195,7 @@ int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, 
     return 0;
 }
 
-int ajouterBlocDansBDD(PGconn *conn, int idBloc, time_t timestamp, char data[256], char prevHash[65], int nonce, char hash[65]) {
+int ajouterBlocDansBDD(PGconn *conn, int idBloc, time_t timestamp, char *data, char *prevHash, int nonce, char *hash) {
     char requete[256];
     snprintf(requete, sizeof(requete), "INSERT INTO Bloc VALUES (%d, %ld, '%s', '%s', %d, '%s')"
                                         ,idBloc, timestamp, data, prevHash, nonce, hash);
@@ -203,7 +203,7 @@ int ajouterBlocDansBDD(PGconn *conn, int idBloc, time_t timestamp, char data[256
     return requeteBDD(conn, requete);
 }
 
-int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char atqCarte[64], char descriptionCarte[64], char pvCarte[64], char rareteCarte[64], char idImage[64]) {
+int creerCarteDansBDD(PGconn *conn, char *idCarte, char *titreCarte, char *atqCarte, char *descriptionCarte, char *pvCarte, char *rareteCarte, char *idImage) {
     char requete[256];
     snprintf(requete, sizeof(requete), "INSERT INTO Carte VALUES (%s, '%s', %s, '%s', %s, '%s', %s)"
                                         ,idCarte, titreCarte, atqCarte, descriptionCarte, pvCarte, rareteCarte, idImage);
@@ -211,7 +211,7 @@ int creerCarteDansBDD(PGconn *conn, char idCarte[64], char titreCarte[64], char 
     return requeteBDD(conn, requete);
 }
 
-int ajouterMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]){
+int ajouterMainDansBDD(PGconn *conn, char *idCarte, char *idJoueur){
     char requete[256];
     snprintf(requete, sizeof(requete), "INSERT INTO MainJoueur VALUES (%s, %s)"
                                         ,idCarte, idJoueur);
@@ -219,7 +219,7 @@ int ajouterMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]){
     return requeteBDD(conn, requete);
 }
 
-int retirerMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]){
+int retirerMainDansBDD(PGconn *conn, char *idCarte, char *idJoueur){
     char requete[256];
     snprintf(requete, sizeof(requete), "DELETE FROM MainJoueur WHERE id_carte = %s AND id_joueur = %s;", idCarte, idJoueur);
     
@@ -233,21 +233,21 @@ int retirerMainDansBDD(PGconn *conn, char idCarte[64], char idJoueur[64]){
     return 0;
 }
 
-int modifierNomDansBDD(PGconn *conn, char idJoueur[64], char nom[64]){
+int modifierNomDansBDD(PGconn *conn, char *idJoueur, char *nom){
     char requete[256];
     snprintf(requete, sizeof(requete), "UPDATE joueur SET nom = '%s' WHERE id_joueur = %s;"
                                         ,nom, idJoueur);
 
     return requeteBDD(conn, requete);
 }
-int modifierCartePrefDansBDD(PGconn *conn, char idJoueur[64], char idCarte[64]){
+int modifierCartePrefDansBDD(PGconn *conn, char *idJoueur, char *idCarte){
     char requete[256];
     snprintf(requete, sizeof(requete), "UPDATE joueur SET idCartePref = %s WHERE id_joueur = %s;"
                                         ,idCarte, idJoueur);
 
     return requeteBDD(conn, requete);
 }
-int modifierImageProfilDansBDD(PGconn *conn, char idJoueur[64], char idImage[64]){
+int modifierImageProfilDansBDD(PGconn *conn, char *idJoueur, char *idImage){
     char requete[256];
     snprintf(requete, sizeof(requete), "UPDATE joueur SET idImageProfil = %s WHERE id_joueur = %s;"
                                         ,idImage, idJoueur);
@@ -255,7 +255,7 @@ int modifierImageProfilDansBDD(PGconn *conn, char idJoueur[64], char idImage[64]
     return requeteBDD(conn, requete);
 }
 
-int ajouterActionDansBDD(PGconn *conn, char typeAction[20], char data[256], int idBloc, int joueurSource, int joueurCible){
+int ajouterActionDansBDD(PGconn *conn, char *typeAction, char *data, int idBloc, int joueurSource, int joueurCible){
     char requete[256];
     snprintf(requete, sizeof(requete), "INSERT INTO Action (type_action, data, id_bloc, joueur_source, joueur_cible) VALUES ('%s', '%s', %d, %d, %d)"
                                         ,typeAction, data, idBloc, joueurSource, joueurCible);
@@ -263,7 +263,7 @@ int ajouterActionDansBDD(PGconn *conn, char typeAction[20], char data[256], int 
     return requeteBDD(conn, requete);
 }
 
-int ajouterJoueurDansBDD(PGconn *conn, char nomClient[50], char idClient[50], char mdpClient[255], char estBot[6]){
+int ajouterJoueurDansBDD(PGconn *conn, char *nomClient, char *idClient, char *mdpClient, char *estBot){
     char requete[256];
     snprintf(requete, sizeof(requete), "INSERT INTO Joueur (nom, id_user, mot_de_passe, est_bot) VALUES ('%s', '%s', '%s', %s)"
                                         ,nomClient, idClient, mdpClient, estBot);

@@ -210,3 +210,15 @@ int echangerCarteBot(int client_socket, char *idClient1, char *idCarte1, char *i
     
     return 0;
 }
+
+int ajouterMainBot(char *idBot, char *idCarte){
+    ajouterMainDansBDD(conn, idCarte, idBot);
+    
+    return 0;
+}
+
+int retirerMainBot(char *idBot, char *idCarte){
+    retirerMainDansBDD(conn, idCarte, idBot);
+    
+    return 0;
+}

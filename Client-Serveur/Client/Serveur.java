@@ -638,7 +638,20 @@ public class Serveur {
         String[] args = {};
         envoyerCommandeArguments(cmd, args);
     }
+    
 
+    // Lecture d'une ligne depuis InputStream
+    private String readLine() throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        int b;
+        while ((b = socketIn.read()) != -1) {
+            if (b == '\n') break;
+            baos.write(b);
+        }
+        if (baos.size() == 0 && b == -1) return null;
+        String line = baos.toString("UTF-8");
+        return line.replace("\r", ""); // <- enlève le \r s’il existe
+    }
 
     // -------------------------
     // Thread d'écoute
@@ -647,208 +660,301 @@ public class Serveur {
         try {
             String response = "";
             while (connectedToServeur) {
-                // On lit une ligne simple du serveur
                 response = readLine();
                 
-                if (response == null){
-                    throw new IOException("Flux fermé"); // On traite ça comme une déconnexion
-                }
-
-                else if (response.equalsIgnoreCase("RETURN ID")) {
-                    setArgServ(readLine());
-                }
-
-                else if (response.equalsIgnoreCase("RETURN ID IMAGE")) {
-                    recupererImagesManquantes();
-                    System.out.print("> ");
-                }
-
-                else if (response.equalsIgnoreCase("RECUP IMAGE ORIGINALE")) {
-                    recevoirImage(true);
-                    System.out.print("> ");
-                }
-                else if (response.equalsIgnoreCase("RECUP IMAGE PERSONNALISEE")) {
-                    recevoirImage(false);
-                    System.out.print("> ");
-                }
-                /// Echanger Carte ///
-                else if (response.equalsIgnoreCase("DEMANDE ECHANGER_CARTE")) {
-                    recevoirDemandeEchangerCarte();
-                    for(int i = 0; i < 3; i++){
-                        setArgServ(readLine());
-                    }
-                }
-                else if (response.equalsIgnoreCase("ANNULER DEMANDE ECHANGER_CARTE")) {
-                    recevoirAnnulerDemandeEchangerCarte();
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("DEMANDE CLIENT_EN_ATTENTE ECHANGER_CARTE")) {
-                    reponseSiClientEnAttenteEchangerCarte();
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE")) {
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("CONSULTE ECHANGER_CARTE")) {
-                    recevoirConsulteEchangerCarte();
-                }
-                else if (response.equalsIgnoreCase("RESULTAT ECHANGER_CARTE")) {
-                    recevoirResultatEchangerCarte();
-                }
-                /// Fin Echanger Carte ///
-                /// Combattre Carte ///
-                else if (response.equalsIgnoreCase("DEMANDE COMBATTRE_CARTE")) {
-                    recevoirDemandeCombattreCarte();
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("ANNULER DEMANDE COMBATTRE_CARTE")) {
-                    recevoirAnnulerDemandeCombattreCarte();
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("REFUSER COMBATTRE_CARTE")) {
-                    recevoirRefuserCombattreCarte();
-                }
-                else if (response.equalsIgnoreCase("DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE")) {
-                    reponseSiClientEnAttenteCombattreCarte();
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE")) {
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("LANCER COMBATTRE_CARTE")) {
-                    recevoirLancerCombattreCarte();
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("ATTAQUE COMBATTRE_CARTE")) {
-                    recevoirAttaqueCombattreCarte();
-                    for(int i = 0; i < 3; i++){
-                        setArgServ(readLine());
-                    }
-                }
-                else if (response.equalsIgnoreCase("RESULTAT COMBATTRE_CARTE")) {
-                    recevoirResultatCombattreCarte();
-                    setArgServ(readLine());
-                }
-                /// Fin Combattre Carte ///
-                else if (response.equalsIgnoreCase("OK NOM_CLIENT")) {
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("OK CARTE_PREF")) {
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("OK IMAGE_PROFIL")) {
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("OK CONNEXION_CLIENT")) {
-                    for(int i = 0; i < 8; i++){
-                        setArgServ(readLine());
-                    }
-                }
-                else if (response.equalsIgnoreCase("ERREUR CONNEXION_CLIENT")) {
-                    for(int i = 0; i < 8; i++){
-                        setArgServ(readLine());
-                    }
-                }
-                else if (response.equalsIgnoreCase("OK DECONNEXION_CLIENT")) {
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("DECONNEXION_CLIENT_DISTANT")) {
-                    // Quand un client distant se déconnecte
-                    int idClientDistantDeconnectee = Integer.parseInt(readLine());
-                    client.enAttenteJoueurQuiSeDeconnecte(idClientDistantDeconnectee);
-                    client.enAttenteCombatJoueurQuiSeDeconnecte(idClientDistantDeconnectee);
-                }
-
-                else if (response.equalsIgnoreCase("RETURN GET_FREE_ID_CARTE")) {
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("ERREUR GET_FREE_ID_CARTE")) {
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("RETURN GET_CLIENT")) {
-                    for(int i = 0; i < 5; i++){
-                        setArgServ(readLine());
-                    }
-                }
-                else if (response.equalsIgnoreCase("ERREUR GET_CLIENT")) {
-                    for(int i = 0; i < 5; i++){
-                        setArgServ("0");
-                    }
-                }
-                else if (response.equalsIgnoreCase("RETURN GET_CARTE")) {
-                    for(int i = 0; i < 7; i++){
-                        setArgServ(readLine());
-                    }
-                }
-                else if (response.equalsIgnoreCase("ERREUR GET_CARTE")) {
-                    for(int i = 0; i < 7; i++){
-                        setArgServ("0");
-                    }
-                }
-                else if (response.equalsIgnoreCase("RETURN GET_ID_ACTIVE_CLIENT")) {
-                    String nbrIdActiveClient = readLine();
-                    setArgServ(nbrIdActiveClient);
-                    for(int i = 0; i < Integer.parseInt(nbrIdActiveClient); i++){
-                        setArgServ(readLine());
-                    }
-                }
-                else if (response.equalsIgnoreCase("RETURN GET_ID_MAIN_CLIENT")) {
-                    String nbrIdCarteDansMain = readLine();
-                    setArgServ(nbrIdCarteDansMain);
-                    for(int i = 0; i < Integer.parseInt(nbrIdCarteDansMain); i++){
-                        setArgServ(readLine());
-                    }
-                }
-                else if (response.equalsIgnoreCase("RETURN NBR_ACTION_CLIENT")) {
-                    setArgServ(readLine());
-                }
-                else if (response.equalsIgnoreCase("RETURN ACTION")) {
-                    String typeAction = readLine();
-                    // Pour chaque action
-                    setArgServ(typeAction); // Envoie le type de l'action
-                    setArgServ(readLine()); // Envoie le timestamp
-                    if(typeAction.equals("CREER_CARTE") || typeAction.equals("DEBLOQUER_CARTE") || typeAction.equals("SUPPRIMER_CARTE")){
-                        for(int i = 0; i < 2; i++){
-                            setArgServ(readLine());
-                        }
-                    }
-                    if(typeAction.equals("COMBATTRE_CARTE")){
-                        for(int i = 0; i < 5; i++){
-                            setArgServ(readLine());
-                        }
-                    }
-                    if(typeAction.equals("ECHANGER_CARTE")){
-                        for(int i = 0; i < 6; i++){
-                            setArgServ(readLine());
-                        }
-                    }
-                }
-                else if (response.equalsIgnoreCase("RETURN GET_ID_FREE_BOT")) {
-                    String nbrIdFreeBot = readLine();
-                    setArgServ(nbrIdFreeBot);
-                    for(int i = 0; i < Integer.parseInt(nbrIdFreeBot); i++){
-                        setArgServ(readLine());
-                    }
+                if (response == null) {
+                    throw new IOException("Flux fermé");
                 }
                 
-                // Affiche la réponse du serveur
+                // Dispatcher vers les handlers spécialisés
+                if (handleImageCommands(response)){
+                    retourServeur.typeMessage = response;
+                    continue;
+                }
+                if (handleEchangerCarteCommands(response)){
+                    retourServeur.typeMessage = response;
+                    continue;
+                }
+                if (handleCombattreCarteCommands(response)){
+                    retourServeur.typeMessage = response;
+                    continue;
+                }
+                if (handleClientCommands(response)){
+                    retourServeur.typeMessage = response;
+                    continue;
+                }
+                if (handleGetCommands(response)){
+                    retourServeur.typeMessage = response;
+                    continue;
+                }
+                if (handleActionsCommands(response)){
+                    retourServeur.typeMessage = response;
+                    continue;
+                }
+                
+                // Affichage final
                 retourServeur.typeMessage = response;
-
+                
                 if (response.contains("Connexion refusée")) {
                     seDeconnecter();
                     return;
                 }
             }
-
+            
             System.out.println("\nConnexion au serveur perdue.");
             seDeconnecter();
-            return;
-
+            
         } catch (IOException e) {
             if (connectedToServeur) System.out.println("\nConnexion au serveur perdue.");
         } finally {
             if (connectedToServeur) seDeconnecter();
         }
+    }
+
+    // -------------------------
+    // Handler pour les commandes d'images
+    // -------------------------
+    private boolean handleImageCommands(String response) throws IOException {
+        if (response.equalsIgnoreCase("RETURN ID")) {
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("RETURN ID IMAGE")) {
+            recupererImagesManquantes();
+            System.out.print("> ");
+            return true;
+        }
+        if (response.equalsIgnoreCase("RECUP IMAGE ORIGINALE")) {
+            recevoirImage(true);
+            System.out.print("> ");
+            return true;
+        }
+        if (response.equalsIgnoreCase("RECUP IMAGE PERSONNALISEE")) {
+            recevoirImage(false);
+            System.out.print("> ");
+            return true;
+        }
+        return false;
+    }
+    
+    // -------------------------
+    // Handler pour les commandes d'échange de cartes
+    // -------------------------
+    private boolean handleEchangerCarteCommands(String response) throws IOException {
+        if (response.equalsIgnoreCase("DEMANDE ECHANGER_CARTE")) {
+            recevoirDemandeEchangerCarte();
+            for(int i = 0; i < 3; i++){
+                setArgServ(readLine());
+            }
+            return true;
+        }
+        if (response.equalsIgnoreCase("ANNULER DEMANDE ECHANGER_CARTE")) {
+            recevoirAnnulerDemandeEchangerCarte();
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("DEMANDE CLIENT_EN_ATTENTE ECHANGER_CARTE")) {
+            reponseSiClientEnAttenteEchangerCarte();
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE")) {
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("CONSULTE ECHANGER_CARTE")) {
+            recevoirConsulteEchangerCarte();
+            return true;
+        }
+        if (response.equalsIgnoreCase("RESULTAT ECHANGER_CARTE")) {
+            recevoirResultatEchangerCarte();
+            return true;
+        }
+        return false;
+    }
+
+    // -------------------------
+    // Handler pour les commandes de combat de cartes
+    // -------------------------
+    private boolean handleCombattreCarteCommands(String response) throws IOException {
+        if (response.equalsIgnoreCase("DEMANDE COMBATTRE_CARTE")) {
+            recevoirDemandeCombattreCarte();
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("ANNULER DEMANDE COMBATTRE_CARTE")) {
+            recevoirAnnulerDemandeCombattreCarte();
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("REFUSER COMBATTRE_CARTE")) {
+            recevoirRefuserCombattreCarte();
+            return true;
+        }
+        if (response.equalsIgnoreCase("DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE")) {
+            reponseSiClientEnAttenteCombattreCarte();
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE")) {
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("LANCER COMBATTRE_CARTE")) {
+            recevoirLancerCombattreCarte();
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("ATTAQUE COMBATTRE_CARTE")) {
+            recevoirAttaqueCombattreCarte();
+            for(int i = 0; i < 3; i++){
+                setArgServ(readLine());
+            }
+            return true;
+        }
+        if (response.equalsIgnoreCase("RESULTAT COMBATTRE_CARTE")) {
+            recevoirResultatCombattreCarte();
+            setArgServ(readLine());
+            return true;
+        }
+        return false;
+    }
+
+    // -------------------------
+    // Handler pour les commandes du joueur
+    // -------------------------
+    private boolean handleClientCommands(String response) throws IOException {
+        if (response.equalsIgnoreCase("OK NOM_CLIENT")) {
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("OK CARTE_PREF")) {
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("OK IMAGE_PROFIL")) {
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("OK CONNEXION_CLIENT")) {
+            for(int i = 0; i < 8; i++){
+                setArgServ(readLine());
+            }
+            return true;
+        }
+        if (response.equalsIgnoreCase("ERREUR CONNEXION_CLIENT")) {
+            for(int i = 0; i < 8; i++){
+                setArgServ(readLine());
+            }
+            return true;
+        }
+        if (response.equalsIgnoreCase("OK DECONNEXION_CLIENT")) {
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("DECONNEXION_CLIENT_DISTANT")) {
+            int idClientDistantDeconnectee = Integer.parseInt(readLine());
+            client.enAttenteJoueurQuiSeDeconnecte(idClientDistantDeconnectee);
+            client.enAttenteCombatJoueurQuiSeDeconnecte(idClientDistantDeconnectee);
+            return true;
+        }
+        return false;
+    }
+
+    // -------------------------
+    // Handler pour les commandes GET (récupération de données)
+    // -------------------------
+    private boolean handleGetCommands(String response) throws IOException {
+        if (response.equalsIgnoreCase("RETURN GET_FREE_ID_CARTE")) {
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("ERREUR GET_FREE_ID_CARTE")) {
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("RETURN GET_CLIENT")) {
+            for(int i = 0; i < 5; i++){
+                setArgServ(readLine());
+            }
+            return true;
+        }
+        if (response.equalsIgnoreCase("ERREUR GET_CLIENT")) {
+            for(int i = 0; i < 5; i++){
+                setArgServ("0");
+            }
+            return true;
+        }
+        if (response.equalsIgnoreCase("RETURN GET_CARTE")) {
+            for(int i = 0; i < 7; i++){
+                setArgServ(readLine());
+            }
+            return true;
+        }
+        if (response.equalsIgnoreCase("ERREUR GET_CARTE")) {
+            for(int i = 0; i < 7; i++){
+                setArgServ("0");
+            }
+            return true;
+        }
+        if (response.equalsIgnoreCase("RETURN GET_ID_ACTIVE_CLIENT")) {
+            String nbrIdActiveClient = readLine();
+            setArgServ(nbrIdActiveClient);
+            for(int i = 0; i < Integer.parseInt(nbrIdActiveClient); i++){
+                setArgServ(readLine());
+            }
+            return true;
+        }
+        if (response.equalsIgnoreCase("RETURN GET_ID_MAIN_CLIENT")) {
+            String nbrIdCarteDansMain = readLine();
+            setArgServ(nbrIdCarteDansMain);
+            for(int i = 0; i < Integer.parseInt(nbrIdCarteDansMain); i++){
+                setArgServ(readLine());
+            }
+            return true;
+        }
+        if (response.equalsIgnoreCase("RETURN GET_ID_FREE_BOT")) {
+            String nbrIdFreeBot = readLine();
+            setArgServ(nbrIdFreeBot);
+            for(int i = 0; i < Integer.parseInt(nbrIdFreeBot); i++){
+                setArgServ(readLine());
+            }
+            return true;
+        }
+        return false;
+    }
+
+    // -------------------------
+    // Handler pour les commandes générales (actions)
+    // -------------------------
+    private boolean handleActionsCommands(String response) throws IOException {
+        if (response.equalsIgnoreCase("RETURN NBR_ACTION_CLIENT")) {
+            setArgServ(readLine());
+            return true;
+        }
+        if (response.equalsIgnoreCase("RETURN ACTION")) {
+            String typeAction = readLine();
+            setArgServ(typeAction);
+            setArgServ(readLine()); // timestamp
+            
+            if(typeAction.equals("CREER_CARTE") || typeAction.equals("DEBLOQUER_CARTE") || typeAction.equals("SUPPRIMER_CARTE")){
+                for(int i = 0; i < 2; i++){
+                    setArgServ(readLine());
+                }
+            }
+            if(typeAction.equals("COMBATTRE_CARTE")){
+                for(int i = 0; i < 5; i++){
+                    setArgServ(readLine());
+                }
+            }
+            if(typeAction.equals("ECHANGER_CARTE")){
+                for(int i = 0; i < 6; i++){
+                    setArgServ(readLine());
+                }
+            }
+            return true;
+        }
+        return false;
     }
 
     // Fonction pour définir et récupérer les arguments du serveur 
@@ -1002,19 +1108,6 @@ public class Serveur {
         socketOut.write(request.getBytes("UTF-8"));
         socketOut.flush();
         System.out.println("Demande de récupération envoyée (id = " + idImage + ")");
-    }
-
-    // Lecture d'une ligne depuis InputStream
-    private String readLine() throws IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        int b;
-        while ((b = socketIn.read()) != -1) {
-            if (b == '\n') break;
-            baos.write(b);
-        }
-        if (baos.size() == 0 && b == -1) return null;
-        String line = baos.toString("UTF-8");
-        return line.replace("\r", ""); // <- enlève le \r s’il existe
     }
 
     // -------------------------

@@ -30,7 +30,7 @@ int envoyerDemandeCombattreCarte(int idClient, int client_socket){
     return 0;
 }
 
-int annulerDemandeEchangerCarte(int idClient, int client_socket){
+int annulerDemandeCombattreCarte(int idClient, int client_socket){
     // Récupération des données
     char idClient2[64];
     read_line(client_socket, idClient2, sizeof(idClient2));
@@ -52,7 +52,7 @@ int annulerDemandeEchangerCarte(int idClient, int client_socket){
     return 0;
 }
 
-int refuserEchangerCarte(int client_socket){
+int refuserCombattreCarte(int client_socket){
     // Récupération des données
     char idClient2[64];
     read_line(client_socket, idClient2, sizeof(idClient2));
@@ -194,7 +194,7 @@ int resultatCombattreCarte(int client_socket){
     PQclear(result);
 
     // Création du bloc combattre carte
-    char data[256];
+    char data[512];
     snprintf(data, sizeof(data), "COMBATTRE_CARTE %s %s %s %s %s", idClientDemandeur, idClientAccepteur, idCartePassee, nomCartePassee, isClientDemandeurAGagnee);
     Block* newBlock = creerBloc(bc, data);
     
