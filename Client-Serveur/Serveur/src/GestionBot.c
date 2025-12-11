@@ -1,5 +1,13 @@
 #include "../include/GestionBot.h"
 
+int inscriptionBot(char *idBot, char *nom, char *identifiant, char *mdp){
+    pthread_mutex_lock(&lock);
+    ajouterJoueurDansBDD(conn, idBot, nom, identifiant, mdp, "false");
+    pthread_mutex_unlock(&lock);
+
+    return 0;
+}
+
 int connexionBot(int idBot){
     pthread_mutex_lock(&lock);
     bots[nbBots].idBot = idBot;

@@ -22,7 +22,7 @@ int modifierNomDansBDD(PGconn *conn, char *idJoueur, char *nom);
 int modifierCartePrefDansBDD(PGconn *conn, char *idJoueur, char *idCarte);
 int modifierImageProfilDansBDD(PGconn *conn, char *idJoueur, char *idImage);
 int ajouterActionDansBDD(PGconn *conn, char *typeAction, char *data, int idBloc, int joueurSource, int joueurCible);
-int ajouterJoueurDansBDD(PGconn *conn, char *nomClient, char *idClient, char *mdpClient, char *estBot);
+int ajouterJoueurDansBDD(PGconn *conn, char *idJoueur, char *nomClient, char *idClient, char *mdpClient, char *estBot);
 
 // Fonctions techniques BDD
 void afficheBDD(PGconn *conn);

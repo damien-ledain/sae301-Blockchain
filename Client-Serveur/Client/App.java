@@ -110,7 +110,8 @@ public class App {
             if (message.equalsIgnoreCase("creer carte")) {
                 System.out.print("Id de la carte : ");
                 String idCarte = console.readLine();
-                String titre = "Titre";
+                System.out.print("Titre de la carte : ");
+                String titre = console.readLine();
                 String pv = "69";
                 String atq = "120";
                 System.out.print("Id de l'image : ");
@@ -119,7 +120,7 @@ public class App {
                 String nomImage = console.readLine();
                 String cheminImage = "./images_a_envoyer/" + nomImage;
                 String rarete = Rarete.CREATEUR.toString();
-                String description = "Description";
+                String description = "'''''''''''''''''''''''''''''";
 
                 client.creerCarte(idCarte, titre, pv, atq, idImage, cheminImage, rarete, description);
                 continue;
@@ -161,10 +162,8 @@ public class App {
                 String idClient = console.readLine();
                 System.out.print("Mot de passe : ");
                 String mdpClient = console.readLine();
-                System.out.print("Est Bot : ");
-                String estBot = console.readLine();
                 
-                client.inscriptionClient(nomClient, idClient, mdpClient, estBot);
+                client.inscriptionClient(nomClient, idClient, mdpClient);
                 continue;
             }
 

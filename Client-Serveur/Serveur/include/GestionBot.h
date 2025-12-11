@@ -11,6 +11,7 @@
 #include "../include/Blockchain.h"
 #include "../include/Thread.h"
 
+int inscriptionBot(char *idBot, char *nom, char *identifiant, char *mdp);
 int connexionBot(int idBot);
 int deconnexionBot(int idBot);
 int getIdFreeBotByIdBot(int idBot);

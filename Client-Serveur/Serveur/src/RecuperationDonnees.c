@@ -69,7 +69,7 @@ int getCarte(int client_socket){
     snprintf(titre, sizeof(titre), "%s", PQgetvalue(result, 0, 1));
     char atq[64];
     snprintf(atq, sizeof(atq), "%s", PQgetvalue(result, 0, 2));
-    char description[64];
+    char description[512];
     snprintf(description, sizeof(description), "%s", PQgetvalue(result, 0, 3));
     char pv[64];
     snprintf(pv, sizeof(pv), "%s", PQgetvalue(result, 0, 4));

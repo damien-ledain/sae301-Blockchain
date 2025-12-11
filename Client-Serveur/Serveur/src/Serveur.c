@@ -36,8 +36,10 @@ void stopServeur() {
         send(clients[i].socketClient, msg, strlen(msg), 0);
         close(clients[i].socketClient);
     }
+    
     nbClients = 0;
     pthread_mutex_unlock(&lock);
+    //usleep(100000); // 100ms de délai
     libereBlockchain(bc);
     printf("Blockchain libérée\n");
     printf("Arrêt du serveur...\n");
@@ -337,21 +339,29 @@ void verificationTablesManquantes() {
 void affichageDesCommandesServeur() {
     printf("\n===== Commandes du serveur =====\n");
 
-    printf("  ls                     : Affiche les commandes serveurs\n");
-    printf("  stop                   : Arrête proprement le serveur\n");
-    printf("  show thread            : Affiche les threads actifs\n");
-    printf("  show Blockchain        : Affiche le contenu actuel de la Blockchain\n");
-    printf("  creer Bloc             : Crée un nouveau bloc dans la Blockchain\n");
-    printf("  verify Blockchain      : Vérifie si la Blockchain est valide\n");
-    printf("  connect BDD            : Établit la connexion à la base de données\n");
-    printf("  deconnect BDD          : Ferme la connexion à la base de données\n");
-    printf("  check connexion BDD    : Vérifie si la connexion à la base de données est active\n");
-    printf("  vide BDD               : Suprime les attributs de Bloc, Action, Carte et Collection\n");
-    printf("  ajout image manquante  : Ajoutes les images Originales manquantes de la BDD dans la BDD\n");
-    printf("  ajout carte manquante  : Ajoutes les cartes Originales manquantes de la BDD dans la BDD\n");
+    printf("  ls                         : Affiche les commandes serveurs\n");
+    printf("  stop                       : Arrête proprement le serveur\n");
+    printf("  show thread                : Affiche les threads actifs\n");
+    printf("  show Blockchain            : Affiche le contenu actuel de la Blockchain\n");
+    printf("  creer Bloc                 : Crée un nouveau bloc dans la Blockchain\n");
+    printf("  verify Blockchain          : Vérifie si la Blockchain est valide\n");
+    printf("  connect BDD                : Établit la connexion à la base de données\n");
+    printf("  deconnect BDD              : Ferme la connexion à la base de données\n");
+    printf("  check connexion BDD        : Vérifie si la connexion à la base de données est active\n");
+    printf("  vide BDD                   : Supprime les tables Bloc, Action, Carte et Collection\n");
+    printf("  ajout image manquante      : Ajoute les images originales manquantes à la BDD\n");
+    printf("  ajout carte manquante      : Ajoute les cartes originales manquantes à la BDD\n");
+
+    printf("  connexion bot              : Connecte un bot via identifiants\n");
+    printf("  creer carte bot            : Crée une carte et l'associe à un bot\n");
+    printf("  debloquer carte bot        : Débloque une carte pour un bot\n");
+    printf("  ajouter main bot           : Ajoute une carte dans la main d’un bot\n");
+    printf("  retirer main bot           : Retire une carte de la main d’un bot\n");
+    printf("  deconnexion bot            : Déconnecte un bot\n");
 
     printf("================================\n\n");
 }
+
 
 // ========== MAIN SERVEUR ==========
 

@@ -8,8 +8,8 @@ int inscriptionClient(int client_socket){
     read_line(client_socket, idClient, sizeof(idClient));
     char mdpClient[255];
     read_line(client_socket, mdpClient, sizeof(mdpClient));
-    char estBot[6];
-    read_line(client_socket, estBot, sizeof(estBot));
+
+    pthread_mutex_lock(&lock);
 
     // Vérifie si l'identifiant unique n'existe pas déjà
     char requete[256];
@@ -19,20 +19,36 @@ int inscriptionClient(int client_socket){
     if(PQntuples(result) > 0){
         printf("Identifiant déjà utilisé\n");
         PQclear(result);
+        pthread_mutex_unlock(&lock);
         return -2;
     }
     PQclear(result);
 
+    // Calcul une id libre
+    int freeIdJoueur;
+
+    snprintf(requete, sizeof(requete), "SELECT MAX(id_joueur) FROM Joueur;");
+    result = requeteBDDReturnPGresult(conn, requete);
+
+    freeIdJoueur = atoi(PQgetvalue(result, 0, 0)); // Récupérer l'id le plus haut
+    if(freeIdJoueur < 19) freeIdJoueur = 19;
+    freeIdJoueur++; // Utiliser l'id suivant non utilisé
+
+    char idJoueur[64];
+    snprintf(idJoueur, sizeof(idJoueur), "%d", freeIdJoueur);
 
     // Ajout du Joueur dans la BDD
-    if(ajouterJoueurDansBDD(conn, nomClient, idClient, mdpClient, estBot) < 0){
+    if(ajouterJoueurDansBDD(conn, idJoueur, nomClient, idClient, mdpClient, "false") < 0){
         printf("Erreur insertion joueur dans BDD\n");
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     printf("Joueur inséré dans la BDD\n");
+
+    pthread_mutex_unlock(&lock);
     
     // Prévient le client de la réussite
-    char message[] = "OK INSCRIPTION_CLIENT\n";
+    char message[] = "OK INSCRIPTION_CLIENT\n0\n";
     send(client_socket, message, strlen(message), 0);
     return 0;
 }
@@ -74,6 +90,10 @@ int connexionClient(int *myId, int client_socket){
 
     if(strcmp(est_bot, "t") == 0){
         printf("Impossible de se connecter à un compte d'un ordinateur\n");
+        return -1;
+    }
+    if(getIdActiveClientByIdJoueur(atoi(idJoueur)) != -1 ){
+        printf("Un client est déjà connecté à ce compte\n");
         return -1;
     }
 

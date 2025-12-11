@@ -8,6 +8,7 @@ public class Serveur {
     public int port = 65432;
     public boolean connectedToServeur = false;
     public boolean connectedToAccount = false;
+    public boolean lostConnexionToServeur = false;
 
     // Info Utilisateur
     public int Id = 0;
@@ -33,6 +34,7 @@ public class Serveur {
     private Thread listenerThread;
     private Thread afficherRetourServeurThread;
     private volatile String argumentServeur = "";
+    private Thread deconnexionServeurThread;
 
     // Instance du programme principal
     private App client = new App();
@@ -84,6 +86,7 @@ public class Serveur {
         System.out.println("\n--- Déconnexion en cours ---");
         
         connectedToServeur = false;
+        lostConnexionToServeur = true;
 
         // Fermeture socket
         try {
@@ -148,6 +151,9 @@ public class Serveur {
 
           afficherRetourServeurThread = new Thread(() -> afficherRetourServeur());
           afficherRetourServeurThread.start();
+
+          deconnexionServeurThread = new Thread(() -> deconnexionServeur());
+          deconnexionServeurThread.start();
         } catch (IOException  e) {
             System.out.println("Erreur : " + e.getMessage());
         }
@@ -194,7 +200,7 @@ public class Serveur {
     public void creerCarte(String idCarte, String titreCarte, String pvCarte, String atqCarte, String idImage, String cheminImage, String rareteCarte, String descriptionCarte){
         // Si c'est une nouvelle image est utilisé que celles du jeu (id > 50)
         // Et que le nom de l'image n'est pas None (pour les Test)
-        if(Integer.parseInt(idImage) > 50 && !cheminImage.equalsIgnoreCase("./images_a_envoyer/none")){
+        if(Integer.parseInt(idImage) > 50 && !cheminImage.equalsIgnoreCase("none")){
             envoyerImageVersServeur(Integer.parseInt(idImage), cheminImage); // Envoyer l'image à la BDD
         }
 
@@ -366,9 +372,9 @@ public class Serveur {
         envoyerCommandeArguments(cmd, args);
     }
 
-    public void inscriptionClient(String nomClient, String idClient, String mdpClient, String estBot){
+    public void inscriptionClient(String nomClient, String idClient, String mdpClient){
         String cmd = "INSCRIPTION_CLIENT";
-        String[] args = {nomClient, idClient, mdpClient, estBot};
+        String[] args = {nomClient, idClient, mdpClient};
         envoyerCommandeArguments(cmd, args);
     }
 
@@ -701,13 +707,10 @@ public class Serveur {
                 }
             }
             
-            System.out.println("\nConnexion au serveur perdue.");
-            seDeconnecter();
+            lostConnexionToServeur = true;
             
         } catch (IOException e) {
-            if (connectedToServeur) System.out.println("\nConnexion au serveur perdue.");
-        } finally {
-            if (connectedToServeur) seDeconnecter();
+            if (connectedToServeur) lostConnexionToServeur = true;
         }
     }
 
@@ -893,7 +896,11 @@ public class Serveur {
         }
         if (response.equalsIgnoreCase("ERREUR GET_CARTE")) {
             for(int i = 0; i < 7; i++){
-                setArgServ("0");
+                if(i == 5){ // La rareté
+                    setArgServ("AUCUNE");
+                }else{
+                    setArgServ("0");
+                }
             }
             return true;
         }
@@ -994,6 +1001,17 @@ public class Serveur {
 
             try { Thread.sleep(10); } catch (InterruptedException e) { break; }
         }
+    }
+
+    // -------------------------
+    // Thread De Déconnexion Du Serveur Quand Il Se Ferme
+    // -------------------------
+    private void deconnexionServeur() {
+        while (lostConnexionToServeur == false) {
+            // Attend 1 seconde
+            try { Thread.sleep(100); } catch (InterruptedException e) { break; }
+        }
+        seDeconnecter();
     }
     
     // -------------------------

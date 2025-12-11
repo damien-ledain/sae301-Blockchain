@@ -263,10 +263,10 @@ int ajouterActionDansBDD(PGconn *conn, char *typeAction, char *data, int idBloc,
     return requeteBDD(conn, requete);
 }
 
-int ajouterJoueurDansBDD(PGconn *conn, char *nomClient, char *idClient, char *mdpClient, char *estBot){
+int ajouterJoueurDansBDD(PGconn *conn, char *idJoueur, char *nomClient, char *idClient, char *mdpClient, char *estBot){
     char requete[256];
-    snprintf(requete, sizeof(requete), "INSERT INTO Joueur (nom, id_user, mot_de_passe, est_bot) VALUES ('%s', '%s', '%s', %s)"
-                                        ,nomClient, idClient, mdpClient, estBot);
+    snprintf(requete, sizeof(requete), "INSERT INTO Joueur (id_joueur, nom, id_user, mot_de_passe, est_bot) VALUES ('%s', '%s', '%s', '%s', %s)"
+                                        , idJoueur, nomClient, idClient, mdpClient, estBot);
 
     return requeteBDD(conn, requete);
 }
@@ -299,14 +299,14 @@ int checkConnection(PGconn *conn) {
 
 int viderBDD(PGconn *conn){
     char requete[256];
-    snprintf(requete, sizeof(requete), "DELETE FROM MainJoueur; DELETE FROM Carte; DELETE FROM Image; DELETE FROM Action; DELETE FROM Bloc;");
+    snprintf(requete, sizeof(requete), "DROP TABLE IF EXISTS mainjoueur CASCADE; DROP TABLE IF EXISTS action CASCADE; DROP TABLE IF EXISTS bloc CASCADE; DROP TABLE IF EXISTS joueur CASCADE; DROP TABLE IF EXISTS carte CASCADE; DROP TABLE IF EXISTS image CASCADE;");
 
     if(requeteBDD(conn, requete) < 0){
         printf("Erreur dans les suppressions des lignes de la BDD\n");
         return -1;
     }
 
-    printf("Suppressions des lignes de la BDD réussis\n");
+    printf("Suppressions des tables de la BDD réussis\n");
     return 0;
 }
 

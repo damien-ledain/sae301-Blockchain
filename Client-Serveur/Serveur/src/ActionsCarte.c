@@ -14,7 +14,7 @@ int creerCarte(int idClient, int client_socket){
     read_line(client_socket, idImageLine, sizeof(idImageLine));
     char rareteCarte[64];
     read_line(client_socket, rareteCarte, sizeof(rareteCarte));
-    char descriptionCarte[64];
+    char descriptionCarte[512];
     read_line(client_socket, descriptionCarte, sizeof(descriptionCarte));
 
     char idClientStr[64];
@@ -24,7 +24,12 @@ int creerCarte(int idClient, int client_socket){
     
     // Ajout de la Carte dans la BDD
     pthread_mutex_lock(&lock);
-    if(creerCarteDansBDD(conn, idLine, titreCarte, atqLine, descriptionCarte, pvLine, rareteCarte, idImageLine) < 0){
+    // échapper les apostrophes du titre
+    char *escTitre = malloc(strlen(titreCarte)*2 + 1);
+    PQescapeStringConn(conn, escTitre, titreCarte, strlen(titreCarte), NULL);
+    char *escDescription = malloc(strlen(descriptionCarte)*2 + 1);
+    PQescapeStringConn(conn, escDescription, descriptionCarte, strlen(descriptionCarte), NULL);
+    if(creerCarteDansBDD(conn, idLine, escTitre, atqLine, escDescription, pvLine, rareteCarte, idImageLine) < 0){
         printf("Erreur insertion carte dans BDD\n");
         pthread_mutex_unlock(&lock);
         return -1;
@@ -34,10 +39,14 @@ int creerCarte(int idClient, int client_socket){
     // Création du bloc creer carte
     char data[256];
     snprintf(data, sizeof(data), "CREER_CARTE %d %s %s", idClient, idLine, titreCarte);
+    // échapper les apostrophes
+    char *esc = malloc(strlen(data)*2 + 1);
+    PQescapeStringConn(conn, esc, data, strlen(data), NULL);
+
     Block* newBlock = creerBloc(bc, data);
     
     // Ajout du Bloc de l'action creer carte dans la BDD
-    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
+    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, esc, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
         // Annule la carte
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Carte WHERE id_carte = %s;", idLine);
@@ -51,7 +60,7 @@ int creerCarte(int idClient, int client_socket){
     // Ajout l'Action creer carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "CREER_CARTE");
-    if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, idClient, idClient) < 0){
+    if(ajouterActionDansBDD(conn, typeAction, esc, newBlock->index, idClient, idClient) < 0){
         printf("Erreur insertion action dans BDD\n");
         // Annule la carte et le bloc
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Carte WHERE id_carte = %s;", idLine);
@@ -97,10 +106,14 @@ int debloquerCarte(int idClient, int client_socket){
     // Création du bloc debloquer carte
     char data[256];
     snprintf(data, sizeof(data), "DEBLOQUER_CARTE %s %s %s", idClientstr, idCarte, nomCarteDebloquer);
+    // échapper les apostrophes
+    char *esc = malloc(strlen(data)*2 + 1);
+    PQescapeStringConn(conn, esc, data, strlen(data), NULL);
+
     Block* newBlock = creerBloc(bc, data);
     
     // Ajout du Bloc de l'action debloquer carte dans la BDD
-    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
+    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, esc, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
         free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
@@ -111,7 +124,7 @@ int debloquerCarte(int idClient, int client_socket){
     // Ajout l'Action debloquer carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "DEBLOQUER_CARTE");
-    if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
+    if(ajouterActionDansBDD(conn, typeAction, esc, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
         printf("Erreur insertion action dans BDD\n");
         // Annuler Bloc
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
@@ -155,10 +168,14 @@ int supprimerCarte(int idClient, int client_socket){
     // Création du bloc supprimer carte
     char data[256];
     snprintf(data, sizeof(data), "SUPPRIMER_CARTE %s %s %s", idClientstr, idCarte, nomCarte);
+    // échapper les apostrophes
+    char *esc = malloc(strlen(data)*2 + 1);
+    PQescapeStringConn(conn, esc, data, strlen(data), NULL);
+
     Block* newBlock = creerBloc(bc, data);
     
     // Ajout du Bloc de l'action supprimer carte dans la BDD
-    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, newBlock->data, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
+    if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, esc, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
         free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
@@ -169,7 +186,7 @@ int supprimerCarte(int idClient, int client_socket){
     // Ajout l'Action supprimer carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "SUPPRIMER_CARTE");
-    if(ajouterActionDansBDD(conn, typeAction, data, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
+    if(ajouterActionDansBDD(conn, typeAction, esc, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
         printf("Erreur insertion action dans BDD\n");
         // Annuler Bloc
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);

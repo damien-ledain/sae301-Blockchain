@@ -28,8 +28,8 @@ CREATE TABLE IF NOT EXISTS joueur (
     id_user        VARCHAR(50),
     mot_de_passe   VARCHAR(255) NOT NULL,
     est_bot        BOOLEAN NOT NULL DEFAULT false,
-    idcartepref    INTEGER NOT NULL DEFAULT 0,
-    idimageprofil  INTEGER NOT NULL DEFAULT 0,
+    idcartepref    INTEGER NOT NULL DEFAULT -1,
+    idimageprofil  INTEGER NOT NULL DEFAULT -1,
     CONSTRAINT joueur_id_user_key UNIQUE (id_user)
 );
 
