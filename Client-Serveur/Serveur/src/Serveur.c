@@ -352,6 +352,7 @@ void affichageDesCommandesServeur() {
     printf("  ajout image manquante      : Ajoute les images originales manquantes à la BDD\n");
     printf("  ajout carte manquante      : Ajoute les cartes originales manquantes à la BDD\n");
 
+    printf("  inscription bot            : Inscrit un nouveau bot\n");
     printf("  connexion bot              : Connecte un bot via identifiants\n");
     printf("  creer carte bot            : Crée une carte et l'associe à un bot\n");
     printf("  debloquer carte bot        : Débloque une carte pour un bot\n");

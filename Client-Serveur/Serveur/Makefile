@@ -1,6 +1,8 @@
 #make           # Compile le serveur
 #make tests     # Compile tous les tests
-#make run       # Lance le serveur
+#make run       # Lance le serveur (par défaut se connecte à la BDD : host=linserv-info-01.campus.unice.fr dbname=ld401629)
+#Lance le serveur qui se connecte la BDD en argument
+#make run DB_INFO="host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629"
 #make run-test-bdd          # Lance le test BDD
 #make run-test-blockchain   # Lance le test Blockchain
 #make clean     # Nettoie tout

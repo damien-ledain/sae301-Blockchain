@@ -57,7 +57,15 @@ public class Serveur {
         this.port = port;
         
         try {
-            socket = new Socket(host, port);
+            if (port < 0 || port > 65535) {
+                System.out.println("Port invalide ! Le port doit être entre 0 et 65535.");
+                return;
+            }
+
+            socket = new Socket();
+            // Timeout de connexion : 1000 ms (1 seconde)
+            socket.connect(new InetSocketAddress(host, port), 500);
+
             System.out.println("Connecté au serveur " + host + ":" + port);
             connectedToServeur = true;
             
@@ -70,7 +78,9 @@ public class Serveur {
             if (bloquant) {
                 afficherRetourServeurThread.join(); // attend la fin
             }
-
+        
+        } catch (SocketTimeoutException e) {
+            System.out.println("Timeout. La connexion a pris trop de temps : " + host + ":" + port);
         } catch (IOException | InterruptedException e) {
             System.out.println("Erreur : " + e.getMessage());
             return;

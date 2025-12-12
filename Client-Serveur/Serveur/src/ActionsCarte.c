@@ -197,10 +197,6 @@ int supprimerCarte(int idClient, int client_socket){
     }
     printf("Action supprimerCarte insérée dans la BDD\n");
 
-    if(retirerMainDansBDD(conn, idCarte, idClientstr) == 0){
-        printf("Suppression de la carte dans la main du Joueur dans la BDD\n");
-    }
-
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc supprimerCarte créé dans Blockchain\n");

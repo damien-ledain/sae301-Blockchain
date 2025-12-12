@@ -9,11 +9,19 @@ int inscriptionClient(int client_socket){
     char mdpClient[255];
     read_line(client_socket, mdpClient, sizeof(mdpClient));
 
+    // échapper les apostrophes du titre
+    char *escNom = malloc(strlen(nomClient)*2 + 1);
+    PQescapeStringConn(conn, escNom, nomClient, strlen(nomClient), NULL);
+    char *escIdentifiant = malloc(strlen(idClient)*2 + 1);
+    PQescapeStringConn(conn, escIdentifiant, idClient, strlen(idClient), NULL);
+    char *escMDP = malloc(strlen(mdpClient)*2 + 1);
+    PQescapeStringConn(conn, escMDP, mdpClient, strlen(mdpClient), NULL);
+
     pthread_mutex_lock(&lock);
 
     // Vérifie si l'identifiant unique n'existe pas déjà
     char requete[256];
-    snprintf(requete, sizeof(requete), "SELECT * FROM Joueur WHERE id_user = '%s';", idClient);
+    snprintf(requete, sizeof(requete), "SELECT * FROM Joueur WHERE id_user = '%s';", escIdentifiant);
 
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
     if(PQntuples(result) > 0){
@@ -38,7 +46,7 @@ int inscriptionClient(int client_socket){
     snprintf(idJoueur, sizeof(idJoueur), "%d", freeIdJoueur);
 
     // Ajout du Joueur dans la BDD
-    if(ajouterJoueurDansBDD(conn, idJoueur, nomClient, idClient, mdpClient, "false") < 0){
+    if(ajouterJoueurDansBDD(conn, idJoueur, escNom, escIdentifiant, escMDP, "false") < 0){
         printf("Erreur insertion joueur dans BDD\n");
         pthread_mutex_unlock(&lock);
         return -1;
@@ -59,8 +67,14 @@ int connexionClient(int *myId, int client_socket){
     char mdpClient[64];
     read_line(client_socket, mdpClient, sizeof(mdpClient));
 
+    // échapper les apostrophes du titre
+    char *escIdentifiant = malloc(strlen(idClient)*2 + 1);
+    PQescapeStringConn(conn, escIdentifiant, idClient, strlen(idClient), NULL);
+    char *escMDP = malloc(strlen(mdpClient)*2 + 1);
+    PQescapeStringConn(conn, escMDP, mdpClient, strlen(mdpClient), NULL);
+
     char requete[256];
-    snprintf(requete, sizeof(requete), "SELECT * FROM Joueur WHERE id_user = '%s' AND mot_de_passe = '%s';", idClient, mdpClient);
+    snprintf(requete, sizeof(requete), "SELECT * FROM Joueur WHERE id_user = '%s' AND mot_de_passe = '%s';", escIdentifiant, escMDP);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
 
     if(PQntuples(result) < 1){
@@ -132,12 +146,15 @@ int modifierNom(int idClient, int client_socket){
     // Récupération des données de l'inscription
     char nom[64];
     read_line(client_socket, nom, sizeof(nom));
+    // échapper les apostrophes du titre
+    char *escNom = malloc(strlen(nom)*2 + 1);
+    PQescapeStringConn(conn, escNom, nom, strlen(nom), NULL);
 
     char idClientStr[64];
     snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
 
     // Ajout du Joueur dans la BDD
-    if(modifierNomDansBDD(conn, idClientStr, nom) < 0){
+    if(modifierNomDansBDD(conn, idClientStr, escNom) < 0){
         printf("Erreur modification Nom dans BDD\n");
         return -1;
     }

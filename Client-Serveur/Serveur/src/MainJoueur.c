@@ -30,7 +30,9 @@ int retirerMain(int idClient, int client_socket){
     snprintf(idClientStr, sizeof(idClientStr), "%d", idClient);
 
     // Ajout du Joueur dans la BDD
-    if(retirerMainDansBDD(conn, idCarte, idClientStr) < 0){
+    int temp = retirerMainDansBDD(conn, idCarte, idClientStr);
+    if(temp < 0){
+        printf("%d", temp);
         printf("Erreur suppression MainJoueur dans BDD\n");
         return -1;
     }
