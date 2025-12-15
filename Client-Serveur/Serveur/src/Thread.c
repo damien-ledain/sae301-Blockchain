@@ -261,16 +261,6 @@ int handleCombattreCarteCommands(char *line, int myId, int client_socket) {
         refuserCombattreCarte(client_socket);
         return 1;
     }
-    if (strcmp(line, "DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE") == 0) {
-        printf("Commande DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE détectée\n");
-        demanderSiClientEnAttenteCombattreCarte(myId, client_socket);
-        return 1;
-    }
-    if (strcmp(line, "REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE") == 0) {
-        printf("Commande REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE détectée\n");
-        reponseSiClientEnAttenteCombattreCarte(client_socket);
-        return 1;
-    }
     if (strcmp(line, "LANCER COMBATTRE_CARTE") == 0) {
         printf("Commande LANCER COMBATTRE_CARTE détectée\n");
         lancerCombattreCarte(myId, client_socket);
@@ -574,56 +564,33 @@ void* command_listener() {
         }
         else if (strcmp(cmd, "inscription bot") == 0) {
             char idBot[256];
-            printf("Id du nouveau bot : ");
-            fgets(idBot, sizeof(idBot), stdin);
-            idBot[strcspn(idBot, "\r\n")] = 0; // retirer \n
-            
             char nom[256];
+            char identifiant[256];
+            char mdp[256];
+
+            printf("Id du nouveau bot (1-19) : ");
+            fgets(idBot, sizeof(idBot), stdin);
             printf("Nom du bot : ");
             fgets(nom, sizeof(nom), stdin);
-            nom[strcspn(nom, "\r\n")] = 0; // retirer \n
-
-            char identifiant[256];
             printf("Identifiant du bot : ");
             fgets(identifiant, sizeof(identifiant), stdin);
-            identifiant[strcspn(identifiant, "\r\n")] = 0; // retirer \n
-            
-            char mdp[256];
             printf("Mot de passe du bot : ");
             fgets(mdp, sizeof(mdp), stdin);
-            mdp[strcspn(mdp, "\r\n")] = 0; // retirer \n
+            // retirer \n
+            idBot[strcspn(idBot, "\r\n")] = 0; 
+            nom[strcspn(nom, "\r\n")] = 0;
+            identifiant[strcspn(identifiant, "\r\n")] = 0;
+            mdp[strcspn(mdp, "\r\n")] = 0;
 
-            char requete[1024];
-            snprintf(requete, sizeof(requete), "SELECT id_joueur FROM Joueur WHERE id_joueur = %s OR id_user = '%s';", idBot, identifiant);
-            PGresult *result = requeteBDDReturnPGresult(conn, requete);
-
-            if(PQntuples(result) == 0){ // C'est id est libre est les identifiants ne sont pas utilisés
-                inscriptionBot(idBot, nom, identifiant, mdp);
-                printf("Inscription du bot %s\n", idBot);
-            }else{
-                printf("L'id ou l'identifiants sont déjà utilisés\n");
-            }
+            inscriptionBot(idBot, nom, identifiant, mdp);
         }
         else if (strcmp(cmd, "connexion bot") == 0) {
-            char identifiant[256];
-            printf("Identifiant du bot : ");
-            fgets(identifiant, sizeof(identifiant), stdin);
-            identifiant[strcspn(identifiant, "\r\n")] = 0; // retirer \n
-            
-            char mdp[256];
-            printf("Mot de passe du bot : ");
-            fgets(mdp, sizeof(mdp), stdin);
-            mdp[strcspn(mdp, "\r\n")] = 0; // retirer \n
+            char id[256];
+            printf("Id du bot : ");
+            fgets(id, sizeof(id), stdin);
+            id[strcspn(id, "\r\n")] = 0; // retirer \n
 
-            char requete[1024];
-            snprintf(requete, sizeof(requete), "SELECT id_joueur FROM Joueur WHERE id_user = '%s' AND mot_de_passe = '%s' AND est_bot = 't';", identifiant, mdp);
-            PGresult *result = requeteBDDReturnPGresult(conn, requete);
-
-            if(PQntuples(result) == 1){ // Si un bot est trouvé dans la BDD
-                connexionBot(atoi(PQgetvalue(result, 0, 0)));
-            }else{
-                printf("Aucun compte bot trouvé dans la BDD avec ces identifiants\n");
-            }
+            connexionBot(atoi(id));
 
             printf("Liste bots connectés : ");
             for(int kk = 0; kk<nbBots; kk++){
@@ -633,70 +600,78 @@ void* command_listener() {
         }
         else if (strcmp(cmd, "creer carte bot") == 0) {
             char idBot[256];
+            char titreCarte[256];
+            char pv[256];
+            char atq[256];
+            char idImage[256];
+            char rarete[256];
+            char description[256];
+
             printf("Id du bot : ");
             fgets(idBot, sizeof(idBot), stdin);
-            idBot[strcspn(idBot, "\r\n")] = 0; // retirer \n
-            char titreCarte[256];
             printf("Titre de la carte : ");
             fgets(titreCarte, sizeof(titreCarte), stdin);
-            titreCarte[strcspn(titreCarte, "\r\n")] = 0; // retirer \n
-            char pv[256];
             printf("pv de la carte : ");
             fgets(pv, sizeof(pv), stdin);
-            pv[strcspn(pv, "\r\n")] = 0; // retirer \n
-            char atq[256];
             printf("atq de la carte : ");
             fgets(atq, sizeof(atq), stdin);
-            atq[strcspn(atq, "\r\n")] = 0; // retirer \n
-            char idImage[256];
             printf("Id de l'image de la carte (1-50) : ");
             fgets(idImage, sizeof(idImage), stdin);
-            idImage[strcspn(idImage, "\r\n")] = 0; // retirer \n
-            char rarete[256];
             printf("Rarete de la carte (COMMUNE/RARE/EPIQUE/MYTHIQUE/CREATEUR/LEGENDAIRE) : ");
             fgets(rarete, sizeof(rarete), stdin);
-            rarete[strcspn(rarete, "\r\n")] = 0; // retirer \n
-            char description[256];
             printf("Description de la carte : ");
             fgets(description, sizeof(description), stdin);
-            description[strcspn(description, "\r\n")] = 0; // retirer \n
+            // retirer \n
+            idBot[strcspn(idBot, "\r\n")] = 0;
+            titreCarte[strcspn(titreCarte, "\r\n")] = 0;
+            pv[strcspn(pv, "\r\n")] = 0;
+            atq[strcspn(atq, "\r\n")] = 0;
+            idImage[strcspn(idImage, "\r\n")] = 0;
+            rarete[strcspn(rarete, "\r\n")] = 0;
+            description[strcspn(description, "\r\n")] = 0;
 
             creerCarteBot(idBot, titreCarte, pv, atq, idImage, rarete, description);
         }
         else if (strcmp(cmd, "debloquer carte bot") == 0) {
             char idBot[256];
+            char idCarte[256];
+
             printf("Id du bot : ");
             fgets(idBot, sizeof(idBot), stdin);
-            idBot[strcspn(idBot, "\r\n")] = 0; // retirer \n
-            char idCarte[256];
             printf("Id de la carte (1-50) : ");
             fgets(idCarte, sizeof(idCarte), stdin);
-            idCarte[strcspn(idCarte, "\r\n")] = 0; // retirer \n
+            // retirer \n
+            idBot[strcspn(idBot, "\r\n")] = 0;
+            idCarte[strcspn(idCarte, "\r\n")] = 0;
 
             debloquerCarteBot(idBot, idCarte);
         }
         else if (strcmp(cmd, "ajouter main bot") == 0) {
             char idBot[256];
+            char idCarte[256];
+
             printf("Id du bot : ");
             fgets(idBot, sizeof(idBot), stdin);
-            idBot[strcspn(idBot, "\r\n")] = 0; // retirer \n
-            char idCarte[256];
             printf("Id de la carte : ");
             fgets(idCarte, sizeof(idCarte), stdin);
-            idCarte[strcspn(idCarte, "\r\n")] = 0; // retirer \n
+            // retirer \n
+            idBot[strcspn(idBot, "\r\n")] = 0;
+            idCarte[strcspn(idCarte, "\r\n")] = 0;
 
             ajouterMainBot(idBot, idCarte);
             printf("Carte %s ajoutée dans la main de %s \n", idCarte, idBot);
         }
         else if (strcmp(cmd, "retirer main bot") == 0) {
             char idBot[256];
+            char idCarte[256];
+
             printf("Id du bot : ");
             fgets(idBot, sizeof(idBot), stdin);
-            idBot[strcspn(idBot, "\r\n")] = 0; // retirer \n
-            char idCarte[256];
             printf("Id de la carte : ");
             fgets(idCarte, sizeof(idCarte), stdin);
-            idCarte[strcspn(idCarte, "\r\n")] = 0; // retirer \n
+            // retirer \n
+            idBot[strcspn(idBot, "\r\n")] = 0;
+            idCarte[strcspn(idCarte, "\r\n")] = 0;
 
             retirerMainBot(idBot, idCarte);
             printf("Carte %s retirée de la main de %s \n", idCarte, idBot);
@@ -704,9 +679,8 @@ void* command_listener() {
         else if (strcmp(cmd, "deconnexion bot") == 0) {
             char id[256];
             printf("Id du bot : ");
-            if (fgets(id, sizeof(id), stdin)) {
-                id[strcspn(id, "\r\n")] = 0; // retirer \n
-            }
+            fgets(id, sizeof(id), stdin);
+            id[strcspn(id, "\r\n")] = 0; // retirer \n
 
             deconnexionBot(atoi(id));
 

@@ -31,6 +31,11 @@ int creerCarte(int idClient, int client_socket){
     PQescapeStringConn(conn, escDescription, descriptionCarte, strlen(descriptionCarte), NULL);
     if(creerCarteDansBDD(conn, idLine, escTitre, atqLine, escDescription, pvLine, rareteCarte, idImageLine) < 0){
         printf("Erreur insertion carte dans BDD\n");
+        // Annule l'image>50
+        if(atoi(idLine) > 50){ // Si image personnalisée insérée
+            snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Image WHERE id = %s;", idLine);
+            requeteBDD(conn, requeteAnnulerInsert);
+        }
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -48,7 +53,11 @@ int creerCarte(int idClient, int client_socket){
     // Ajout du Bloc de l'action creer carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, esc, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
-        // Annule la carte
+        // Annule l'image>50 la carte
+        if(atoi(idLine) > 50){ // Si image personnalisée insérée
+            snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Image WHERE id = %s;", idLine);
+            requeteBDD(conn, requeteAnnulerInsert);
+        }
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Carte WHERE id_carte = %s;", idLine);
         requeteBDD(conn, requeteAnnulerInsert);
         free(newBlock); // Evite fuite de mémoire
@@ -62,7 +71,11 @@ int creerCarte(int idClient, int client_socket){
     snprintf(typeAction, sizeof(typeAction), "CREER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, esc, newBlock->index, idClient, idClient) < 0){
         printf("Erreur insertion action dans BDD\n");
-        // Annule la carte et le bloc
+        // Annule l'image>50, la carte et le bloc
+        if(atoi(idLine) > 50){ // Si image personnalisée insérée
+            snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Image WHERE id = %s;", idLine);
+            requeteBDD(conn, requeteAnnulerInsert);
+        }
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Carte WHERE id_carte = %s;", idLine);
         requeteBDD(conn, requeteAnnulerInsert);
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);

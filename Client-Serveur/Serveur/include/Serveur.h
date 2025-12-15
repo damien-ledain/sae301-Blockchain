@@ -10,7 +10,7 @@
 
 #define PORT 65432
 #define MAX_CLIENTS 10
-#define MAX_BOTS 10
+#define MAX_BOTS 6
 
 typedef struct {
     int idClient;

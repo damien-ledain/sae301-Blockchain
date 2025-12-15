@@ -1,4 +1,5 @@
 #include "../include/RecuperationDonnees.h"
+#include "../include/Serveur.h"
 
 int getFreeIdCarte(int client_socket){
     int freeIdCarte;

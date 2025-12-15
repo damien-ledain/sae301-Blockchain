@@ -8,10 +8,10 @@ int envoyerDemandeCombattreCarte(int idClient, int client_socket){
     char idClient1[64];
     snprintf(idClient1, sizeof(idClient1), "%d", idClient);
 
-    // Vérification si echange avec un bot
+    // Vérification si combat avec un bot
     if(getIdFreeBotByIdBot(atoi(idClient2)) != -1){
-        //echangerCarteBot(client_socket, idClient1, idCarte1, idClient2, idCarte2);
-        return 0;
+        bots[getIdFreeBotByIdBot(atoi(idClient2))].isOccupied = 1;
+        return 1;
     }
     
     // Verification si le client est connecté
@@ -66,53 +66,6 @@ int refuserCombattreCarte(int client_socket){
     // Envoie au client 2
     char message[256];
     snprintf(message, sizeof(message), "REFUSER COMBATTRE_CARTE\n");
-    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
-    
-    return 0;
-}
-
-int demanderSiClientEnAttenteCombattreCarte(int idClient, int client_socket){
-    // Récupération des données
-    char idClient2[64];
-    read_line(client_socket, idClient2, sizeof(idClient2));
-
-    char idClient1[64];
-    snprintf(idClient1, sizeof(idClient1), "%d", idClient);
-
-    // Verification si le client est connecté 
-    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
-        // Envoyer au client 1 false
-        char message[256];
-        snprintf(message, sizeof(message), "REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE\n%s\n", "false");
-        send(client_socket, message, strlen(message), 0);
-        return -1;
-    }
-
-    // Envoie au client 2
-    char message[256];
-    snprintf(message, sizeof(message), "DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE\n%s\n", idClient1);
-    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
-    
-    return 0;
-}
-
-int reponseSiClientEnAttenteCombattreCarte(int client_socket){
-    // Récupération des données
-    char idClient2[64];
-    read_line(client_socket, idClient2, sizeof(idClient2));
-    char reponse[64];
-    read_line(client_socket, reponse, sizeof(reponse));
-
-    // Verification si le client est connecté 
-    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
-        return -1;
-    }
-
-    // Envoie au client 2
-    char message[256];
-    snprintf(message, sizeof(message), "REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE\n%s\n", reponse);
     send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
     
     return 0;
@@ -228,6 +181,12 @@ int resultatCombattreCarte(int client_socket){
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc combattreCarte créé dans Blockchain\n");
     pthread_mutex_unlock(&lock);
+
+    // Vérification si combat avec un bot
+    if(getIdFreeBotByIdBot(atoi(idClientAccepteur)) != -1){
+        bots[getIdFreeBotByIdBot(atoi(idClientAccepteur))].isOccupied = 0;
+        return 1;
+    }
 
     // Prévient le client gagnant de la carte qu'il a gagnée
     // Verification si le client est connecté 

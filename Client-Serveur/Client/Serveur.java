@@ -35,6 +35,7 @@ public class Serveur {
     private Thread afficherRetourServeurThread;
     private volatile String argumentServeur = "";
     private Thread deconnexionServeurThread;
+    private Thread appelleFonctionProgrammePrincipalThread;
 
     // Instance du programme principal
     private App client = new App();
@@ -642,6 +643,7 @@ public class Serveur {
         for(int i = 0; i<nbrFreeBot; i++){
             Client newClient = getClient(listIdFreeBot[i]);
             listFreeBot.add(newClient);
+            System.out.println(newClient.estBot);
         }
 
         return listFreeBot;
@@ -755,20 +757,20 @@ public class Serveur {
     // -------------------------
     private boolean handleEchangerCarteCommands(String response) throws IOException {
         if (response.equalsIgnoreCase("DEMANDE ECHANGER_CARTE")) {
-            recevoirDemandeEchangerCarte();
             for(int i = 0; i < 3; i++){
                 setArgServ(readLine());
             }
+            recevoirDemandeEchangerCarte();
             return true;
         }
         if (response.equalsIgnoreCase("ANNULER DEMANDE ECHANGER_CARTE")) {
-            recevoirAnnulerDemandeEchangerCarte();
             setArgServ(readLine());
+            recevoirAnnulerDemandeEchangerCarte();
             return true;
         }
         if (response.equalsIgnoreCase("DEMANDE CLIENT_EN_ATTENTE ECHANGER_CARTE")) {
-            reponseSiClientEnAttenteEchangerCarte();
             setArgServ(readLine());
+            reponseSiClientEnAttenteEchangerCarte();
             return true;
         }
         if (response.equalsIgnoreCase("REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE")) {
@@ -791,13 +793,15 @@ public class Serveur {
     // -------------------------
     private boolean handleCombattreCarteCommands(String response) throws IOException {
         if (response.equalsIgnoreCase("DEMANDE COMBATTRE_CARTE")) {
-            recevoirDemandeCombattreCarte();
+            appelleFonctionProgrammePrincipalThread = new Thread(() -> recevoirDemandeCombattreCarte());
+            appelleFonctionProgrammePrincipalThread.start();
+            
             setArgServ(readLine());
             return true;
         }
         if (response.equalsIgnoreCase("ANNULER DEMANDE COMBATTRE_CARTE")) {
-            recevoirAnnulerDemandeCombattreCarte();
             setArgServ(readLine());
+            recevoirAnnulerDemandeCombattreCarte();
             return true;
         }
         if (response.equalsIgnoreCase("REFUSER COMBATTRE_CARTE")) {
@@ -805,8 +809,8 @@ public class Serveur {
             return true;
         }
         if (response.equalsIgnoreCase("DEMANDE CLIENT_EN_ATTENTE COMBATTRE_CARTE")) {
-            reponseSiClientEnAttenteCombattreCarte();
             setArgServ(readLine());
+            reponseSiClientEnAttenteCombattreCarte();
             return true;
         }
         if (response.equalsIgnoreCase("REPONSE CLIENT_EN_ATTENTE COMBATTRE_CARTE")) {
@@ -814,20 +818,20 @@ public class Serveur {
             return true;
         }
         if (response.equalsIgnoreCase("LANCER COMBATTRE_CARTE")) {
-            recevoirLancerCombattreCarte();
             setArgServ(readLine());
+            recevoirLancerCombattreCarte();
             return true;
         }
         if (response.equalsIgnoreCase("ATTAQUE COMBATTRE_CARTE")) {
-            recevoirAttaqueCombattreCarte();
             for(int i = 0; i < 3; i++){
                 setArgServ(readLine());
             }
+            recevoirAttaqueCombattreCarte();
             return true;
         }
         if (response.equalsIgnoreCase("RESULTAT COMBATTRE_CARTE")) {
-            recevoirResultatCombattreCarte();
             setArgServ(readLine());
+            recevoirResultatCombattreCarte();
             return true;
         }
         return false;

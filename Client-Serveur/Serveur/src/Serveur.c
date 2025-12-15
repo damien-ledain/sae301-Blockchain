@@ -11,6 +11,10 @@
 #include "../include/Blockchain.h"
 #include "../include/BDD.h"
 
+#include "../include/GestionBot.h"
+
+#include <signal.h>
+
 // Compilation : gcc Serveur.c Thread.c Blockchain.c BDD.c -o serveur -lcrypto -I/usr/include/postgresql -lpq -pthread
 // Makefile : make run DB_INFO="host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629"
 // host=linserv-info-01.campus.unice.fr dbname=ln406275 user=ln406275 password=ln406275
@@ -335,6 +339,50 @@ void verificationTablesManquantes() {
     return;
 }
 
+void verificationConnexionBot(){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT id_joueur FROM Joueur WHERE id_joueur > 0 AND id_joueur < 5;");
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+    if (PQntuples(result) == 0) { // Si aucun bot 1-5 est inscrit
+        char nom[32];
+        char login[32];
+        char idBotStr[8];
+        char idCarteStr[8];
+
+        for (int idBot = 1; idBot <= 5; idBot++) {
+
+            // Inscription du bot
+            snprintf(nom, sizeof(nom), "Bot%d", idBot);
+            snprintf(login, sizeof(login), "bot%d", idBot);
+            // ID bot en string
+            snprintf(idBotStr, sizeof(idBotStr), "%d", idBot);
+            
+            inscriptionBot(idBotStr, nom, login, login);
+
+            // Cartes du bot (3 par bot)
+            int premiereCarte = (idBot - 1) * 3 + 1;
+
+            for (int i = 0; i < 3; i++) {
+                snprintf(idCarteStr, sizeof(idCarteStr), "%d", premiereCarte + i);
+
+                // Débloquer la carte
+                debloquerCarteBot(idBotStr, idCarteStr);
+
+                // Ajouter la carte dans la main du bot
+                ajouterMainBot(idBotStr, idCarteStr);
+            }
+        }
+
+        printf("Créations des bots 1-5 réussis\n");
+    }
+
+    // Connexion des bots (ID en string)
+    for (int idBot = 1; idBot <= 5; idBot++) {
+        connexionBot(idBot);
+    }
+    printf("Connexions des bots 1-5 réussis\n");
+}
+
 // Commandes //
 void affichageDesCommandesServeur() {
     printf("\n===== Commandes du serveur =====\n");
@@ -367,6 +415,8 @@ void affichageDesCommandesServeur() {
 // ========== MAIN SERVEUR ==========
 
 int main(int argc, char *argv[]) {
+    signal(SIGPIPE, SIG_IGN);  // Ignore SIGPIPE
+
     struct sockaddr_in address;
     int addrlen = sizeof(address);
 
@@ -416,6 +466,9 @@ int main(int argc, char *argv[]) {
         // Vérification des cartes Originales manquantes dans la BDD
         verificationCartesOriginalesManquantes();
     }
+
+    // Vérification connexion automatique de bot 1 à 5
+    verificationConnexionBot();
 
 
     while (1) {
