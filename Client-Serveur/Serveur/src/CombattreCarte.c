@@ -148,7 +148,7 @@ int resultatCombattreCarte(int client_socket){
 
     // Création du bloc combattre carte
     char data[512];
-    snprintf(data, sizeof(data), "COMBATTRE_CARTE %s %s %s %s %s", idClientDemandeur, idClientAccepteur, idCartePassee, nomCartePassee, isClientDemandeurAGagnee);
+    snprintf(data, sizeof(data), "COMBATTRE_CARTE%s%s%s%s%s%s%s%s%s%s", SEP, idClientDemandeur, SEP, idClientAccepteur, SEP, idCartePassee, SEP, nomCartePassee, SEP, isClientDemandeurAGagnee);
     // échapper les apostrophes
     char *esc = malloc(strlen(data)*2 + 1);
     PQescapeStringConn(conn, esc, data, strlen(data), NULL);

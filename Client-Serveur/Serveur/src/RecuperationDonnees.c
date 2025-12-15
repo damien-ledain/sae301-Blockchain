@@ -151,6 +151,9 @@ int recupererActionClient(int client_socket){
         listIdBlocActionClient[i] = atoi(PQgetvalue(result, i, 0));
     }
 
+    PQclear(result);
+    result = NULL;
+
     // Envoie le nombre d'action du client
     char messageNbrActionClient[128];
     snprintf(messageNbrActionClient, sizeof(messageNbrActionClient), "RETURN NBR_ACTION_CLIENT\n%d\n", nbActionClient);
@@ -168,30 +171,30 @@ int recupererActionClient(int client_socket){
         // C'est un bloc qui concerne le client
         if(currentBlock->index == listIdBlocActionClient[indListIdBlocActionClient]){
             saveptr = NULL;
-            strcpy(data, currentBlock->data);
+            snprintf(data, sizeof(data), "%s", currentBlock->data);
 
-            typeAction = strtok_r(data, " ", &saveptr); // Type Action
+            typeAction = strtok_r(data, SEP, &saveptr); // Type Action
             if(strcmp(typeAction, "CREER_CARTE") == 0 || strcmp(typeAction, "DEBLOQUER_CARTE") == 0 || strcmp(typeAction, "SUPPRIMER_CARTE") == 0){
-                strtok_r(NULL, " ", &saveptr); // Saute l'id du Joueur
+                strtok_r(NULL, SEP, &saveptr); // Saute l'id du Joueur
                 
-                char *idCarte = strtok_r(NULL, " ", &saveptr);
-                char *nomCarte = strtok_r(NULL, " ", &saveptr);
+                char *idCarte = strtok_r(NULL, SEP, &saveptr);
+                char *nomCarte = strtok_r(NULL, SEP, &saveptr);
 
                 snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%ld\n%s\n%s\n", 
                                                         typeAction, currentBlock->timestamp, nomCarte, idCarte);
                 send(client_socket, message, strlen(message), 0);
             }
             if(strcmp(typeAction, "COMBATTRE_CARTE") == 0){
-                char *idClientDemandeCombat = strtok_r(NULL, " ", &saveptr);
+                char *idClientDemandeCombat = strtok_r(NULL, SEP, &saveptr);
                 int isClient1DemandeCombat = 1;
                 char *idClient2;
                 char idClient2_buf[64];  // buffer si nécessaire
                 if(strcmp(idClientDemandeCombat, idClient) == 0){ // Le client1 a demandé le combat
-                    idClient2 = strtok_r(NULL, " ", &saveptr);
+                    idClient2 = strtok_r(NULL, SEP, &saveptr);
                 }else{
                     strcpy(idClient2_buf, idClientDemandeCombat); // Evite erreur segmentation avec le buffer
                     idClient2 = idClient2_buf;
-                    strtok_r(NULL, " ", &saveptr); // Saute l'id du client1
+                    strtok_r(NULL, SEP, &saveptr); // Saute l'id du client1
                     isClient1DemandeCombat = 0;
                 }
 
@@ -200,10 +203,10 @@ int recupererActionClient(int client_socket){
                 result = requeteBDDReturnPGresult(conn, requete);
                 nomClient2 = PQgetvalue(result, 0, 0);
 
-                char *idCarteVolee = strtok_r(NULL, " ", &saveptr);
-                char *nomCarteVolee = strtok_r(NULL, " ", &saveptr);
+                char *idCarteVolee = strtok_r(NULL, SEP, &saveptr);
+                char *nomCarteVolee = strtok_r(NULL, SEP, &saveptr);
 
-                char *resultatCombat = strtok_r(NULL, " ", &saveptr);
+                char *resultatCombat = strtok_r(NULL, SEP, &saveptr);
                 if(isClient1DemandeCombat == 0){ // Si c'est le client2 qui a demandé le combat
                     // Changer le resultat du combat
                     if(strcmp(resultatCombat, "True") == 0){
@@ -216,9 +219,12 @@ int recupererActionClient(int client_socket){
                 snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%ld\n%s\n%s\n%s\n%s\n%s\n", 
                                                         typeAction, currentBlock->timestamp, resultatCombat, idClient2, nomClient2, idCarteVolee, nomCarteVolee);
                 send(client_socket, message, strlen(message), 0);
+
+                PQclear(result);
+                result = NULL;
             }
             if(strcmp(typeAction, "ECHANGER_CARTE") == 0){
-                char *idClientDemandeEchange = strtok_r(NULL, " ", &saveptr);
+                char *idClientDemandeEchange = strtok_r(NULL, SEP, &saveptr);
                 char *idClient2;
                 char idClient2_buf[64];  // buffer si nécessaire
                 char *idCarteEchangee;
@@ -226,19 +232,19 @@ int recupererActionClient(int client_socket){
                 char *idCarteRecu;
                 char *nomCarteRecu;
                 if(strcmp(idClientDemandeEchange, idClient) == 0){ // Le client1 a demandé l'echange
-                    idCarteEchangee = strtok_r(NULL, " ", &saveptr);
-                    nomCarteEchangee = strtok_r(NULL, " ", &saveptr);
-                    idClient2 = strtok_r(NULL, " ", &saveptr);
-                    idCarteRecu = strtok_r(NULL, " ", &saveptr);
-                    nomCarteRecu = strtok_r(NULL, " ", &saveptr);
+                    idCarteEchangee = strtok_r(NULL, SEP, &saveptr);
+                    nomCarteEchangee = strtok_r(NULL, SEP, &saveptr);
+                    idClient2 = strtok_r(NULL, SEP, &saveptr);
+                    idCarteRecu = strtok_r(NULL, SEP, &saveptr);
+                    nomCarteRecu = strtok_r(NULL, SEP, &saveptr);
                 }else{
-                    idCarteRecu = strtok_r(NULL, " ", &saveptr);
-                    nomCarteRecu = strtok_r(NULL, " ", &saveptr);
+                    idCarteRecu = strtok_r(NULL, SEP, &saveptr);
+                    nomCarteRecu = strtok_r(NULL, SEP, &saveptr);
                     strcpy(idClient2_buf, idClientDemandeEchange); // Evite erreur segmentation avec le buffer
                     idClient2 = idClient2_buf;
-                    strtok_r(NULL, " ", &saveptr); // Saute l'id du client1
-                    idCarteEchangee = strtok_r(NULL, " ", &saveptr);
-                    nomCarteEchangee = strtok_r(NULL, " ", &saveptr);
+                    strtok_r(NULL, SEP, &saveptr); // Saute l'id du client1
+                    idCarteEchangee = strtok_r(NULL, SEP, &saveptr);
+                    nomCarteEchangee = strtok_r(NULL, SEP, &saveptr);
                 }
 
                 char *nomClient2;
@@ -249,6 +255,9 @@ int recupererActionClient(int client_socket){
                 snprintf(message, sizeof(message), "RETURN ACTION\n%s\n%ld\n%s\n%s\n%s\n%s\n%s\n%s\n", 
                                                         typeAction, currentBlock->timestamp, idClient2, nomClient2, idCarteEchangee, nomCarteEchangee, idCarteRecu, nomCarteRecu);
                 send(client_socket, message, strlen(message), 0);
+
+                PQclear(result);
+                result = NULL;
             }
 
             indListIdBlocActionClient++; // Passer à l'id bloc action suivant

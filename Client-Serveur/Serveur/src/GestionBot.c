@@ -109,7 +109,7 @@ int creerCarteBot(char *idBot, char *titreCarte, char *pv, char *atq, char *idIm
 
     // Création du bloc creer carte
     char data[256];
-    snprintf(data, sizeof(data), "CREER_CARTE %d %s %s", atoi(idBot), idCarte, titreCarte);
+    snprintf(data, sizeof(data), "CREER_CARTE%s%d%s%s%s%s", SEP, atoi(idBot), SEP, idCarte, SEP, titreCarte);
     // échapper les apostrophes
     char *esc = malloc(strlen(data)*2 + 1);
     PQescapeStringConn(conn, esc, data, strlen(data), NULL);
@@ -165,7 +165,7 @@ int debloquerCarteBot(char *idBot, char *idCarte){
 
     // Création du bloc debloquer carte
     char data[256];
-    snprintf(data, sizeof(data), "DEBLOQUER_CARTE %s %s %s", idBot, idCarte, nomCarteDebloquer);
+    snprintf(data, sizeof(data), "DEBLOQUER_CARTE%s%s%s%s%s%s", SEP, idBot, SEP, idCarte, SEP, nomCarteDebloquer);
     // échapper les apostrophes
     char *esc = malloc(strlen(data)*2 + 1);
     PQescapeStringConn(conn, esc, data, strlen(data), NULL);
@@ -231,7 +231,7 @@ int echangerCarteBot(int client_socket, char *idClient1, char *idCarte1, char *i
 
     // Création du bloc échanger carte
     char data[512];
-    snprintf(data, sizeof(data), "ECHANGER_CARTE %s %s %s %s %s %s", idClient1, idCarte1, nomCarte1, idBot, idCarte2, nomCarte2);
+    snprintf(data, sizeof(data), "ECHANGER_CARTE%s%s%s%s%s%s%s%s%s%s%s%s", SEP, idClient1, SEP, idCarte1, SEP, nomCarte1, SEP, idBot, SEP, idCarte2, SEP, nomCarte2);
     // échapper les apostrophes
     char *esc = malloc(strlen(data)*2 + 1);
     PQescapeStringConn(conn, esc, data, strlen(data), NULL);

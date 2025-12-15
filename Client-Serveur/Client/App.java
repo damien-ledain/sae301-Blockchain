@@ -253,8 +253,13 @@ public class App {
                 System.out.print("Id Client : ");
                 String idClient = console.readLine();
                 ArrayList<Block> historiqueActionClient = client.recupererActionClient(idClient);
-                for(int i = 0; i<historiqueActionClient.size(); i++){
-                    System.out.println("Action " + i + " : " + historiqueActionClient.get(i).getClass());
+                for (int i = 0; i < historiqueActionClient.size(); i++) {
+                    if (historiqueActionClient.get(i) instanceof BlockCombat) {
+                        System.out.println(
+                            "Action " + i + " : " +
+                            ((BlockCombat) historiqueActionClient.get(i)).getNomCarte()
+                        );
+                    }
                 }
                 System.out.print("> ");
                 continue;

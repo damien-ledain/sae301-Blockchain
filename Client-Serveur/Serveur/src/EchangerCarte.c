@@ -176,7 +176,7 @@ int reponseEchangerCarte(int idClient, int client_socket){
 
     // Création du bloc échanger carte
     char data[512];
-    snprintf(data, sizeof(data), "ECHANGER_CARTE %s %s %s %s %s %s", idClient1, idCarte1, nomCarte1, idClient2, idCarte2, nomCarte2);
+    snprintf(data, sizeof(data), "ECHANGER_CARTE%s%s%s%s%s%s%s%s%s%s%s%s", SEP, idClient1, SEP, idCarte1, SEP, nomCarte1, SEP, idClient2, SEP, idCarte2, SEP, nomCarte2);
     // échapper les apostrophes
     char *esc = malloc(strlen(data)*2 + 1);
     PQescapeStringConn(conn, esc, data, strlen(data), NULL);

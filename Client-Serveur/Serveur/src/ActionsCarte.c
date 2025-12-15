@@ -43,7 +43,7 @@ int creerCarte(int idClient, int client_socket){
 
     // Création du bloc creer carte
     char data[256];
-    snprintf(data, sizeof(data), "CREER_CARTE %d %s %s", idClient, idLine, titreCarte);
+    snprintf(data, sizeof(data), "CREER_CARTE%s%d%s%s%s%s",SEP, idClient, SEP, idLine, SEP, titreCarte);
     // échapper les apostrophes
     char *esc = malloc(strlen(data)*2 + 1);
     PQescapeStringConn(conn, esc, data, strlen(data), NULL);
@@ -118,7 +118,7 @@ int debloquerCarte(int idClient, int client_socket){
 
     // Création du bloc debloquer carte
     char data[256];
-    snprintf(data, sizeof(data), "DEBLOQUER_CARTE %s %s %s", idClientstr, idCarte, nomCarteDebloquer);
+    snprintf(data, sizeof(data), "DEBLOQUER_CARTE%s%s%s%s%s%s", SEP, idClientstr, SEP, idCarte, SEP, nomCarteDebloquer);
     // échapper les apostrophes
     char *esc = malloc(strlen(data)*2 + 1);
     PQescapeStringConn(conn, esc, data, strlen(data), NULL);
@@ -180,7 +180,7 @@ int supprimerCarte(int idClient, int client_socket){
 
     // Création du bloc supprimer carte
     char data[256];
-    snprintf(data, sizeof(data), "SUPPRIMER_CARTE %s %s %s", idClientstr, idCarte, nomCarte);
+    snprintf(data, sizeof(data), "SUPPRIMER_CARTE%s%s%s%s%s%s", SEP, idClientstr, SEP, idCarte, SEP, nomCarte);
     // échapper les apostrophes
     char *esc = malloc(strlen(data)*2 + 1);
     PQescapeStringConn(conn, esc, data, strlen(data), NULL);

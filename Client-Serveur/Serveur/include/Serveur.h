@@ -12,6 +12,8 @@
 #define MAX_CLIENTS 10
 #define MAX_BOTS 6
 
+#define SEP "\x1F"
+
 typedef struct {
     int idClient;
     int socketClient;

@@ -13,8 +13,6 @@
 
 #include "../include/GestionBot.h"
 
-#include <signal.h>
-
 // Compilation : gcc Serveur.c Thread.c Blockchain.c BDD.c -o serveur -lcrypto -I/usr/include/postgresql -lpq -pthread
 // Makefile : make run DB_INFO="host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629"
 // host=linserv-info-01.campus.unice.fr dbname=ln406275 user=ln406275 password=ln406275
@@ -415,7 +413,6 @@ void affichageDesCommandesServeur() {
 // ========== MAIN SERVEUR ==========
 
 int main(int argc, char *argv[]) {
-    signal(SIGPIPE, SIG_IGN);  // Ignore SIGPIPE
 
     struct sockaddr_in address;
     int addrlen = sizeof(address);
