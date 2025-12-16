@@ -1,0 +1,8 @@
+Ordi personnel : 
+
+--module-path "C:\Users\natha\OneDrive - Université Côte d'Azur\Documents\javafx21\javafx-sdk-21.0.8\lib" 
+--add-modules javafx.controls,javafx.fxml
+
+Ordi IUT : 
+--module-path "C:\Users\ln406275\OneDrive - Université Côte d'Azur\Documents\javafx21\javafx-sdk-21.0.8\lib" 
+--add-modules javafx.controls,javafx.fxml
