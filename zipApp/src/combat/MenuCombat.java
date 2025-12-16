@@ -531,6 +531,7 @@ public class MenuCombat {
 	        zoneDeTexte.getChildren().add(boxNotif);
 
 	        btnAccepter.setOnAction(e -> {
+				clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisee");
 				clientPrincipal.getServeur().envoyerLancerCombattreCarte(""+clientPrincipal.getPropositionCombat().get(index).getId());
 				clientPrincipal.lancerCombat(clientPrincipal.getPropositionCombat().get(index).getId(),1);
 				clientPrincipal.supprimerDansListeCombat(clientPrincipal.getPropositionCombat().get(index).getId());
@@ -598,6 +599,8 @@ public class MenuCombat {
 	
 	public void voirMainJoueur(Client secondClient)
 	{
+		clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisee");
+
 		Label titreMainJoueur = new Label("Voici la main de "+secondClient.getNomUtilisateur());
 		titreMainJoueur.styleProperty().bind(
             menuCombat.widthProperty()

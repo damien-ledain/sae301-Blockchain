@@ -44,12 +44,15 @@ public class ProposerEchange {
 	public ProposerEchange(Stage pm, Client client1, Client client2)
 	{
 		primaryStage = pm;
+		
 		primaryStage.setTitle("K-CARTES - Proposer un échange");
 		contener = new BorderPane();
 		echange = new Scene(contener,primaryStage.getScene().getWidth(),primaryStage.getScene().getHeight());
 		
 		clientPrincipal = client1;
 		clientSecondaire = client2;
+
+		clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisee");
 		
 		clientPrincipal.setEnPropositionDEchange(this);
 		

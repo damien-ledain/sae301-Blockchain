@@ -47,6 +47,9 @@ public class ConsulterEchange {
 	{
 		primaryStage = pm;
 		clientPrincipal = cp;
+
+		clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisee");
+
 		primaryStage.setTitle("K-CARTES - Consultation échange");
 		contener = new BorderPane();
 		echange = new Scene(contener,primaryStage.getScene().getWidth(),primaryStage.getScene().getHeight());
