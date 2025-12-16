@@ -99,6 +99,7 @@ public class ResultatCombat {
 	    	HBox.setMargin(titreResCombat, new Insets(20,0,0,0));
 	    	
 	    	revenirFleche.setOnMouseClicked(event -> {
+
 	    		if(combatGagne)
 	    		{
 	    			if(carteTransferee.getId()<51)

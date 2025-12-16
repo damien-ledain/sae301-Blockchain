@@ -326,7 +326,7 @@ public class MenuCombat {
 				// Nom du client
 				Label nomClient = new Label(client.getNomUtilisateur());
 				nomClient.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
-				nomClient.setMinWidth(150);
+				nomClient.setMinWidth(50);
 				
 				String proposerOuLancer;
 				if(client.getEstBot())
@@ -341,12 +341,12 @@ public class MenuCombat {
 			
 				nomBtnCombat.fontProperty().bind(
 					Bindings.createObjectBinding(
-						() -> Font.font("Arial", FontWeight.BOLD, menuCombat.getWidth() * 7 / 700),
+						() -> Font.font("Arial", FontWeight.BOLD, menuCombat.getWidth() * 10 / 700),
 						menuCombat.widthProperty()
 					)
 				);
 				Button proposerCombat = new Button();
-				proposerCombat.prefWidthProperty().bind(
+				proposerCombat.minWidthProperty().bind(
 					nomBtnCombat.widthProperty().add(30) 
 				);
 				proposerCombat.setGraphic(nomBtnCombat);
@@ -356,23 +356,35 @@ public class MenuCombat {
 					if(combatVraiJoueur)
 					{
 						idClientProposition = client.getId();
-						contener.getBottom().setDisable(true);
-						revenirFleche.setVisible(false);
-						container.setDisable(true);
-						clientPrincipal.setEnAttenteCombat(true);
-						clientPrincipal.getServeur().envoyerDemandeCombattreCarte(""+idClientProposition);
-						
-						Button annuler = proposerCombatJoueurAttente(client.getNomUtilisateur());
-						annuler.setOnAction(event ->{
-							clientPrincipal.setEnAttenteCombat(false);
-							revenirFleche.setVisible(true);
-							container.setDisable(false);
-							contener.getBottom().setDisable(false);
-							notificationsEnCours();
-							System.out.println(idClientProposition);
-							clientPrincipal.getServeur().envoyerAnnulerDemandeCombattreCarte(""+idClientProposition);
-							idClientProposition = -1;
-						});
+						boolean clientMePropose = false;
+						for(Client cTmp : clientPrincipal.getPropositionCombat())
+						{
+							if(cTmp.getId() == idClientProposition)
+							{
+								clientMePropose = true;
+							}
+						}
+						if(clientMePropose==false)
+						{
+							contener.getBottom().setDisable(true);
+							revenirFleche.setVisible(false);
+							container.setDisable(true);
+							clientPrincipal.setEnAttenteCombat(true);
+							clientPrincipal.getServeur().envoyerDemandeCombattreCarte(""+idClientProposition);
+							
+							Button annuler = proposerCombatJoueurAttente(client.getNomUtilisateur());
+							annuler.setOnAction(event ->{
+								clientPrincipal.setEnAttenteCombat(false);
+								revenirFleche.setVisible(true);
+								container.setDisable(false);
+								contener.getBottom().setDisable(false);
+								notificationsEnCours();
+								System.out.println(idClientProposition);
+								clientPrincipal.getServeur().envoyerAnnulerDemandeCombattreCarte(""+idClientProposition);
+								idClientProposition = -1;
+							});
+						}
+
 					}else
 					{
 						clientPrincipal.getServeur().envoyerDemandeCombattreCarte(""+client.getId());
@@ -396,12 +408,12 @@ public class MenuCombat {
 			
 				nomBtnVoirMain.fontProperty().bind(
 					Bindings.createObjectBinding(
-						() -> Font.font("Arial", FontWeight.BOLD, menuCombat.getWidth() * 7 / 700),
+						() -> Font.font("Arial", FontWeight.BOLD, menuCombat.getWidth() * 10 / 700),
 						menuCombat.widthProperty()
 					)
 				);
 				voirMain.setGraphic(nomBtnVoirMain);
-					voirMain.prefWidthProperty().bind(
+					voirMain.minWidthProperty().bind(
 					nomBtnVoirMain.widthProperty().add(30)
 				);
 
@@ -416,13 +428,9 @@ public class MenuCombat {
 					else
 						voirMain.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");
 				});
-
-				// Spacer magique 👇
-				Region spacer = new Region();
-				HBox.setHgrow(spacer, Priority.ALWAYS);
 									 
 			
-				ligne.getChildren().addAll(nomClient, spacer, proposerCombat, voirMain);
+				ligne.getChildren().addAll(nomClient, proposerCombat, voirMain);
 				container.getChildren().add(ligne);
 			}
 
@@ -532,7 +540,9 @@ public class MenuCombat {
 
 	        btnAccepter.setOnAction(e -> {
 				clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisee");
+				System.out.println("Test numéro 1");
 				clientPrincipal.getServeur().envoyerLancerCombattreCarte(""+clientPrincipal.getPropositionCombat().get(index).getId());
+				System.out.println("Test numéro 5");
 				clientPrincipal.lancerCombat(clientPrincipal.getPropositionCombat().get(index).getId(),1);
 				clientPrincipal.supprimerDansListeCombat(clientPrincipal.getPropositionCombat().get(index).getId());
 	        });

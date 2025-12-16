@@ -371,6 +371,18 @@ public class EcranAccueil {
 		contener.setCenter(sliderBox);
 
 		gauche.setOnAction(e -> {
+			
+			int idAleatoire = (int)(Math.random() * 50) + 1;
+
+			// Appeler la fonction getCarte
+			Carte tmp = clientPrincipal.getServeur().getCarte(
+				"" + idAleatoire, // conversion en String
+				50,               // taille
+				false,            // estRetournee
+				false,            // estDansMain
+				clientPrincipal   // client
+			);
+
 			ObservableList<Carte> aModifier  = clientPrincipal.getMainJoueur();
 
 		    ObservableList<Carte> cartes = FXCollections.observableArrayList();

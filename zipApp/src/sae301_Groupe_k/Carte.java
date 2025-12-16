@@ -460,10 +460,21 @@ import logic.Client;
 	     faceFantome.setRight(imageViewFantome);
 
 	     // 3. Préparer le Logo
-	     Image logoPrincipal = new Image(getClass().getResourceAsStream("logos/"+couleurLogo+".png"));
-	     ImageView logoPrincipalView = new ImageView(logoPrincipal);
-	     logoPrincipalView.fitHeightProperty().bind(ratio.multiply(175));
-	     logoPrincipalView.fitWidthProperty().bind(ratio.multiply(175));
+	     Image logoPrincipal;
+
+		try {
+			logoPrincipal = new Image(
+				getClass().getResource("logos/" + couleurLogo + ".png").toExternalForm()
+			);
+		} catch (Exception e) {
+			// Image transparente 1x1 (placeholder)
+			logoPrincipal = new Image(
+				"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII="
+			);
+		}
+		ImageView logoPrincipalView = new ImageView(logoPrincipal);
+		logoPrincipalView.fitHeightProperty().bind(ratio.multiply(175));
+		logoPrincipalView.fitWidthProperty().bind(ratio.multiply(175));
 
 	     // 4. Utiliser un StackPane pour superposer la structure fantôme et le logo
 	     StackPane contenuRetourne = new StackPane();

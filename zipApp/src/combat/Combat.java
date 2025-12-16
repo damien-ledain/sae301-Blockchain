@@ -163,10 +163,30 @@ public class Combat {
 	
 	        alert.showAndWait().ifPresent(reponse -> {
 	            if (reponse == boutonConfirmer) {
+
+					String idClientDemandeur;
+					String idClientAccepteur;
+					String demandeurAGagnee;
+					if(quiCommence == 1)
+					{
+						idClientDemandeur = ""+clientSecondaire.getId();
+						idClientAccepteur = ""+clientPrincipal.getId();
+						demandeurAGagnee = "true";
+
+					}else
+					{
+						idClientDemandeur = ""+clientPrincipal.getId();
+						idClientAccepteur = ""+clientSecondaire.getId();
+						demandeurAGagnee = "false";
+					}
+
+	            	int cartePerdue = quelleCartePerdu(false,true);
+					clientPrincipal.getServeur().envoyerResultatCombattreCarte(idClientDemandeur,idClientAccepteur,demandeurAGagnee,""+cartePerdue);
+
 	            	//TODO envoi serveur combat stoppé perdu pour ce client 
-	            	int cartePerdue = quelleCartePerdu(true);
 					ResultatCombat rc = new ResultatCombat(primaryStage,clientPrincipal,cartePerdue,false,false);
 					primaryStage.setScene(rc.getSceneResCombat());
+
 	            }
 	        });
         });
@@ -206,10 +226,17 @@ public class Combat {
 		}
 		
 		ArrayList<Integer> mainInt = clientPrincipal.getServeur().recupererMain(""+clientSecondaire.getId());
+
+		for(Integer i : mainInt)
+		{
+			System.out.println("get main me renvoie ca : "+i);
+		}
+
 		ArrayList<Carte> mainJoueur2Temp = new ArrayList<Carte>(); // Nouveau nom !
 
 		for(Integer i : mainInt)
 		{
+			System.out.println("J'appelle getCarte avec :"+i);
 			mainJoueur2Temp.add(clientPrincipal.getServeur().getCarte(""+i,50,false,false,clientPrincipal));
 		}
 
@@ -854,29 +881,37 @@ public class Combat {
 
 	    // --- CARTE MORTE ---
 	    if (attaquee.getPv() == 0) {
-	        bordure.setVisible(false);
-	        
-	        animation.explosionMort(bordure);
-	        
+			if(clientPrincipal.getEnCombat())
+			{
+				bordure.setVisible(false);
+				
+				animation.explosionMort(bordure);
+				
 
-	        // Remplacer la carte morte
-	        for (int k = 0; k < 5; k++) {
-	            if (currentArray.get(k).getId() == attaquee.getId()) {
+				// Remplacer la carte morte
+				for (int k = 0; k < 5; k++) {
+					if (currentArray.get(k).getId() == attaquee.getId()) {
 
-	                VBox tmp = (VBox) currentHBox.getChildren().get(k);
+						VBox tmp = (VBox) currentHBox.getChildren().get(k);
 
-	                Carte c = new Carte(50, false);
-	                c.tailleCarteProperty().bind(combat.widthProperty().multiply(70.0 / 640.0));
+						Carte c = new Carte(50, false);
+						c.tailleCarteProperty().bind(combat.widthProperty().multiply(70.0 / 640.0));
 
-	                StackPane newBordure = new StackPane(c.getSPCarte());
-	                newBordure.setStyle("-fx-border-radius: 17; -fx-border-width: 4; -fx-border-color: transparent;");
+						StackPane newBordure = new StackPane(c.getSPCarte());
+						newBordure.setStyle("-fx-border-radius: 17; -fx-border-width: 4; -fx-border-color: transparent;");
 
-	                tmp.getChildren().set(0, newBordure);
-	            }
-	        }
+						tmp.getChildren().set(0, newBordure);
+					}
+				}
+			}else{
+				return;
+			}
 	    }else
 	    {
-	    	relancerAttaque();
+
+			System.out.println("la ca relance");
+			relancerAttaque();
+
 	    }
 	}
 	
@@ -972,6 +1007,7 @@ public class Combat {
 	
 	public boolean verifierCombatTermine()
 	{
+	
 		ObservableList<Carte> currentArray;
 		if(quelJoueurAttaque==1)
 		{
@@ -1008,17 +1044,17 @@ public class Combat {
 				
 				// Texte 1
 				Label enAttente = new Label("  Le combat est terminé,  "
-										 +"\nen attente d'une réponse.");
+										+"\nen attente d'une réponse.");
 				enAttente.styleProperty().bind(
-				    combat.widthProperty()
-				        .multiply(12.0).divide(900)
-				        .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold;" +
-				                  "-fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
+					combat.widthProperty()
+						.multiply(12.0).divide(900)
+						.asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold;" +
+								"-fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
 				);
 				
 				// Logo animé
 				ImageView logo = new ImageView(
-				    new Image(getClass().getResourceAsStream("logos/telechargement.png"))
+					new Image(getClass().getResourceAsStream("logos/telechargement.png"))
 				);
 				logo.setFitWidth(40);
 				logo.setFitHeight(40);
@@ -1032,7 +1068,7 @@ public class Combat {
 				contener.setCenter(zoneDeTexte);
 			}else
 			{
-				int carteGagnee = quelleCartePerdu(false);
+				int carteGagnee = quelleCartePerdu(false,false);
 				clientPrincipal.resultatCombatGagne(carteGagnee);
 				clientPrincipal.getServeur().envoyerResultatCombattreCarte(""+clientPrincipal.getId(),""+clientSecondaire.getId(),"true",""+carteGagnee);
 			}
@@ -1043,7 +1079,7 @@ public class Combat {
 				String idClientDemandeur;
 				String idClientAccepteur;
 				String demandeurAGagnee;
-				int cartePerdue = quelleCartePerdu(false);
+				int cartePerdue = quelleCartePerdu(false,false);
 				if(quiCommence == 1)
 				{
 					idClientDemandeur = ""+clientSecondaire.getId();
@@ -1064,7 +1100,7 @@ public class Combat {
 				clientPrincipal.setEnCombat(false);
 			}else
 			{
-				int cartePerdue = quelleCartePerdu(false);
+				int cartePerdue = quelleCartePerdu(false,false);
 				ResultatCombat rc = new ResultatCombat(primaryStage,clientPrincipal,cartePerdue,false,false);
 				primaryStage.setScene(rc.getSceneResCombat());
 				clientPrincipal.setEnCombat(false);
@@ -1072,20 +1108,22 @@ public class Combat {
 			}
 			
 		}
-
-		
 		return true;
 	}
 	
-	public int quelleCartePerdu(boolean quitteLeCombat)
+	public int quelleCartePerdu(boolean deconnecteDuCombat,boolean jeRageQuit)
 	{
 		ObservableList<Carte> currentArray;
 		int nbrCartes = 0;
 		
-		if(quitteLeCombat)
+		if(deconnecteDuCombat)
 		{
 			currentArray = mainJoueur2;
-		}else {
+		}else if(jeRageQuit)
+		{
+			currentArray = mainJoueur1;
+		}
+		else {
 			if(quelJoueurAttaque==1)
 			{
 				currentArray = mainJoueur2;

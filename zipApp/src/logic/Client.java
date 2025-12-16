@@ -71,22 +71,21 @@ public class Client {
 		this.nomUtilisateur= nomUtilisateur;
 		RequetesBaseDeDonnees bdd = new RequetesBaseDeDonnees();
 		
-		String path = new File("bin/music/music.wav").toURI().toString();
-		Media media = new Media(path);
-		mediaPlayer = new MediaPlayer(media);
-		mediaPlayer.play();
-
-		mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-		mediaPlayer.setVolume(0.5);   // volume de base 50%
-		mediaPlayer.play();           // démarre automatiquement
-
-		
 		if(id !=0)
 		{
-			this.collection = bdd.reconstituerCollectionJoueur(id,this,client1);
-			RequetesBaseDeDonnees infosCarte = new RequetesBaseDeDonnees();
-			this.mainDuJoueur= infosCarte.reconstituerMainJoueur(this.collection,this);
+			String path = new File("bin/music/music.wav").toURI().toString();
+			Media media = new Media(path);
+			mediaPlayer = new MediaPlayer(media);
+			mediaPlayer.play();
+
+			mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+			mediaPlayer.setVolume(0.5);   // volume de base 50%
+			mediaPlayer.play();           // démarre automatiquement
 		}
+
+		this.collection = bdd.reconstituerCollectionJoueur(id,this,client1);
+		RequetesBaseDeDonnees infosCarte = new RequetesBaseDeDonnees();
+		this.mainDuJoueur= infosCarte.reconstituerMainJoueur(this.collection,this);
 		
 		
 		if(identifiant.equals("nathanlass06"))
@@ -269,14 +268,17 @@ public class Client {
     }
     
     public void lancerCombat(int idClientAffronter,int quiCommence){
-			Client clientAffronter = serveur.getClient(""+idClientAffronter);
-
+		System.out.println("Test numéro 6");
+		Client clientAffronter = serveur.getClient(""+idClientAffronter);
+		System.out.println("Test numéro 7");
 	    	Combat c = new Combat(menuCombat.getPrimaryStage(), this,clientAffronter,quiCommence);
+			System.out.println("Test numéro 8");
 		Platform.runLater(() -> {
+			System.out.println("Test numéro 9");
 	    	menuCombat.getPrimaryStage().setScene(c.getSceneCombat());
 		});
-			enAttenteCombat = false;
-	    	enCombat = true;
+		enAttenteCombat = false;
+	    enCombat = true;
     }
 	
     public void resultatCombatGagne(int carteGagnee){
@@ -343,6 +345,7 @@ public class Client {
     
     
     public void enAttenteCombatJoueurQuiSeDeconnecte(int idClientDeconnecte){
+		supprimerDansListeCombat(idClientDeconnecte);
 		if(!enAttenteCombat)
 		{
 			if(!enCombat)
@@ -353,7 +356,9 @@ public class Client {
 		{
 			if(menuCombat.getIdClientenAttente()==idClientDeconnecte)
 			{
-				menuCombat.leClient2ARefuseCombat(true);
+				Platform.runLater(() -> {
+					menuCombat.leClient2ARefuseCombat(true);
+				});
 				enAttenteCombat = false;
 				return;
 			}
@@ -365,7 +370,7 @@ public class Client {
 		}else
 		{
 
-			int newCarte = combat.quelleCartePerdu(true);
+			int newCarte = combat.quelleCartePerdu(true,false);
 			resultatCombatGagne(newCarte);
 
 			Client clientSecondaire = combat.getClientSecondaire();
@@ -490,6 +495,11 @@ public class Client {
 
 	public void setMusiqueVolume(double volume) {
 		this.musiqueVolume = volume;
+	}
+
+	public boolean getEnCombat()
+	{
+		return enCombat;
 	}
 
     public ObservableList<Client> getPropositionCombat() {

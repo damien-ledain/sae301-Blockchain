@@ -351,6 +351,7 @@ public class Serveur {
     public void envoyerLancerCombattreCarte(String idClient2){ //Fait
         String cmd = "LANCER COMBATTRE_CARTE";
         String[] args = {idClient2};
+        System.out.println("Test numéro 3");
         envoyerCommandeArguments(cmd, args);
     }
     private void recevoirLancerCombattreCarte(){   //Fait
@@ -523,21 +524,43 @@ public class Serveur {
 
         return clientRec;
     }
-    public Carte getCarte(String idCarte,int taille,boolean estRetournee,boolean estDansMain,Client cp){
+    public Carte getCarte(String idCarte, int taille, boolean estRetournee, boolean estDansMain, Client cp) {
         String cmd = "GET_CARTE";
         String[] args = {idCarte};
         envoyerCommandeArguments(cmd, args);
 
-        int idC = Integer.parseInt(getArgServ());
-        String titre = getArgServ();
-        int atk = Integer.parseInt(getArgServ());
-        String desc = getArgServ();
-        int pv = Integer.parseInt(getArgServ());
-        Rarete rarete = Rarete.valueOf(getArgServ());
-        int idImage = Integer.parseInt(getArgServ());
+        System.out.println("J'essaye d'appeler getCarte avec idCarte = " + idCarte);
 
-        Carte carte = new Carte(titre,pv,atk,idImage+".png",rarete,desc,
-        taille,estRetournee,estDansMain,idC,cp);
+        String idCStr = getArgServ();
+        System.out.println("idC reçu du serveur : " + idCStr);
+        int idC = Integer.parseInt(idCStr);
+
+        String titre = getArgServ();
+        System.out.println("titre reçu : " + titre);
+
+        String atkStr = getArgServ();
+        System.out.println("atk reçu : " + atkStr);
+        int atk = Integer.parseInt(atkStr);
+
+        String desc = getArgServ();
+        System.out.println("desc reçu : " + desc);
+
+        String pvStr = getArgServ();
+        System.out.println("pv reçu : " + pvStr);
+        int pv = Integer.parseInt(pvStr);
+
+        String rareteStr = getArgServ();
+        System.out.println("rarete reçu : " + rareteStr);
+        Rarete rarete = Rarete.valueOf(rareteStr);
+
+        String idImageStr = getArgServ();
+        System.out.println("idImage reçu : " + idImageStr);
+        int idImage = Integer.parseInt(idImageStr);
+
+        Carte carte = new Carte(titre, pv, atk, idImage + ".png", rarete, desc,
+                taille, estRetournee, estDansMain, idC, cp);
+
+        System.out.println("Carte créée : " + carte);
 
         return carte;
     }
@@ -938,12 +961,10 @@ public class Serveur {
         }
         if (response.equalsIgnoreCase("DECONNEXION_CLIENT_DISTANT")) {
             int idClientDistantDeconnectee = Integer.parseInt(readLine());
-            System.out.println("Test numéro 1 : "+ idClientDistantDeconnectee);
 
-            System.out.println("Test numéro 2");
             appelleFonctionProgrammePrincipalThread = new Thread(() -> client.enAttenteEchangeJoueurQuiSeDeconnecte(idClientDistantDeconnectee));
             appelleFonctionProgrammePrincipalThread.start();
-            System.out.println("Test numéro 3");
+
 
             appelleFonctionProgrammePrincipalThread = new Thread(() -> client.enAttenteCombatJoueurQuiSeDeconnecte(idClientDistantDeconnectee));
             appelleFonctionProgrammePrincipalThread.start();
