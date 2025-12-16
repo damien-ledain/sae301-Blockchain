@@ -12,12 +12,14 @@ int getFreeIdCarte(int client_socket){
     freeIdCarte = atoi(PQgetvalue(result, 0, 0)); // Récupérer l'id le plus haut
     if(freeIdCarte < 50) freeIdCarte = 50;
     freeIdCarte++; // Utiliser l'id suivant non utilisé
-    pthread_mutex_unlock(&lock);
-
+    
     // Prévient le client de la réussite et envoie les données du Joueur
     char message[64];
     snprintf(message, sizeof(message), "RETURN GET_FREE_ID_CARTE\n%d\n", freeIdCarte);
     send(client_socket, message, strlen(message), 0);
+    
+    PQclear(result);
+    pthread_mutex_unlock(&lock);
     return 0;
 }
 
@@ -25,14 +27,16 @@ int getClient(int client_socket){
     char idClient[64];
     read_line(client_socket, idClient, sizeof(idClient));
 
+    pthread_mutex_lock(&lock);
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT id_joueur, nom, est_bot, idcartepref, idimageprofil FROM Joueur WHERE id_joueur = %s;", idClient);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
-
+    
     if(PQntuples(result) != 1){ // Si aucun joueur trouvé
+        PQclear(result);
         return -1;
     }
-
+    
     char idJoueur[64];
     snprintf(idJoueur, sizeof(idJoueur), "%s", PQgetvalue(result, 0, 0));
     char nom[64];
@@ -44,11 +48,16 @@ int getClient(int client_socket){
     char idImageProfil[64];
     snprintf(idImageProfil, sizeof(idImageProfil), "%s", PQgetvalue(result, 0, 4));
     
-
+    
     // Prévient le client de la réussite et envoie les données du Joueur
     char message[512];
     snprintf(message, sizeof(message), "RETURN GET_CLIENT\n%s\n%s\n%s\n%s\n%s\n", idJoueur, nom, estBot, idCartePref, idImageProfil);
     send(client_socket, message, strlen(message), 0);
+
+    printf(message);
+    
+    PQclear(result);
+    pthread_mutex_unlock(&lock);
     return 0;
 }
 
@@ -56,14 +65,16 @@ int getCarte(int client_socket){
     char idCarte2Get[64];
     read_line(client_socket, idCarte2Get, sizeof(idCarte2Get));
 
+    pthread_mutex_lock(&lock);
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT * FROM Carte WHERE id_carte = '%s';", idCarte2Get);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
-
+    
     if(PQntuples(result) != 1){ // Si aucune carte trouvée
+        PQclear(result);
         return -1;
     }
-
+    
     char idCarte[64];
     snprintf(idCarte, sizeof(idCarte), "%s", PQgetvalue(result, 0, 0));
     char titre[64];
@@ -79,11 +90,14 @@ int getCarte(int client_socket){
     char idImage[64];
     snprintf(idImage, sizeof(idImage), "%s", PQgetvalue(result, 0, 6));
     
-
+    
     // Prévient le client de la réussite et envoie les données du Joueur
-    char message[1024];
+    char message[2048];
     snprintf(message, sizeof(message), "RETURN GET_CARTE\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n", idCarte, titre, atq, description, pv, rarete, idImage);
     send(client_socket, message, strlen(message), 0);
+    
+    PQclear(result);
+    pthread_mutex_unlock(&lock);
     return 0;
 }
 
@@ -96,7 +110,7 @@ int getIdActiveClient(int client_socket){
         }
     }
     // Donne le nombre de clients actifs
-    char message[128];
+    char message[512];
     snprintf(message, sizeof(message), "RETURN GET_ID_ACTIVE_CLIENT\n%d\n", nbClientActif);
     // Remplie le message des id des clients actifs 
     for(int i = 0; i < nbClients; i++) {
@@ -115,12 +129,13 @@ int getIdCarteDansMain(int client_socket){
     char idClient[64];
     read_line(client_socket, idClient, sizeof(idClient));
 
+    pthread_mutex_lock(&lock);
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT * FROM MainJoueur WHERE id_joueur = %s;", idClient);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
-
+    
     int nbCarteDansMain = PQntuples(result);
-
+    
     // Donne le nombre de clients actifs
     char message[128];
     snprintf(message, sizeof(message), "RETURN GET_ID_MAIN_CLIENT\n%d\n", nbCarteDansMain);
@@ -130,8 +145,11 @@ int getIdCarteDansMain(int client_socket){
         snprintf(tmp, sizeof(tmp), "%s\n", PQgetvalue(result, i, 0));
         strcat(message, tmp);
     }
-
+    
     send(client_socket, message, strlen(message), 0);
+    
+    PQclear(result);
+    pthread_mutex_unlock(&lock);
     return 0;
 }
 
@@ -140,6 +158,7 @@ int recupererActionClient(int client_socket){
     read_line(client_socket, idClient, sizeof(idClient));
 
     // Demande à la BDD les id des bloc Action qui concerne le client
+    pthread_mutex_lock(&lock);
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT id_bloc FROM Action WHERE joueur_source = %s OR joueur_cible = %s;", idClient, idClient);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
@@ -152,6 +171,7 @@ int recupererActionClient(int client_socket){
     }
 
     PQclear(result);
+    pthread_mutex_unlock(&lock);
     result = NULL;
 
     // Envoie le nombre d'action du client
@@ -209,10 +229,10 @@ int recupererActionClient(int client_socket){
                 char *resultatCombat = strtok_r(NULL, SEP, &saveptr);
                 if(isClient1DemandeCombat == 0){ // Si c'est le client2 qui a demandé le combat
                     // Changer le resultat du combat
-                    if(strcmp(resultatCombat, "True") == 0){
-                        resultatCombat = "False";
+                    if(strcmp(resultatCombat, "true") == 0){
+                        resultatCombat = "false";
                     }else{
-                        resultatCombat = "True";
+                        resultatCombat = "true";
                     }
                 }
 

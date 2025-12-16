@@ -33,7 +33,7 @@ int retirerMain(int idClient, int client_socket){
     int temp = retirerMainDansBDD(conn, idCarte, idClientStr);
     if(temp < 0){
         printf("%d", temp);
-        printf("Erreur suppression MainJoueur dans BDD\n");
+        printf("Erreur suppression MainJoueur dans BDD - Normal si Combat\n");
         return -1;
     }
     printf("MainJoueur supprimée dans la BDD\n");

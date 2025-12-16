@@ -5,8 +5,9 @@
 PGconn* connexionBDD(char *info_bdd) {
     PGconn *conn = PQconnectdb(info_bdd);
 
-    if(checkConnection(conn) != 1) {
-        fprintf(stderr, "Erreur de connexion à la BDD : %s", PQerrorMessage(conn));
+    if (checkConnection(conn) != 1) {
+        fprintf(stderr, "Erreur de connexion à la BDD : %s\n", PQerrorMessage(conn));
+        //PQfinish(conn);
         return NULL;
     }
 

@@ -130,10 +130,13 @@ int resultatCombattreCarte(int client_socket){
     read_line(client_socket, idCartePassee, sizeof(idCartePassee));
 
     int idClientGagnant;
+    int idClientPerdant;
     if(strcmp(isClientDemandeurAGagnee, "true") == 0){
         idClientGagnant = atoi(idClientDemandeur);
+        idClientPerdant = atoi(idClientAccepteur);
     }else{
         idClientGagnant = atoi(idClientAccepteur);
+        idClientPerdant = atoi(idClientDemandeur);
     }
 
     char requeteAnnulerInsert[256];
@@ -158,6 +161,7 @@ int resultatCombattreCarte(int client_socket){
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, esc, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
         printf("Erreur insertion bloc dans BDD\n");
         free(newBlock); // Evite fuite de mémoire
+        free(esc);
         pthread_mutex_unlock(&lock);
         return -1;
     }
@@ -172,33 +176,44 @@ int resultatCombattreCarte(int client_socket){
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
         requeteBDD(conn, requeteAnnulerInsert);
         free(newBlock); // Evite fuite de mémoire
+        free(esc);
         pthread_mutex_unlock(&lock);
         return -1;
     }
+    free(esc);
     printf("Action combattreCarte insérée dans la BDD\n");
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc combattreCarte créé dans Blockchain\n");
-    pthread_mutex_unlock(&lock);
-
+    
     // Vérification si combat avec un bot
     if(getIdFreeBotByIdBot(atoi(idClientAccepteur)) != -1){
-        if(strcmp(isClientDemandeurAGagnee, "false")){ // L'ordi a gagné
-            
+        printf("Combat avec un bot!d!d!d!dd!");
+        if(idClientGagnant == atoi(idClientAccepteur)){ // L'ordi a gagné
+            ajouterMainBot(idClientAccepteur, idCartePassee);
         } else{
             retirerMainBot(idClientAccepteur, idCartePassee);
         }
         
         bots[getIdFreeBotByIdBot(atoi(idClientAccepteur))].isOccupied = 0;
+        pthread_mutex_unlock(&lock);
         return 1;
     }
-
+    
+    // Le client s'est déconnecté et donc a perdu, on lui enlève la carte de sa main
+    char idClientPerdantStr[64];
+    snprintf(idClientPerdantStr, sizeof(idClientPerdantStr), "%d", idClientPerdant);
+    retirerMainDansBDD(conn, idCartePassee, idClientPerdantStr);
+    
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(idClientGagnant) == -1){
         printf("Le client %d distant n'est plus connecté\n", idClientGagnant);
-        return -1;
+        pthread_mutex_unlock(&lock);
+        return 3;
     }
+    
+    pthread_mutex_unlock(&lock);
     
     // Prévient le client gagnant de la carte qu'il a gagnée
     char message[256];
