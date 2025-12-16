@@ -130,7 +130,7 @@ int resultatCombattreCarte(int client_socket){
     read_line(client_socket, idCartePassee, sizeof(idCartePassee));
 
     int idClientGagnant;
-    if(strcmp(isClientDemandeurAGagnee, "True")){
+    if(strcmp(isClientDemandeurAGagnee, "true") == 0){
         idClientGagnant = atoi(idClientDemandeur);
     }else{
         idClientGagnant = atoi(idClientAccepteur);
@@ -184,17 +184,23 @@ int resultatCombattreCarte(int client_socket){
 
     // Vérification si combat avec un bot
     if(getIdFreeBotByIdBot(atoi(idClientAccepteur)) != -1){
+        if(strcmp(isClientDemandeurAGagnee, "false")){ // L'ordi a gagné
+            
+        } else{
+            retirerMainBot(idClientAccepteur, idCartePassee);
+        }
+        
         bots[getIdFreeBotByIdBot(atoi(idClientAccepteur))].isOccupied = 0;
         return 1;
     }
 
-    // Prévient le client gagnant de la carte qu'il a gagnée
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(idClientGagnant) == -1){
         printf("Le client %d distant n'est plus connecté\n", idClientGagnant);
         return -1;
     }
-
+    
+    // Prévient le client gagnant de la carte qu'il a gagnée
     char message[256];
     snprintf(message, sizeof(message), "RESULTAT COMBATTRE_CARTE\n%s\n", idCartePassee);
     send(clients[getIdActiveClientByIdJoueur(idClientGagnant)].socketClient, message, strlen(message), 0);

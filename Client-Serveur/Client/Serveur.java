@@ -519,6 +519,7 @@ public class Serveur {
         for(int i = 0; i<nbrCarteDansMain; i++){
             Carte newCarte = getCarte(listIdCarteDansMain[i]);
             mainClient.add(newCarte);
+            if(mainClient.size() >= 5){  break; }
         }
 
         return mainClient;

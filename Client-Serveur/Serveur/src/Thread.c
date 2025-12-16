@@ -541,6 +541,7 @@ void* command_listener() {
                     verificationBlockchain(bc);
                     verificationImagesOriginalesManquantes();
                 }
+                verificationConnexionBot();
             }
         }
         else if (strcmp(cmd, "deconnect BDD") == 0) {
@@ -555,6 +556,7 @@ void* command_listener() {
         }
         else if (strcmp(cmd, "vide BDD") == 0) {
             viderBDD(conn);
+            stopServeur();
         }
         else if (strcmp(cmd, "ajout image manquante") == 0) {
             verificationImagesOriginalesManquantes();

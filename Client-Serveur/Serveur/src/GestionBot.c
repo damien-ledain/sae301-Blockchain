@@ -148,6 +148,8 @@ int creerCarteBot(char *idBot, char *titreCarte, char *pv, char *atq, char *idIm
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc creerCarte créé dans Blockchain\n");
     pthread_mutex_unlock(&lock);
+
+    ajouterMainBot(idBot, idCarte);
     
     return 0;
 }
@@ -199,6 +201,8 @@ int debloquerCarteBot(char *idBot, char *idCarte){
     insererBlocDansBlockchain(bc, newBlock);
     printf("Bloc debloquerCarte créé dans Blockchain\n");
     pthread_mutex_unlock(&lock);
+
+    ajouterMainBot(idBot, idCarte);
     
     return 0;
 }
@@ -263,6 +267,9 @@ int echangerCarteBot(int client_socket, char *idClient1, char *idCarte1, char *i
     // Retire de la main les carte de chaque joueurs
     retirerMainDansBDD(conn, idCarte1, idClient1);
     retirerMainDansBDD(conn, idCarte2, idBot);
+
+    // Ajoute dans la main du bot la carte echangée
+    ajouterMainBot(idBot, idCarte1);
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);

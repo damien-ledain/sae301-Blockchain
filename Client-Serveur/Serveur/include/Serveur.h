@@ -10,7 +10,7 @@
 
 #define PORT 65432
 #define MAX_CLIENTS 10
-#define MAX_BOTS 6
+#define MAX_BOTS 10
 
 #define SEP "\x1F"
 
@@ -49,6 +49,7 @@ void remove_client(int id);
 void verificationBlockchainVide();
 void verificationImagesOriginalesManquantes();
 void verificationCartesOriginalesManquantes();
+void verificationConnexionBot();
 void affichageDesCommandesServeur();
 
 #endif

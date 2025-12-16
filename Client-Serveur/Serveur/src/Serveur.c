@@ -365,9 +365,6 @@ void verificationConnexionBot(){
 
                 // Débloquer la carte
                 debloquerCarteBot(idBotStr, idCarteStr);
-
-                // Ajouter la carte dans la main du bot
-                ajouterMainBot(idBotStr, idCarteStr);
             }
         }
 
