@@ -530,8 +530,8 @@ void* command_listener() {
                     verificationBlockchainVide();
                     verificationBlockchain(bc);
                     verificationImagesOriginalesManquantes();
+                    verificationConnexionBot();
                 }
-                verificationConnexionBot();
             }
         }
         else if (strcmp(cmd, "deconnect BDD") == 0) {

@@ -11,6 +11,7 @@ int envoyerDemandeCombattreCarte(int idClient, int client_socket){
     // Vérification si combat avec un bot
     if(getIdFreeBotByIdBot(atoi(idClient2)) != -1){
         bots[getIdFreeBotByIdBot(atoi(idClient2))].isOccupied = 1;
+        previentPourTousLesClientsUneDeconnexionClientDistant(atoi(idClient2));
         return 1;
     }
     
@@ -201,6 +202,7 @@ int resultatCombattreCarte(int client_socket){
         }
         
         bots[getIdFreeBotByIdBot(atoi(idClientAccepteur))].isOccupied = 0;
+        previentPourTousLesClientsUneConnexionClientDistant(atoi(idClientAccepteur));
         pthread_mutex_unlock(&lock);
         return 1;
     }

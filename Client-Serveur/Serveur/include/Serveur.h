@@ -46,6 +46,8 @@ int get_socket_by_id(int id);
 int getIdActiveClientByIdJoueur(int idJoueur);
 int get_free_id();
 void remove_client(int id);
+void previentPourTousLesClientsUneConnexionClientDistant(int id);
+void previentPourTousLesClientsUneDeconnexionClientDistant(int id);
 void verificationBlockchainVide();
 void verificationImagesOriginalesManquantes();
 void verificationCartesOriginalesManquantes();

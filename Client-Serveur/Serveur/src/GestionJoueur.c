@@ -115,8 +115,10 @@ int connexionClient(int *myId, int client_socket){
     pthread_mutex_lock(&lock);
     clients[getIdActiveClientByIdJoueur(*myId)].isConnected = 1;
     clients[getIdActiveClientByIdJoueur(*myId)].idClient = atoi(idJoueur);
-    pthread_mutex_unlock(&lock);
     *myId = atoi(idJoueur);
+
+    previentPourTousLesClientsUneConnexionClientDistant(*myId);
+    pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite et envoie les données du Joueur
     char message[512];
@@ -132,9 +134,12 @@ int deconnexionClient(int *myId, int client_socket){
     pthread_mutex_lock(&lock);
     clients[getIdActiveClientByIdJoueur(*myId)].isConnected = 0;
     clients[getIdActiveClientByIdJoueur(*myId)].idClient = freeId;
-    pthread_mutex_unlock(&lock);
     *myId = freeId;
 
+    previentPourTousLesClientsUneDeconnexionClientDistant(*myId);
+    
+    pthread_mutex_unlock(&lock);
+    
     // Prévient le client de la réussite et envoie les données du Joueur
     char message[64];
     snprintf(message, sizeof(message), "OK DECONNEXION_CLIENT\n%d\n", freeId);

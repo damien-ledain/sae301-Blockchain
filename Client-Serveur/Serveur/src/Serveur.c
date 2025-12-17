@@ -136,22 +136,39 @@ int verificationConnexion(struct sockaddr_in address, int addrlen) {
 
 void remove_client(int id) {
     pthread_mutex_lock(&lock);
-    char deconnexionClient[256];
-    snprintf(deconnexionClient, sizeof(deconnexionClient), "DECONNEXION_CLIENT_DISTANT\n%d\n", id);
     for (int i = 0; i < nbClients; i++) {
-        // Envoie à tous les clients la déconnexion de celui-ci
-        send(clients[i].socketClient, deconnexionClient, strlen(deconnexionClient), 0);
-
         if (clients[i].idClient == id) {
             clients[i] = clients[nbClients - 1];
-            if(i < nbClients-1){
-                // Envoie la deconnexion à celui qui vient d'être remplacer
-                send(clients[i].socketClient, deconnexionClient, strlen(deconnexionClient), 0);
-            }
             nbClients--;
         }
     }
+
+    previentPourTousLesClientsUneDeconnexionClientDistant(id);
     pthread_mutex_unlock(&lock);
+}
+
+void previentPourTousLesClientsUneConnexionClientDistant(int id){
+    char connexionClient[256];
+    snprintf(connexionClient, sizeof(connexionClient), "CONNEXION_CLIENT_DISTANT\n");
+    for (int i = 0; i < nbClients; i++) {
+        // Envoie à tous les clients notre connexion
+        // Si ce n'est pas nous-même
+        if(clients[i].idClient != id){
+            send(clients[i].socketClient, connexionClient, strlen(connexionClient), 0);
+        }
+    }
+}
+
+void previentPourTousLesClientsUneDeconnexionClientDistant(int id){
+    char deconnexionClient[256];
+    snprintf(deconnexionClient, sizeof(deconnexionClient), "DECONNEXION_CLIENT_DISTANT\n%d\n", id);
+    for (int i = 0; i < nbClients; i++) {
+        // Envoie à tous les clients notre déconnexion
+        // Si ce n'est pas nous-même
+        if(clients[i].idClient != id){
+            send(clients[i].socketClient, deconnexionClient, strlen(deconnexionClient), 0);
+        }
+    }
 }
 
 void verificationBlockchainVide(){
@@ -459,11 +476,10 @@ int main(int argc, char *argv[]) {
 
         // Vérification des cartes Originales manquantes dans la BDD
         verificationCartesOriginalesManquantes();
+
+        // Vérification connexion automatique de bot 1 à 5
+        verificationConnexionBot();
     }
-
-    // Vérification connexion automatique de bot 1 à 5
-    verificationConnexionBot();
-
 
     while (1) {
         // Nouvelle connexion client

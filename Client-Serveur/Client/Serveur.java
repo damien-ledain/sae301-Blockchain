@@ -870,6 +870,9 @@ public class Serveur {
             setArgServ(readLine());
             return true;
         }
+        if (response.equalsIgnoreCase("CONNEXION_CLIENT_DISTANT")) {
+            return true;
+        }
         if (response.equalsIgnoreCase("DECONNEXION_CLIENT_DISTANT")) {
             int idClientDistantDeconnectee = Integer.parseInt(readLine());
             client.enAttenteJoueurQuiSeDeconnecte(idClientDistantDeconnectee);

@@ -54,6 +54,8 @@ int connexionBot(int idBot){
     pthread_mutex_lock(&lock);
     bots[nbBots].idBot = idBot;
     nbBots++;
+
+    previentPourTousLesClientsUneConnexionClientDistant(idBot);
     pthread_mutex_unlock(&lock);
 
     return 0;
@@ -67,6 +69,8 @@ int deconnexionBot(int idBot){
             nbBots--;
         }
     }
+
+    previentPourTousLesClientsUneDeconnexionClientDistant(idBot);
     pthread_mutex_unlock(&lock);
 
     return 0;
@@ -157,6 +161,7 @@ int creerCarteBot(char *idBot, char *titreCarte, char *pv, char *atq, char *idIm
 int debloquerCarteBot(char *idBot, char *idCarte){
     // Récupération nom de la carte
     pthread_mutex_lock(&lock);
+
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT nom FROM Carte WHERE id_carte = %s;", idCarte);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);

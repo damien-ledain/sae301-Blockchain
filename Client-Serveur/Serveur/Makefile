@@ -51,7 +51,7 @@ CFLAGS = -I$(INC_DIR) -I$(PG_CFLAGS) -pthread -Wall -Wextra
 LIBS = -lcrypto -lpq -pthread
 
 # Base de données
-DB_INFO = "host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629"
+DB_INFO ?= host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629
 
 # --- RÈGLES PRINCIPALES ---
 all: $(BIN_DIR)/$(NAME)
@@ -93,10 +93,10 @@ $(OBJ_DIR):
 
 # --- EXÉCUTION ---
 run: all
-	./$(BIN_DIR)/$(NAME) $(DB_INFO)
+	./$(BIN_DIR)/$(NAME) "$(DB_INFO)"
 
 run-test-bdd: $(TEST_BDD_BIN)
-	./$(TEST_BDD_BIN) $(DB_INFO)
+	./$(TEST_BDD_BIN) "$(DB_INFO)"
 
 run-test-blockchain: $(TEST_BLOCKCHAIN_BIN)
 	./$(TEST_BLOCKCHAIN_BIN)
