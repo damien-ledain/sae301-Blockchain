@@ -234,6 +234,18 @@ int retirerMainDansBDD(PGconn *conn, char *idCarte, char *idJoueur){
     return 0;
 }
 
+int nombreCarteDansMainDansBDD(PGconn *conn, char *idJoueur){
+    char requete[256];
+    snprintf(requete, sizeof(requete), "SELECT * FROM MainJoueur WHERE id_joueur = %s;", idJoueur);
+    
+    PGresult *result = requeteBDDReturnPGresult(conn, requete);
+    int nbCartes = PQntuples(result);
+    
+    PQclear(result);
+    
+    return nbCartes;
+}
+
 int modifierNomDansBDD(PGconn *conn, char *idJoueur, char *nom){
     char requete[256];
     snprintf(requete, sizeof(requete), "UPDATE joueur SET nom = '%s' WHERE id_joueur = %s;"

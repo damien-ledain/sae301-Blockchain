@@ -56,53 +56,6 @@ int annulerDemandeEchangerCarte(int idClient, int client_socket){
     return 0;
 }
 
-int demanderSiClientEnAttenteEchangerCarte(int idClient, int client_socket){
-    // Récupération des données
-    char idClient2[64];
-    read_line(client_socket, idClient2, sizeof(idClient2));
-
-    char idClient1[64];
-    snprintf(idClient1, sizeof(idClient1), "%d", idClient);
-
-    // Verification si le client est connecté 
-    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
-        // Envoyer au client 1 false
-        char message[256];
-        snprintf(message, sizeof(message), "REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE\n%s\n", "false");
-        send(client_socket, message, strlen(message), 0);
-        return -1;
-    }
-
-    // Envoie au client 2
-    char message[256];
-    snprintf(message, sizeof(message), "DEMANDE CLIENT_EN_ATTENTE ECHANGER_CARTE\n%s\n", idClient1);
-    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
-    
-    return 0;
-}
-
-int reponseSiClientEnAttenteEchangerCarte(int client_socket){
-    // Récupération des données
-    char idClient2[64];
-    read_line(client_socket, idClient2, sizeof(idClient2));
-    char reponse[64];
-    read_line(client_socket, reponse, sizeof(reponse));
-
-    // Verification si le client est connecté 
-    if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
-        return -1;
-    }
-
-    // Envoie au client 2
-    char message[256];
-    snprintf(message, sizeof(message), "REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE\n%s\n", reponse);
-    send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, message, strlen(message), 0);
-    
-    return 0;
-}
-
 int envoyerConsulteEchangerCarte(int client_socket){
     // Récupération des données
     char idClient2[64];

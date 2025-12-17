@@ -218,16 +218,6 @@ int handleEchangerCarteCommands(char *line, int myId, int client_socket) {
         annulerDemandeEchangerCarte(myId, client_socket);
         return 1;
     }
-    if (strcmp(line, "DEMANDE CLIENT_EN_ATTENTE ECHANGER_CARTE") == 0) {
-        printf("Commande DEMANDE CLIENT_EN_ATTENTE ECHANGER_CARTE détectée\n");
-        demanderSiClientEnAttenteEchangerCarte(myId, client_socket);
-        return 1;
-    }
-    if (strcmp(line, "REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE") == 0) {
-        printf("Commande REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE détectée\n");
-        reponseSiClientEnAttenteEchangerCarte(client_socket);
-        return 1;
-    }
     if (strcmp(line, "CONSULTE ECHANGER_CARTE") == 0) {
         printf("Commande CONSULTE ECHANGER_CARTE détectée\n");
         envoyerConsulteEchangerCarte(client_socket);

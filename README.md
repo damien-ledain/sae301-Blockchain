@@ -1,4 +1,4 @@
-# Serveur – README
+# Partie 1 - Serveur
 
 Ce document décrit l’architecture, l’installation, le lancement et le fonctionnement du **serveur** du projet **sae301_groupe_k**.
 
@@ -25,7 +25,7 @@ Serveur/
 ├── src/                    # Code source du serveur (.c)
 ├── tests/                  # Tests unitaires (serveur et BDD)
 ├── Makefile                # Compilation et lancement du serveur
-└── .gitignore              # Exclusion des fichiers inutiles du dépôt Git
+└── .gitignore              # Exclusion des fichiers de compilations
 ```
 
 ### 📦 Dossier de build

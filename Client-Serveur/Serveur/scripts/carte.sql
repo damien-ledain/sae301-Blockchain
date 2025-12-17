@@ -98,7 +98,7 @@ INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img)
 INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (33, 'Le chat myope', 80, 'Si vous lui prenez ses lunettes, vous gagnez le combat...', 450, 'EPIQUE', 33) ON CONFLICT (id_carte) DO NOTHING;
 
 -- Alexandre la menace
-INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (34, 'Alexandre la menace', 300, 'Il vous écrasera avec ses muscles, mais son addiction à la cigarette a malheureusement détruit son endurance... Il ne peut attaquer que 1 fois sur deux.', 200, 'MYTHIQUE', 34) ON CONFLICT (id_carte) DO NOTHING;
+INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (34, 'Alexandre la menace', 300, 'Il vous écrasera avec ses muscles, mais son addiction à la cigarette a malheureusement détruit son endurance...', 200, 'MYTHIQUE', 34) ON CONFLICT (id_carte) DO NOTHING;
 
 -- Gigachad
 INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (35, 'Gigachad', 180, 'Ses cent abdos durs comme du béton vous intimideront et vous feront perdre tous vos moyens...', 450, 'MYTHIQUE', 35) ON CONFLICT (id_carte) DO NOTHING;
@@ -119,7 +119,7 @@ INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img)
 INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (40, 'Gros tonnerre', 100, 'Petit tonnerre a touché à la créatine d''Alexandre, il est devenu gros tonnerre.', 500, 'MYTHIQUE', 40) ON CONFLICT (id_carte) DO NOTHING;
 
 -- Le mythique miteux
-INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (41, 'Le mythique miteux', 150, 'Faites attention à ne surtout pas le toucher, il est encore plus dégueu que ce que vous pensez.', 150, 'MYTHIQUE', 41) ON CONFLICT (id_carte) DO NOTHING;
+INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (41, 'Le mythique miteux', 180, 'Faites attention à ne surtout pas le toucher, il est encore plus dégueu que ce que vous pensez.', 200, 'MYTHIQUE', 41) ON CONFLICT (id_carte) DO NOTHING;
 
 -- Damien Le Daingue
 INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (42, 'Damien Le Daingue', 180, 'Sa défense exceptionnelle est le fruit de son entraînement acharné, il faudra tout donner pour épuiser son endurance.', 550, 'CREATEUR', 42) ON CONFLICT (id_carte) DO NOTHING;
@@ -146,4 +146,4 @@ INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img)
 INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (49, 'La k-carte', 200, 'Vous serez le meilleur joueur du jeu avec la meilleure carte du jeu.', 600, 'LEGENDAIRE', 49) ON CONFLICT (id_carte) DO NOTHING;
 
 -- Le kk-venturier
-INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (50, 'Le kk-venturier', 250, 'Tout droit sorti de la kk-venture, il est prês à tout pour faire exploser votre carte avec son gros bazooka.', 550, 'LEGENDAIRE', 50) ON CONFLICT (id_carte) DO NOTHING;
+INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (50, 'Le kk-venturier', 250, 'Tout droit sorti de la kk-venture, il est prêt à tout pour faire exploser votre carte avec son gros bazooka.', 550, 'LEGENDAIRE', 50) ON CONFLICT (id_carte) DO NOTHING;

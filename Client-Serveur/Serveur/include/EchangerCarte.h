@@ -13,8 +13,6 @@
 
 int envoyerDemandeEchangerCarte(int idClient, int client_socket);
 int annulerDemandeEchangerCarte(int idClient, int client_socket);
-int demanderSiClientEnAttenteEchangerCarte(int idClient, int client_socket);
-int reponseSiClientEnAttenteEchangerCarte(int client_socket);
 int envoyerConsulteEchangerCarte(int client_socket);
 int reponseEchangerCarte(int idClient, int client_socket);
 int echangerCarteBot(int client_socket, char *idClient1, char *idCarte1, char *idBot, char *idCarte2);

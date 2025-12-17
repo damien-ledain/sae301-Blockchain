@@ -18,6 +18,7 @@ int ajouterBlocDansBDD(PGconn *conn, int idBloc, time_t timestamp, char *data, c
 int creerCarteDansBDD(PGconn *conn, char *idCarte, char *titreCarte, char *atqCarte, char *descriptionCarte, char *pvCarte, char *rareteCarte, char *idImage);
 int ajouterMainDansBDD(PGconn *conn, char *idCarte, char *idJoueur);
 int retirerMainDansBDD(PGconn *conn, char *idCarte, char *idJoueur);
+int nombreCarteDansMainDansBDD(PGconn *conn, char *idJoueur);
 int modifierNomDansBDD(PGconn *conn, char *idJoueur, char *nom);
 int modifierCartePrefDansBDD(PGconn *conn, char *idJoueur, char *idCarte);
 int modifierImageProfilDansBDD(PGconn *conn, char *idJoueur, char *idImage);

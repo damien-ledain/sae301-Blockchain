@@ -188,12 +188,16 @@ int resultatCombattreCarte(int client_socket){
     printf("Bloc combattreCarte créé dans Blockchain\n");
     
     // Vérification si combat avec un bot
-    if(getIdFreeBotByIdBot(atoi(idClientAccepteur)) != -1){
-        printf("Combat avec un bot!d!d!d!dd!");
+    if(atoi(idClientAccepteur) < 20){
         if(idClientGagnant == atoi(idClientAccepteur)){ // L'ordi a gagné
             ajouterMainBot(idClientAccepteur, idCartePassee);
         } else{
             retirerMainBot(idClientAccepteur, idCartePassee);
+            if(nombreCarteDansMainDansBDD(conn, idClientAccepteur) <= 0){
+                pthread_mutex_unlock(&lock);
+                debloquerCarteBot(idClientAccepteur, idClientAccepteur); // Donne une carte différente par rapport au bot
+                pthread_mutex_lock(&lock);
+            }
         }
         
         bots[getIdFreeBotByIdBot(atoi(idClientAccepteur))].isOccupied = 0;

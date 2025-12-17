@@ -53,8 +53,6 @@ int getClient(int client_socket){
     char message[512];
     snprintf(message, sizeof(message), "RETURN GET_CLIENT\n%s\n%s\n%s\n%s\n%s\n", idJoueur, nom, estBot, idCartePref, idImageProfil);
     send(client_socket, message, strlen(message), 0);
-
-    printf(message);
     
     PQclear(result);
     pthread_mutex_unlock(&lock);
