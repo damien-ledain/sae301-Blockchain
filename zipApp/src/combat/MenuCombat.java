@@ -38,6 +38,7 @@ import javafx.scene.text.Font;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.Priority;
 import javafx.scene.text.FontWeight;
+import javafx.scene.Node;
 
 
 public class MenuCombat {
@@ -279,178 +280,189 @@ public class MenuCombat {
 	public HBox choisirUnJoueurACombattre()
 	{
 		container.getChildren().clear();
+		container.setAlignment(Pos.TOP_CENTER);
 		HBox flecheScrollPaneEtInfoCourantes = new HBox(50);
 		flecheScrollPaneEtInfoCourantes.setAlignment(Pos.TOP_CENTER);
 		
 		ScrollPane actionsEnCours = new ScrollPane();
 	    
 	    Image fleche = new Image(getClass().getResourceAsStream("logos/revenirFleche.png"));
-	    	ImageView flecheView = new ImageView(fleche);
-	    	flecheView.setPickOnBounds(true);
-	    	
-	    	flecheView.fitWidthProperty().bind(menuCombat.widthProperty().multiply(60.0).divide(900));
-	    	flecheView.fitHeightProperty().bind(flecheView.fitWidthProperty());
-	    	EcranAccueil.addHoverScale(flecheView, 1.15, 200);
+		ImageView flecheView = new ImageView(fleche);
+		flecheView.setPickOnBounds(true);
+		
+		flecheView.fitWidthProperty().bind(menuCombat.widthProperty().multiply(60.0).divide(900));
+		flecheView.fitHeightProperty().bind(flecheView.fitWidthProperty());
+		EcranAccueil.addHoverScale(flecheView, 1.15, 200);
+
+		revenirFleche.getChildren().clear();
+		revenirFleche.getChildren().add(flecheView);
+		
+		revenirFleche.setOnMouseClicked(event -> {
+				etatCenter.set(0);
+		});
+		
+		
+		ObservableList<Client> listeClients = FXCollections.observableArrayList();
+		ArrayList<Client> tmpArray;
+		if(combatVraiJoueur)
+		{
+			tmpArray = clientPrincipal.getServeur().getActiveClient(clientPrincipal.getId());
+		}else
+		{
+			tmpArray = clientPrincipal.getServeur().getFreeBot();
+		}
+
+		for(Client cTmp : tmpArray)
+		{
+			listeClients.add(cTmp);
+		}
 	
-	    	revenirFleche.getChildren().clear();
-	    	revenirFleche.getChildren().add(flecheView);
-	    	
-	    	revenirFleche.setOnMouseClicked(event -> {
-	    			etatCenter.set(0);
-	        });
-	    	
-	    	
-	    	ObservableList<Client> listeClients = FXCollections.observableArrayList();
-			ArrayList<Client> tmpArray;
-	    	if(combatVraiJoueur)
-	    	{
-	    		tmpArray = clientPrincipal.getServeur().getActiveClient(clientPrincipal.getId());
-	    	}else
-	    	{
-	    		tmpArray = clientPrincipal.getServeur().getFreeBot();
-	    	}
+		container.setStyle("-fx-background-color: #D4F7E6;");
+		container.setPadding(new Insets(10));
+		Label labelJoueursConnectes = new Label("Liste des joueurs connectés");
+	    labelJoueursConnectes.styleProperty().bind(
+		menuCombat.heightProperty()
+				.multiply(20.0).divide(900)
+				.asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F;"
+						+ " -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);"
+						+ " -fx-underline: true;"));
+		container.getChildren().add(labelJoueursConnectes);
+		
+		// Pour chaque client connecté, créer une ligne
+		for (Client client : listeClients) {
+			HBox ligne = new HBox(20); // 20 px d'espacement entre nom et boutons
+			ligne.setAlignment(Pos.CENTER_LEFT);
 
-			for(Client cTmp : tmpArray)
-			{
-				listeClients.add(cTmp);
-			}
-	    
-	    	container.setStyle("-fx-background-color: #D4F7E6;");
-			container.setPadding(new Insets(10));
+			// Nom du client
+			Label nomClient = new Label(client.getNomUtilisateur());
+			nomClient.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
+			nomClient.setMinWidth(50);
 			
-			// Pour chaque client connecté, créer une ligne
-			for (Client client : listeClients) {
-				HBox ligne = new HBox(20); // 20 px d'espacement entre nom et boutons
-				ligne.setAlignment(Pos.CENTER_LEFT);
+			String proposerOuLancer;
+			if(client.getEstBot())
+			{
+					proposerOuLancer = "Lancer ";
+			}else
+			{
+					proposerOuLancer = "Proposer ";
+			}
 
-				// Nom du client
-				Label nomClient = new Label(client.getNomUtilisateur());
-				nomClient.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
-				nomClient.setMinWidth(50);
+			Label nomBtnCombat = new Label(proposerOuLancer+"combat");
+		
+			nomBtnCombat.fontProperty().bind(
+				Bindings.createObjectBinding(
+					() -> Font.font("Arial", FontWeight.BOLD, menuCombat.getWidth() * 10 / 700),
+					menuCombat.widthProperty()
+				)
+			);
+			Button proposerCombat = new Button();
+			proposerCombat.minWidthProperty().bind(
+				nomBtnCombat.widthProperty().add(30) 
+			);
+			proposerCombat.setGraphic(nomBtnCombat);
+
+			proposerCombat.setOnAction(e -> {
 				
-				String proposerOuLancer;
-				if(client.getEstBot())
+				if(combatVraiJoueur)
 				{
-						proposerOuLancer = "Lancer ";
+					idClientProposition = client.getId();
+					boolean clientMePropose = false;
+					for(Client cTmp : clientPrincipal.getPropositionCombat())
+					{
+						if(cTmp.getId() == idClientProposition)
+						{
+							clientMePropose = true;
+						}
+					}
+					if(clientMePropose==false)
+					{
+						contener.getBottom().setDisable(true);
+						revenirFleche.setVisible(false);
+						container.setDisable(true);
+						clientPrincipal.setEnAttenteCombat(true);
+						clientPrincipal.getServeur().envoyerDemandeCombattreCarte(""+idClientProposition);
+						
+						Button annuler = proposerCombatJoueurAttente(client.getNomUtilisateur());
+						annuler.setOnAction(event ->{
+							clientPrincipal.setEnAttenteCombat(false);
+							revenirFleche.setVisible(true);
+							container.setDisable(false);
+							contener.getBottom().setDisable(false);
+							notificationsEnCours();
+							System.out.println(idClientProposition);
+							clientPrincipal.getServeur().envoyerAnnulerDemandeCombattreCarte(""+idClientProposition);
+							idClientProposition = -1;
+						});
+					}
+
 				}else
 				{
-						proposerOuLancer = "Proposer ";
+					clientPrincipal.getServeur().envoyerDemandeCombattreCarte(""+client.getId());
+					clientPrincipal.lancerCombat(client.getId(), 1);
 				}
-
-				Label nomBtnCombat = new Label(proposerOuLancer+"combat");
+			});
+			proposerCombat.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");
+			proposerCombat.setEffect(Historique.creerOmbre());
 			
-				nomBtnCombat.fontProperty().bind(
-					Bindings.createObjectBinding(
-						() -> Font.font("Arial", FontWeight.BOLD, menuCombat.getWidth() * 10 / 700),
-						menuCombat.widthProperty()
-					)
-				);
-				Button proposerCombat = new Button();
-				proposerCombat.minWidthProperty().bind(
-					nomBtnCombat.widthProperty().add(30) 
-				);
-				proposerCombat.setGraphic(nomBtnCombat);
-
-				proposerCombat.setOnAction(e -> {
-					
-					if(combatVraiJoueur)
-					{
-						idClientProposition = client.getId();
-						boolean clientMePropose = false;
-						for(Client cTmp : clientPrincipal.getPropositionCombat())
-						{
-							if(cTmp.getId() == idClientProposition)
-							{
-								clientMePropose = true;
-							}
-						}
-						if(clientMePropose==false)
-						{
-							contener.getBottom().setDisable(true);
-							revenirFleche.setVisible(false);
-							container.setDisable(true);
-							clientPrincipal.setEnAttenteCombat(true);
-							clientPrincipal.getServeur().envoyerDemandeCombattreCarte(""+idClientProposition);
-							
-							Button annuler = proposerCombatJoueurAttente(client.getNomUtilisateur());
-							annuler.setOnAction(event ->{
-								clientPrincipal.setEnAttenteCombat(false);
-								revenirFleche.setVisible(true);
-								container.setDisable(false);
-								contener.getBottom().setDisable(false);
-								notificationsEnCours();
-								System.out.println(idClientProposition);
-								clientPrincipal.getServeur().envoyerAnnulerDemandeCombattreCarte(""+idClientProposition);
-								idClientProposition = -1;
-							});
-						}
-
-					}else
-					{
-						clientPrincipal.getServeur().envoyerDemandeCombattreCarte(""+client.getId());
-						clientPrincipal.lancerCombat(client.getId(), 1);
-					}
-				});
-				proposerCombat.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");
-				proposerCombat.setEffect(Historique.creerOmbre());
-				
-				proposerCombat.hoverProperty().addListener((obs, oldVal, newVal) -> {
-						if (newVal)
-							proposerCombat.setStyle(BUTTON_STYLE +"-fx-background-color: #AAC3B7;");
-						else
-							proposerCombat.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");
-					});
-				
-
-				Button voirMain = new Button();
-
-				Label nomBtnVoirMain = new Label("Voir main");
-			
-				nomBtnVoirMain.fontProperty().bind(
-					Bindings.createObjectBinding(
-						() -> Font.font("Arial", FontWeight.BOLD, menuCombat.getWidth() * 10 / 700),
-						menuCombat.widthProperty()
-					)
-				);
-				voirMain.setGraphic(nomBtnVoirMain);
-					voirMain.minWidthProperty().bind(
-					nomBtnVoirMain.widthProperty().add(30)
-				);
-
-				voirMain.setOnAction(e -> {
-					voirMainJoueur(client);
-				});
-				voirMain.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");
-				voirMain.setEffect(Historique.creerOmbre());
-				voirMain.hoverProperty().addListener((obs, oldVal, newVal) -> {
+			proposerCombat.hoverProperty().addListener((obs, oldVal, newVal) -> {
 					if (newVal)
-						voirMain.setStyle(BUTTON_STYLE +"-fx-background-color: #AAC3B7;");
+						proposerCombat.setStyle(BUTTON_STYLE +"-fx-background-color: #AAC3B7;");
 					else
-						voirMain.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");
+						proposerCombat.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");
 				});
-									 
 			
-				ligne.getChildren().addAll(nomClient, proposerCombat, voirMain);
-				container.getChildren().add(ligne);
-			}
 
-			// ScrollPane qui contient le VBox
-			ScrollPane scrollPane = new ScrollPane(container);
-			scrollPane.setFitToWidth(true); // le VBox prend toute la largeur
-			scrollPane.setFitToHeight(true);
-			scrollPane.setPannable(true);
-			scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); // pas de scroll horizontal
-			scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-			scrollPane.setStyle(BUTTON_STYLE);
-			scrollPane.setEffect(Historique.creerOmbre()); 
-			scrollPane.maxHeightProperty().bind(menuCombat.heightProperty().multiply(300).divide(900));
-			scrollPane.minWidthProperty().bind(menuCombat.widthProperty().multiply(400).divide(900));
-			scrollPane.maxWidthProperty().bind(menuCombat.widthProperty().multiply(400).divide(900));
-    
-	    	flecheScrollPaneEtInfoCourantes.getChildren().addAll(revenirFleche,scrollPane,actionsEnCours);
-	    
-	    	
-	    	return flecheScrollPaneEtInfoCourantes;
+			Button voirMain = new Button();
+
+			Label nomBtnVoirMain = new Label("Voir main");
+		
+			nomBtnVoirMain.fontProperty().bind(
+				Bindings.createObjectBinding(
+					() -> Font.font("Arial", FontWeight.BOLD, menuCombat.getWidth() * 10 / 700),
+					menuCombat.widthProperty()
+				)
+			);
+			voirMain.setGraphic(nomBtnVoirMain);
+				voirMain.minWidthProperty().bind(
+				nomBtnVoirMain.widthProperty().add(30)
+			);
+
+			voirMain.setOnAction(e -> {
+				voirMainJoueur(client);
+			});
+			voirMain.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");
+			voirMain.setEffect(Historique.creerOmbre());
+			voirMain.hoverProperty().addListener((obs, oldVal, newVal) -> {
+				if (newVal)
+					voirMain.setStyle(BUTTON_STYLE +"-fx-background-color: #AAC3B7;");
+				else
+					voirMain.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");
+			});
+									
+		
+			ligne.getChildren().addAll(nomClient, proposerCombat, voirMain);
+			container.getChildren().add(ligne);
+		}
+
+		
+
+		// ScrollPane qui contient le VBox
+		ScrollPane scrollPane = new ScrollPane(container);
+		scrollPane.setFitToWidth(true); // le VBox prend toute la largeur
+		scrollPane.setFitToHeight(true);
+		scrollPane.setPannable(true);
+		scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); // pas de scroll horizontal
+		scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+		scrollPane.setStyle(BUTTON_STYLE);
+		scrollPane.setEffect(Historique.creerOmbre()); 
+		scrollPane.maxHeightProperty().bind(menuCombat.heightProperty().multiply(300).divide(900));
+		scrollPane.minWidthProperty().bind(menuCombat.widthProperty().multiply(400).divide(900));
+		scrollPane.maxWidthProperty().bind(menuCombat.widthProperty().multiply(400).divide(900));
+
+		flecheScrollPaneEtInfoCourantes.getChildren().addAll(revenirFleche,scrollPane,actionsEnCours);
+	
+		
+		return flecheScrollPaneEtInfoCourantes;
 	}
 	
 	
@@ -462,6 +474,17 @@ public class MenuCombat {
 	    zoneDeTexte.setStyle(BUTTON_STYLE + "-fx-background-radius: 0;");
 	    zoneDeTexte.setPrefWidth(300);
 	    zoneDeTexte.setPadding(new Insets(10));
+		zoneDeTexte.setAlignment(Pos.TOP_CENTER);
+
+		Label labelListeProp = new Label("Liste des propositions");
+	    labelListeProp.styleProperty().bind(
+		menuCombat.heightProperty()
+				.multiply(20.0).divide(900)
+				.asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F;"
+						+ " -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);"
+						+ " -fx-underline: true;"));
+		zoneDeTexte.getChildren().add(labelListeProp);
+		
 
 	    // ScrollPane
 	    ScrollPane scrollPane = new ScrollPane(zoneDeTexte);
@@ -474,13 +497,17 @@ public class MenuCombat {
 	    scrollPane.setEffect(Historique.creerOmbre()); 
 	    scrollPane.maxHeightProperty().bind(menuCombat.heightProperty().multiply(300).divide(900));
 
-	    HBox centre = (HBox) contener.getCenter();
-	    centre.getChildren().set(2, scrollPane);
+	    Node centreNode = contener.getCenter();
+		if (!(centreNode instanceof HBox centre)) {
+			return;
+		}
+
+		centre.getChildren().set(2, scrollPane);
 	    
 	    if(!combatVraiJoueur)
 	    {
-	    		zoneDeTexte.setVisible(false);
-	    		scrollPane.setVisible(false);
+	    	zoneDeTexte.setVisible(false);
+	    	scrollPane.setVisible(false);
 	    }
 
 	    for (int k = 0; k < clientPrincipal.getPropositionCombat().size(); k++)
@@ -539,7 +566,7 @@ public class MenuCombat {
 	        zoneDeTexte.getChildren().add(boxNotif);
 
 	        btnAccepter.setOnAction(e -> {
-				clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisee");
+				clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisees");
 				System.out.println("Test numéro 1");
 				clientPrincipal.getServeur().envoyerLancerCombattreCarte(""+clientPrincipal.getPropositionCombat().get(index).getId());
 				System.out.println("Test numéro 5");
@@ -568,7 +595,7 @@ public class MenuCombat {
 		Label enAttente = new Label("En Attente de : "+nomJoueur);
 		enAttente.styleProperty().bind(
 	        menuCombat.widthProperty()
-	            .multiply(12.0).divide(900)
+	            .multiply(20.0).divide(900)
 	            .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold;"
 	                    + "-fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
 	    );
@@ -609,7 +636,7 @@ public class MenuCombat {
 	
 	public void voirMainJoueur(Client secondClient)
 	{
-		clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisee");
+		clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisees");
 
 		Label titreMainJoueur = new Label("Voici la main de "+secondClient.getNomUtilisateur());
 		titreMainJoueur.styleProperty().bind(
@@ -679,9 +706,10 @@ public class MenuCombat {
 			mainJoueurDistant.clear();
 			mainJoueurDistant.addAll(tmpListe);
 
+			HBox newCentre = EcranAccueil.ligneCartes(primaryStage,menuCombat,"menuCombat",mainJoueurDistant,clientPrincipal);
+			newCentre.maxWidthProperty().bind(menuCombat.widthProperty());
 
-
-	    	contener.setCenter(EcranAccueil.ligneCartes(primaryStage,menuCombat,"menuCombat",mainJoueurDistant,clientPrincipal));
+	    	contener.setCenter(newCentre);
 	    	contener.setTop(top);
 		
 	}
@@ -691,8 +719,16 @@ public class MenuCombat {
 	{
 		
 	    HBox centre = (HBox) contener.getCenter();
-	    VBox aClear = (VBox)centre.getChildren().get(2);
-	    aClear.getChildren().clear();
+	    Node node = centre.getChildren().get(2);
+
+		if (node instanceof VBox vbox) {
+			vbox.getChildren().clear();
+		}
+		else if (node instanceof ScrollPane sp) {
+			if (sp.getContent() instanceof VBox vbox) {
+				vbox.getChildren().clear();
+			}
+		}
 		
 		
 		Alert alert = new Alert(Alert.AlertType.CONFIRMATION);

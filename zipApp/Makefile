@@ -57,7 +57,7 @@ compile:
 # ================================================================ #
 # Exécution
 # ================================================================ #
-run:
+run: compile
 	@echo "🚀 Lancement de l'application..."
 	$(JAVA) \
 		--module-path $(JAVA_FX) --add-modules $(JAVA_FX_MODULES) \

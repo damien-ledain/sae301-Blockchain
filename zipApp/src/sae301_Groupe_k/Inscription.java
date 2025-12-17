@@ -256,6 +256,8 @@ public class Inscription {
 					erreurConnexion.setVisible(false); 
 					erreurConnexion.setManaged(false);
 
+					serveur.recupererImages("images_cartes","images_personnalisees");
+
 					this.clientPrincipal = serveur.connexionClient(saisieId,saisieMdp,true);
 					serveur.setClientPrincipal(clientPrincipal);
 					

@@ -247,45 +247,29 @@ public class Serveur {
         envoyerCommandeArguments(cmd, args);
     }
     /// Echanger Carte ///
-    public void envoyerDemandeEchangerCarte(String idCarte1, String idClient2, String idCarte2){
+    public void envoyerDemandeEchangerCarte(String idCarte1, String idClient2, String idCarte2){  //Fait 
         String cmd = "DEMANDE ECHANGER_CARTE";
         String[] args = {idCarte1, idClient2, idCarte2};
         envoyerCommandeArguments(cmd, args);
     }
-    private void recevoirDemandeEchangerCarte(){
+    private void recevoirDemandeEchangerCarte(){  // Fait 
         int idClientDistant = Integer.parseInt(getArgServ());
         int idCarteDonnee = Integer.parseInt(getArgServ());
         int idCarteDemandee = Integer.parseInt(getArgServ());
 
         client.ajouterDansListeEchange(idClientDistant, idCarteDemandee, idCarteDonnee);
     }
-    public void envoyerAnnulerDemandeEchangerCarte(String idClient2){
+    public void envoyerAnnulerDemandeEchangerCarte(String idClient2){ // Fait
         String cmd = "ANNULER DEMANDE ECHANGER_CARTE";
         String[] args = {idClient2};
         envoyerCommandeArguments(cmd, args);
     }
-    private void recevoirAnnulerDemandeEchangerCarte(){
+    private void recevoirAnnulerDemandeEchangerCarte(){ // Fait
         int idClientDistant = Integer.parseInt(getArgServ());
 
         client.supprimerDansListeEchange(idClientDistant);
     }
-    public boolean envoyerDemandeSiClientEnAttenteEchangerCarte(String idClient2){
-        String cmd = "DEMANDE CLIENT_EN_ATTENTE ECHANGER_CARTE";
-        String[] args = {idClient2};
-        envoyerCommandeArguments(cmd, args);
 
-        boolean reponse = Boolean.parseBoolean(getArgServ());
-        return reponse;
-    }
-    private void reponseSiClientEnAttenteEchangerCarte(){
-        String idClientDistant = getArgServ();
-
-        String reponse = "" + client.toujoursEnAttenteJoueurEchange(Integer.parseInt(idClientDistant));
-
-        String cmd = "REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE";
-        String[] args = {idClientDistant, reponse};
-        envoyerCommandeArguments(cmd, args);
-    }
     public void envoyerConsulteEchangerCarte(String idClient2){
         String cmd = "CONSULTE ECHANGER_CARTE";
         String[] args = {idClient2};
@@ -399,7 +383,7 @@ public class Serveur {
         
         int idCarteGagnee = Integer.parseInt(getArgServ());
 
-        client.resultatCombatGagne(idCarteGagnee);
+        client.resultatCombatGagne(idCarteGagnee,false);
     }
 
 
@@ -529,38 +513,38 @@ public class Serveur {
         String[] args = {idCarte};
         envoyerCommandeArguments(cmd, args);
 
-        System.out.println("J'essaye d'appeler getCarte avec idCarte = " + idCarte);
+        //System.out.println("J'essaye d'appeler getCarte avec idCarte = " + idCarte);
 
         String idCStr = getArgServ();
-        System.out.println("idC reçu du serveur : " + idCStr);
+       // System.out.println("idC reçu du serveur : " + idCStr);
         int idC = Integer.parseInt(idCStr);
 
         String titre = getArgServ();
-        System.out.println("titre reçu : " + titre);
+        //System.out.println("titre reçu : " + titre);
 
         String atkStr = getArgServ();
-        System.out.println("atk reçu : " + atkStr);
+        //System.out.println("atk reçu : " + atkStr);
         int atk = Integer.parseInt(atkStr);
 
         String desc = getArgServ();
-        System.out.println("desc reçu : " + desc);
+        //System.out.println("desc reçu : " + desc);
 
         String pvStr = getArgServ();
-        System.out.println("pv reçu : " + pvStr);
+        //System.out.println("pv reçu : " + pvStr);
         int pv = Integer.parseInt(pvStr);
 
         String rareteStr = getArgServ();
-        System.out.println("rarete reçu : " + rareteStr);
+        //System.out.println("rarete reçu : " + rareteStr);
         Rarete rarete = Rarete.valueOf(rareteStr);
 
         String idImageStr = getArgServ();
-        System.out.println("idImage reçu : " + idImageStr);
+        //System.out.println("idImage reçu : " + idImageStr);
         int idImage = Integer.parseInt(idImageStr);
 
         Carte carte = new Carte(titre, pv, atk, idImage + ".png", rarete, desc,
                 taille, estRetournee, estDansMain, idC, cp);
 
-        System.out.println("Carte créée : " + carte);
+        //System.out.println("Carte créée : " + carte);
 
         return carte;
     }
@@ -848,23 +832,16 @@ public class Serveur {
     // -------------------------
     private boolean handleEchangerCarteCommands(String response) throws IOException {
         if (response.equalsIgnoreCase("DEMANDE ECHANGER_CARTE")) {
-            recevoirDemandeEchangerCarte();
+            appelleFonctionProgrammePrincipalThread = new Thread(() -> recevoirDemandeEchangerCarte());
+            appelleFonctionProgrammePrincipalThread.start();
             for(int i = 0; i < 3; i++){
                 setArgServ(readLine());
             }
             return true;
         }
         if (response.equalsIgnoreCase("ANNULER DEMANDE ECHANGER_CARTE")) {
-            recevoirAnnulerDemandeEchangerCarte();
-            setArgServ(readLine());
-            return true;
-        }
-        if (response.equalsIgnoreCase("DEMANDE CLIENT_EN_ATTENTE ECHANGER_CARTE")) {
-            reponseSiClientEnAttenteEchangerCarte();
-            setArgServ(readLine());
-            return true;
-        }
-        if (response.equalsIgnoreCase("REPONSE CLIENT_EN_ATTENTE ECHANGER_CARTE")) {
+            appelleFonctionProgrammePrincipalThread = new Thread(() -> recevoirAnnulerDemandeEchangerCarte());
+            appelleFonctionProgrammePrincipalThread.start();
             setArgServ(readLine());
             return true;
         }

@@ -257,12 +257,19 @@ public class EcranAccueil {
 		photoContener.setEffect(Historique.creerOmbre());
 
 	    // === Bouton Collection ===
-	    Button collectionButton = new Button("Collection");
+		Label labelColl = new Label("Collection");
+		labelColl.styleProperty().bind(
+            ecranAccueil.widthProperty()
+                     .multiply(17.0).divide(900)
+                     .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
+        );
+	    Button collectionButton = new Button();
+		collectionButton.setGraphic(labelColl);
 	    collectionButton.setStyle(BUTTON_STYLE);
 
 	    // Bind largeur/hauteur proportionnelles à la fenêtre
 	    collectionButton.prefWidthProperty().bind(
-	        ecranAccueil.widthProperty().multiply(175.0 / 1200.0)
+	        ecranAccueil.widthProperty().multiply(200.0 / 1200.0)
 	    );
 	    collectionButton.prefHeightProperty().bind(
 	        ecranAccueil.heightProperty().multiply(40.0 / 900.0)
@@ -284,11 +291,18 @@ public class EcranAccueil {
 	    
 
 	    // === Bouton Créer une carte ===
-	    Button creerCarteButton = new Button("Créer une carte");
+		Label labelCreer = new Label("Créer Carte");
+		labelCreer.styleProperty().bind(
+            ecranAccueil.widthProperty()
+                     .multiply(17.0).divide(900)
+                     .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
+        );
+	    Button creerCarteButton = new Button();
+		creerCarteButton.setGraphic(labelCreer);
 	    creerCarteButton.setStyle(BUTTON_STYLE);
 
 	    creerCarteButton.prefWidthProperty().bind(
-	        ecranAccueil.widthProperty().multiply(175.0 / 1200.0)
+	        ecranAccueil.widthProperty().multiply(200.0 / 1200.0)
 	    );
 	    creerCarteButton.maxHeightProperty().bind(
 	        ecranAccueil.heightProperty().multiply(40.0 / 900.0)
@@ -371,18 +385,6 @@ public class EcranAccueil {
 		contener.setCenter(sliderBox);
 
 		gauche.setOnAction(e -> {
-			
-			int idAleatoire = (int)(Math.random() * 50) + 1;
-
-			// Appeler la fonction getCarte
-			Carte tmp = clientPrincipal.getServeur().getCarte(
-				"" + idAleatoire, // conversion en String
-				50,               // taille
-				false,            // estRetournee
-				false,            // estDansMain
-				clientPrincipal   // client
-			);
-
 			ObservableList<Carte> aModifier  = clientPrincipal.getMainJoueur();
 
 		    ObservableList<Carte> cartes = FXCollections.observableArrayList();
@@ -499,7 +501,7 @@ public class EcranAccueil {
 		if (quelleScene.equals("ecranAccueil")) {
 		    tabTailles = new int[]{55, 67, 80, 67, 55};
 		} else {
-		    tabTailles = new int[]{82, 100, 120, 100, 82};
+		    tabTailles = new int[]{75, 93, 110, 93, 75};
 		}   
 		
 		int tabOrder[] = {2,1,0,1,2};

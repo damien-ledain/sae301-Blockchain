@@ -34,6 +34,7 @@ import view.BottomNavBarre;
 import view.ViewCarte;
 import javafx.animation.PauseTransition;
 import javafx.util.Duration;
+import logic.RequetesBaseDeDonnees;
 
 public class Collection {
 	private Scene collection;
@@ -142,10 +143,12 @@ public class Collection {
 	    
 	    if(quelleScene.equals("echange2"))
 	    {
-	    		collectionJoueur = client2.getCollection();
+	    	RequetesBaseDeDonnees re = new RequetesBaseDeDonnees();
+
+			collectionJoueur = re.reconstituerCollectionJoueur(cp,client2.getId());
 	    }else
 	    {
-	    		collectionJoueur = cp.getCollection();
+	    	collectionJoueur = cp.getCollection();
 	    }
 	    
 	    int nbCartes = collectionJoueur.size();

@@ -2,6 +2,8 @@ package view;
 
 import Echanges.MenuEchange;
 import combat.MenuCombat;
+import sae301_Groupe_k.Rarete;
+import sae301_Groupe_k.Carte;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
@@ -35,6 +37,9 @@ public class BottomNavBarre {
     
     private final IntegerProperty compteurCombat = new SimpleIntegerProperty(0);
     private final IntegerProperty compteurEchange = new SimpleIntegerProperty(0);
+
+	private Button combatB;
+    private Button echangeB;
 
 	
 	public BottomNavBarre(Scene scene,Stage primaryStage,Client cp,int numeroPage)
@@ -96,7 +101,13 @@ public class BottomNavBarre {
     	ImageView combatV = new ImageView(combat);
     	combatV.fitWidthProperty().bind(scene.widthProperty().multiply(40).divide(900)); 
     	combatV.fitHeightProperty().bind(combatV.fitWidthProperty());
-    	Button combatB = new Button();
+    	combatB = new Button();
+
+		if(!verifierSiJoueurPossedeCartePourDisableCombatEchange())
+		{
+			combatB.setDisable(true);
+		}
+
     	combatB.setGraphic(combatV);
     	if(numeroPage==2)
     	{
@@ -137,7 +148,13 @@ public class BottomNavBarre {
     	ImageView echangeV = new ImageView(echange);
     	echangeV.fitWidthProperty().bind(scene.widthProperty().multiply(40).divide(900)); 
     	echangeV.fitHeightProperty().bind(echangeV.fitWidthProperty());
-    	Button echangeB = new Button();
+    	echangeB = new Button();
+
+		if(!verifierSiJoueurPossedeCartePourDisableCombatEchange())
+		{
+			echangeB.setDisable(true);
+		}
+
     	echangeB.setGraphic(echangeV);
     	
     	if(numeroPage==3)
@@ -296,11 +313,44 @@ public class BottomNavBarre {
 		});
 	}
 	
+
+	public boolean verifierSiJoueurPossedeCartePourDisableCombatEchange ()
+	{
+		for(Carte c : clientPrincipal.getMainJoueur())
+		{
+			if(c.getRarete() != Rarete.AUCUNE)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+
+
+	// --- Réactiver le bouton combat ---
+	public void activerBoutonCombat() {
+		combatB.setDisable(false);
+	}
+
+	// --- Réactiver le bouton échange ---
+	public void activerBoutonEchange() {
+			echangeB.setDisable(false);
+	}
+
+	// --- Désactiver manuellement si nécessaire ---
+	public void desactiverBoutonCombat() {
+		combatB.setDisable(true);
+	}
+
+	public void desactiverBoutonEchange() {
+		echangeB.setDisable(true);
+	}
 	
 	
 	// --- Getters ---
-		public HBox getBottomNavBarre() {
-			return bottomNavBarre;
-		}
+	public HBox getBottomNavBarre() {
+		return bottomNavBarre;
+	}
 
 }

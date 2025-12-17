@@ -600,8 +600,12 @@ public class Combat {
 	    vboxDef.getChildren().addAll(degatsInfliges,pvRestants);
 	    degatsInfliges.setVisible(false);
 	    pvRestants.setVisible(false);
-	    
-		clientPrincipal.getServeur().envoyerAttaqueCombattreCarte(""+clientSecondaire.getId(),""+carteAtk.getId(),""+carteDef.getId(),"0");
+
+	    if(!clientSecondaire.getEstBot())
+		{
+			clientPrincipal.getServeur().envoyerAttaqueCombattreCarte(""+clientSecondaire.getId(),""+carteAtk.getId(),""+carteDef.getId(),"0");
+		}
+		
 
 	    animation.tirerLaserStylé(origineLaser, cibleLaser, mainJoueur1.get(indexAtk).getRarete().toString(),vboxDef);
 
@@ -1069,7 +1073,7 @@ public class Combat {
 			}else
 			{
 				int carteGagnee = quelleCartePerdu(false,false);
-				clientPrincipal.resultatCombatGagne(carteGagnee);
+				clientPrincipal.resultatCombatGagne(carteGagnee,false);
 				clientPrincipal.getServeur().envoyerResultatCombattreCarte(""+clientPrincipal.getId(),""+clientSecondaire.getId(),"true",""+carteGagnee);
 			}
 		} else

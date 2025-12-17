@@ -21,6 +21,7 @@ import sae301_Groupe_k.EcranAccueil;
 import sae301_Groupe_k.Historique;
 import sae301_Groupe_k.JoueurChangeSaMain;
 import sae301_Groupe_k.Rarete;
+import javafx.application.Platform;
 
 public class ProposerEchange {
 	private Scene echange;
@@ -52,7 +53,7 @@ public class ProposerEchange {
 		clientPrincipal = client1;
 		clientSecondaire = client2;
 
-		clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisee");
+		clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisees");
 		
 		clientPrincipal.setEnPropositionDEchange(this);
 		
@@ -95,7 +96,7 @@ public class ProposerEchange {
 	    	HBox.setMargin(titrePropositionEchange, new Insets(20,0,0,0));
 	    	
 	    	revenirFleche.setOnMouseClicked(event -> {
-	    		MenuEchange menuEchange = new MenuEchange(primaryStage,clientPrincipal,1);
+	    		MenuEchange menuEchange = new MenuEchange(primaryStage,clientPrincipal,0);
         		primaryStage.setScene(menuEchange.getSceneMenuEchange());
 	    });
 	    	
@@ -188,6 +189,7 @@ public class ProposerEchange {
         btnProposerEchange.setOnAction(e -> {
         		if(!clientSecondaire.getEstBot())
         		{
+					clientPrincipal.getServeur().envoyerDemandeEchangerCarte(""+carteAEchangerClient1.getId(),""+clientSecondaire.getId(),""+carteAEchangerClient2.getId());
         			attendreReponseJoueur("En Attente de : "+clientSecondaire.getNomUtilisateur());
         		}else
         		{
@@ -279,7 +281,7 @@ public class ProposerEchange {
 	    });
 		
 		annulerProposerEchange.setOnAction(event -> {
-			/*
+			
 			clientPrincipal.setEnAttenteEchange(false);
 			carteAEchangerClient1 = new Carte(180,false);
 			carteAEchangerClient1.tailleCarteProperty().bind(
@@ -291,8 +293,11 @@ public class ProposerEchange {
 		        );
 			carteAEchanger();
 			notificationsEnCours();
-			*/
-			clientPrincipal.resultatEchange(false,false,true);
+			clientPrincipal.getServeur().envoyerAnnulerDemandeEchangerCarte(""+clientSecondaire.getId());
+
+
+
+			//clientPrincipal.resultatEchange(false,false,true);
 			
 			//joueur2ConsulteEchange();
 	
@@ -305,7 +310,9 @@ public class ProposerEchange {
 		
 		zoneDeTexte.getChildren().addAll(enAttente,logo,annulerProposerEchange);
 		
-		right.getChildren().set(1, zoneDeTexte);
+		Platform.runLater(() -> {
+			right.getChildren().set(1, zoneDeTexte);
+		});
 	    
 		contener.getLeft().setDisable(true);
 		top.getChildren().get(0).setVisible(false);

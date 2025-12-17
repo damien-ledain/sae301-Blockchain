@@ -269,7 +269,7 @@ public class Connexion {
 	
 	public String connexionButtonVerifierSiClientExiste(String saisieId, String saisieMdp)
 	{
-		serveur.recupererImages("images_cartes","images_personnalisee");
+		serveur.recupererImages("images_cartes","images_personnalisees");
 		this.clientPrincipal = serveur.connexionClient(saisieId,saisieMdp,false);
 
 		if(clientPrincipal.getId()==0)

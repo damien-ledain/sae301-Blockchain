@@ -29,6 +29,12 @@ import sae301_Groupe_k.EcranAccueil;
 import sae301_Groupe_k.Historique;
 import view.BottomNavBarre;
 import java.util.ArrayList;
+import combat.MenuCombat;
+import javafx.beans.binding.Bindings;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.application.Platform;
+import javafx.scene.Node;
 
 
 public class MenuEchange {
@@ -49,6 +55,7 @@ public class MenuEchange {
 	{
 		etatCenter.set(siNotificationOuPas);
 		clientPrincipal = cp;
+		clientPrincipal.setMenuEchange(this);
 		primaryStage = pm;
 		primaryStage.setTitle("K-CARTES - Menu des échanges");
 		contener = new BorderPane();
@@ -85,118 +92,8 @@ public class MenuEchange {
 		    }
 		});
 	 
-	    contener.setTop(creerBanderole("Echanges !",menuEchange));
+	    contener.setTop(MenuCombat.creerBanderole("Echanges !",menuEchange));
 
-	}
-	
-	
-	public static VBox creerBanderole(String nomTitre,Scene s)
-	{
-		VBox titreDeOuf = new VBox();
-	    titreDeOuf.setMinHeight(300);
-	    BorderPane.setMargin(titreDeOuf, new Insets(40, 0, 0, 0));
-	    
-	    
-	    HBox titreDeOufHaut = new HBox();
-	    titreDeOufHaut.setMinHeight(100);
-	    titreDeOufHaut.setMaxHeight(100);
-	    
-	    titreDeOufHaut.minHeightProperty().bind(s.heightProperty().multiply(100).divide(900));
-	    titreDeOufHaut.maxHeightProperty().bind(s.heightProperty().multiply(100).divide(900));
-	    
-	    titreDeOufHaut.setStyle("""
-	    	    -fx-background-color: #1EF993;
-	    	    -fx-border-color: black transparent black transparent;
-	    	    -fx-border-width: 1 0 0 0;
-	    	""");
-	    
-	    // Ombre du haut (plus légère, plus douce)
-	    DropShadow shadowTitreHaut = new DropShadow();
-	    shadowTitreHaut.setRadius(20);
-	    shadowTitreHaut.setSpread(0.05);
-	    shadowTitreHaut.setOffsetX(0);
-	    shadowTitreHaut.setOffsetY(-8); // vers le haut
-	    shadowTitreHaut.setColor(Color.rgb(0, 0, 0, 0.25));
-	    titreDeOufHaut.setEffect(shadowTitreHaut);
-	    
-	    
-	    HBox titreDeOufMilieu = new HBox();
-	    titreDeOufMilieu.setAlignment(Pos.CENTER);
-	    titreDeOufMilieu.setMinHeight(100);
-	    titreDeOufMilieu.setMaxHeight(100);
-	    
-	    titreDeOufMilieu.minHeightProperty().bind(s.heightProperty().multiply(100).divide(900));
-	    titreDeOufMilieu.maxHeightProperty().bind(s.heightProperty().multiply(100).divide(900));
-	    
-	    titreDeOufMilieu.setStyle("""
-	    	    -fx-background-color: #AEFFDA;
-	    	    -fx-border-color: black transparent black transparent;
-	    	    -fx-border-width: 1 0 1 0;
-	    	""");
-
-	 // Ombre du bas (classique, effet de relief)
-	    DropShadow shadowBas = new DropShadow();
-	    shadowBas.setRadius(25);
-	    shadowBas.setSpread(0.1);
-	    shadowBas.setOffsetX(0);
-	    shadowBas.setOffsetY(8);
-	    shadowBas.setColor(Color.rgb(0, 0, 0, 0.4));
-
-	    // Ombre du haut (plus légère, plus douce)
-	    DropShadow shadowHaut = new DropShadow();
-	    shadowHaut.setRadius(20);
-	    shadowHaut.setSpread(0.05);
-	    shadowHaut.setOffsetX(0);
-	    shadowHaut.setOffsetY(-8); // vers le haut
-	    shadowHaut.setColor(Color.rgb(0, 0, 0, 0.25));
-
-	    // On combine les deux : le haut s'applique "au-dessus" du bas
-	    shadowHaut.setInput(shadowBas);
-
-	    // Application de l’effet combiné
-	    titreDeOufMilieu.setEffect(shadowHaut);
-
-	    Label labelTitre = new Label(nomTitre);
-	    labelTitre.styleProperty().bind(
-	        s.heightProperty()
-	                 .multiply(40.0).divide(900)
-	                 .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F;"
-	                 		+ " -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);"));
-	    titreDeOufMilieu.getChildren().addAll(labelTitre);
-	    
-	    
-	    
-	    HBox titreDeOufBas = new HBox();
-	    titreDeOufBas.setMinHeight(100);
-	    titreDeOufBas.setMaxHeight(100);
-	    
-	    titreDeOufBas.minHeightProperty().bind(s.heightProperty().multiply(100).divide(900));
-	    titreDeOufBas.maxHeightProperty().bind(s.heightProperty().multiply(100).divide(900));
-	    
-	    titreDeOufBas.setStyle("""
-	    	    -fx-background-color: #1EF993;
-	    	    -fx-border-color: black transparent black transparent;
-	    	    -fx-border-width: 0 0 1 0;
-	    	""");
-
-	    // Ajout d'une ombre portée
-	    DropShadow shadow = new DropShadow();
-	    shadow.setRadius(25);
-	    shadow.setSpread(0.1);
-	    shadow.setOffsetX(0);
-	    shadow.setOffsetY(8);
-	    shadow.setColor(Color.rgb(0, 0, 0, 0.4));
-	    titreDeOufBas.setEffect(shadow);
-	    
-	    titreDeOufHaut.setViewOrder(0.0);
-	    titreDeOufBas.setViewOrder(0.0);
-	    titreDeOufMilieu.setViewOrder(-1.0);
-	    
-	    
-	    titreDeOuf.getChildren().addAll(titreDeOufHaut,titreDeOufMilieu,titreDeOufBas);
-	    
-	    
-	    return titreDeOuf;
 	}
 
 	
@@ -206,7 +103,7 @@ public class MenuEchange {
 		echangeAvecUnJoueur.setStyle(BUTTON_STYLE);
 
 		echangeAvecUnJoueur.prefWidthProperty().bind(
-	    		menuEchange.widthProperty().multiply(240.0 / 1200.0)
+	    		menuEchange.widthProperty().multiply(450.0 / 1200.0)
 	    );
 		echangeAvecUnJoueur.prefHeightProperty().bind(
 	    		menuEchange.heightProperty().multiply(40.0 / 900.0)
@@ -231,7 +128,7 @@ public class MenuEchange {
 	    echangerAvecUnBot.setStyle(BUTTON_STYLE);
 
 	    echangerAvecUnBot.prefWidthProperty().bind(
-	    		menuEchange.widthProperty().multiply(240.0 / 1200.0)
+	    		menuEchange.widthProperty().multiply(450.0 / 1200.0)
 	    );
 	    echangerAvecUnBot.prefHeightProperty().bind(
 	    		menuEchange.heightProperty().multiply(40.0 / 900.0)
@@ -268,38 +165,47 @@ public class MenuEchange {
 		HBox revenirFleche = new HBox();
 	    
 	    Image fleche = new Image(getClass().getResourceAsStream("logos/revenirFleche.png"));
-	    	ImageView flecheView = new ImageView(fleche);
-	    	flecheView.setPickOnBounds(true);
-	    	
-	    	flecheView.fitWidthProperty().bind(menuEchange.widthProperty().multiply(60.0).divide(900));
-	    	flecheView.fitHeightProperty().bind(flecheView.fitWidthProperty());
-	    	EcranAccueil.addHoverScale(flecheView, 1.15, 200);
-	
-	    	revenirFleche.getChildren().add(flecheView);
-	    	
-	    	revenirFleche.setOnMouseClicked(event -> {
-	    			etatCenter.set(0);
-	        });
-	    	
-	    	ObservableList<Client> listeClients = FXCollections.observableArrayList();
-			ArrayList<Client> tmpArray;
-	    	if(echangeVraiJoueur)
-	    	{
-	    		tmpArray = clientPrincipal.getServeur().getActiveClient(clientPrincipal.getId());
-	    	}else
-	    	{
-	    		tmpArray = clientPrincipal.getServeur().getFreeBot();
-	    	}
+		ImageView flecheView = new ImageView(fleche);
+		flecheView.setPickOnBounds(true);
+		
+		flecheView.fitWidthProperty().bind(menuEchange.widthProperty().multiply(60.0).divide(900));
+		flecheView.fitHeightProperty().bind(flecheView.fitWidthProperty());
+		EcranAccueil.addHoverScale(flecheView, 1.15, 200);
 
-			for(Client cTmp : tmpArray)
-			{
-				listeClients.add(cTmp);
-			}
-	    	
-	    	
-	    	VBox container = new VBox(10); // 10 px de spacing entre les lignes
-	    	container.setStyle("-fx-background-color: #D4F7E6;");
+		revenirFleche.getChildren().add(flecheView);
+		
+		revenirFleche.setOnMouseClicked(event -> {
+				etatCenter.set(0);
+		});
+		
+		ObservableList<Client> listeClients = FXCollections.observableArrayList();
+		ArrayList<Client> tmpArray;
+		if(echangeVraiJoueur)
+		{
+			tmpArray = clientPrincipal.getServeur().getActiveClient(clientPrincipal.getId());
+		}else
+		{
+			tmpArray = clientPrincipal.getServeur().getFreeBot();
+		}
+
+		for(Client cTmp : tmpArray)
+		{
+			listeClients.add(cTmp);
+		}
+		
+		
+		VBox container = new VBox(10); // 10 px de spacing entre les lignes
+		container.setAlignment(Pos.TOP_CENTER);
+		container.setStyle("-fx-background-color: #D4F7E6;");
         container.setPadding(new Insets(10));
+		Label labelJoueursConnectes = new Label("Liste des joueurs connectés");
+	    labelJoueursConnectes.styleProperty().bind(
+		menuEchange.heightProperty()
+				.multiply(20.0).divide(900)
+				.asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F;"
+						+ " -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);"
+						+ " -fx-underline: true;"));
+		container.getChildren().add(labelJoueursConnectes);
         
         // Pour chaque client connecté, créer une ligne
         for (Client client : listeClients) {
@@ -311,9 +217,30 @@ public class MenuEchange {
             nomClient.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
             nomClient.setMinWidth(150);
 
-            Button proposerEchange = new Button("Proposer un Échange");
+
+			Label nomBtnPropEchange = new Label("Proposer un Échange");
+			nomBtnPropEchange.fontProperty().bind(
+				Bindings.createObjectBinding(
+					() -> Font.font("Arial", FontWeight.BOLD, menuEchange.getWidth() * 10 / 700),
+					menuEchange.widthProperty()
+				)
+			);
+            Button proposerEchange = new Button();
+			proposerEchange.setGraphic(nomBtnPropEchange);
             proposerEchange.setOnAction(e -> {
-            			clientPrincipal.lancerPropositionEchange(primaryStage, client);
+				int idClientProposition = client.getId();
+				boolean clientMePropose = false;
+				for(MessageEchange me : clientPrincipal.getPropositionEchange())
+				{
+					if(me.getClientDemandeur().getId() == idClientProposition)
+					{
+						clientMePropose = true;
+					}
+				}
+				if(clientMePropose==false)
+				{
+					clientPrincipal.lancerPropositionEchange(primaryStage, client);
+				}
             });
             proposerEchange.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");
             proposerEchange.setEffect(Historique.creerOmbre());
@@ -339,8 +266,8 @@ public class MenuEchange {
         scrollPane.setStyle(BUTTON_STYLE);
         scrollPane.setEffect(Historique.creerOmbre()); 
         scrollPane.maxHeightProperty().bind(menuEchange.heightProperty().multiply(300).divide(900));
-        scrollPane.minWidthProperty().bind(menuEchange.widthProperty().multiply(300).divide(900));
-        scrollPane.maxWidthProperty().bind(menuEchange.widthProperty().multiply(300).divide(900));
+        scrollPane.minWidthProperty().bind(menuEchange.widthProperty().multiply(400).divide(900));
+        scrollPane.maxWidthProperty().bind(menuEchange.widthProperty().multiply(400).divide(900));
     
 	    	flecheScrollPaneEtInfoCourantes.getChildren().addAll(revenirFleche,scrollPane,actionsEnCours);
 	    
@@ -357,6 +284,17 @@ public class MenuEchange {
 	    zoneDeTexte.setStyle(BUTTON_STYLE + "-fx-background-radius: 0;");
 	    zoneDeTexte.setPrefWidth(300);
 	    zoneDeTexte.setPadding(new Insets(10));
+		zoneDeTexte.setAlignment(Pos.TOP_CENTER);
+
+		Label labelListeProp = new Label("Liste des propositions");
+	    labelListeProp.styleProperty().bind(
+		menuEchange.heightProperty()
+				.multiply(20.0).divide(900)
+				.asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F;"
+						+ " -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);"
+						+ " -fx-underline: true;"));
+		zoneDeTexte.getChildren().add(labelListeProp);
+
 
 	    // ScrollPane
 	    ScrollPane scrollPane = new ScrollPane(zoneDeTexte);
@@ -369,8 +307,13 @@ public class MenuEchange {
 	    scrollPane.setEffect(Historique.creerOmbre()); 
 	    scrollPane.maxHeightProperty().bind(menuEchange.heightProperty().multiply(300).divide(900));
 
-	    HBox centre = (HBox) contener.getCenter();
-	    centre.getChildren().set(2, scrollPane);
+		Node centreNode = contener.getCenter();
+		if (!(centreNode instanceof HBox centre)) {
+			return;
+		}
+		Platform.runLater(() -> {
+	    	centre.getChildren().set(2, scrollPane);
+		});
 	    
 	    if(!echangeVraiJoueur)
 	    {
@@ -417,39 +360,9 @@ public class MenuEchange {
 	        zoneDeTexte.getChildren().add(boxNotif);
 	        
 	        btnConsulter.setOnAction(e -> {
-	        		boolean verifierSiClient2EstToujoursEnAttente = true;
-	        		//TODO demander au serveur
-	        	
-	        		if(!verifierSiClient2EstToujoursEnAttente)
-	        		{
-		        		Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-			        alert.setTitle("L'échange a éxpiré");
-			        alert.setHeaderText("Le joueur a annulé sa proposition d'échange");
-			
-			        ButtonType boutonCompris = new ButtonType("     Compris    ", ButtonBar.ButtonData.CANCEL_CLOSE);
-			
-			        alert.getButtonTypes().setAll(boutonCompris);
-			
-			        DialogPane dialogPane = alert.getDialogPane();
-			        dialogPane.applyCss();
-			
-			        ButtonBar buttonBar = (ButtonBar) dialogPane.lookup(".button-bar");
-			        if (buttonBar != null) {
-			            buttonBar.setButtonOrder(ButtonBar.BUTTON_ORDER_NONE); 
-			            buttonBar.setStyle("-fx-alignment: center;"); 
-			        }
-			        alert.showAndWait().ifPresent(reponse -> {
-			            if (reponse == boutonCompris) {
-			            	clientPrincipal.supprimerDansListeEchange(clientPrincipal.getPropositionEchange().get(index).getClientDemandeur().getId());
-			            	notificationsEnCours();
-			            	
-			            }
-			        });
-	        		}else
-	        		{
-	        			clientPrincipal.consulterEchange(primaryStage,clientPrincipal,clientPrincipal.getPropositionEchange().get(index));
-	        			clientPrincipal.getPropositionEchange().remove(index);
-	        		}
+				clientPrincipal.getServeur().envoyerConsulteEchangerCarte(""+clientPrincipal.getPropositionEchange().get(index).getClientDemandeur().getId());
+				clientPrincipal.consulterEchange(primaryStage,clientPrincipal,clientPrincipal.getPropositionEchange().get(index));
+				clientPrincipal.getPropositionEchange().remove(index);
 	        });
 	    }
 	}

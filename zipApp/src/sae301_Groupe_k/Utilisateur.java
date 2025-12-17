@@ -127,7 +127,9 @@ public class Utilisateur {
 
 	        alert.showAndWait().ifPresent(reponse -> {
 	            if (reponse == boutonConfirmer) {
-	            		Connexion connexion = new Connexion(primaryStage,clientPrincipal,clientPrincipal.getServeur());
+					clientPrincipal.getServeur().deconnexionClient();
+					clientPrincipal.getMediaPlayer().stop();
+	            	Connexion connexion = new Connexion(primaryStage,new Client(),clientPrincipal.getServeur());
 	                Scene scene = connexion.getSceneConnexion();
 	                
 	                primaryStage.setScene(scene);
@@ -257,6 +259,8 @@ public class Utilisateur {
 	    if(clientPrincipal.getCartePrefere()==-1)
 	    {
 	        cartePrefere = new Carte(200,false);
+			cartePrefere.tailleCarteProperty().bind(utilisateur.widthProperty().multiply(140).divide(1200));
+	        
 	    }else
 	    {
 	        RequetesBaseDeDonnees bdd = new RequetesBaseDeDonnees();

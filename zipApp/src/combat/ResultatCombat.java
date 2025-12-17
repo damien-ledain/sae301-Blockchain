@@ -51,6 +51,7 @@ public class ResultatCombat {
 	{
 		primaryStage = pm;
 		clientPrincipal = cp;
+		clientPrincipal.setEnCombat(false);
 		Platform.runLater(() -> {
 			primaryStage.setTitle("K-CARTES - Resultat du combat");
 		});
@@ -158,7 +159,7 @@ public class ResultatCombat {
 	    	c1.setAlignment(Pos.CENTER);
 	    	
 	    	String res;
-	    	if(clientDeconnecte)
+	    	if(!clientDeconnecte)
 	    	{
 	    		res = "Vous avez gagné le combat !! ";
 	    	}else

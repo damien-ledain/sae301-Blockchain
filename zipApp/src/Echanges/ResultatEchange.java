@@ -29,6 +29,7 @@ import sae301_Groupe_k.Carte;
 import sae301_Groupe_k.EcranAccueil;
 import sae301_Groupe_k.Historique;
 import sae301_Groupe_k.Rarete;
+import javafx.application.Platform;
 
 public class ResultatEchange {
 	private Scene echange;
@@ -55,7 +56,9 @@ public class ResultatEchange {
 	public ResultatEchange(Stage pm, Client cp,int carteClientPrincipal,int carteClient2, boolean echangeAccepte,boolean erreurCarteInexistante,boolean clientDeconnecte)
 	{
 		primaryStage = pm;
-		primaryStage.setTitle("K-CARTES - Resultat de l'échange");
+		Platform.runLater(() -> {
+			primaryStage.setTitle("K-CARTES - Resultat de l'échange");
+		});
 		clientPrincipal = cp;
 		contener = new BorderPane();
 		echange = new Scene(contener,primaryStage.getScene().getWidth(),primaryStage.getScene().getHeight());
