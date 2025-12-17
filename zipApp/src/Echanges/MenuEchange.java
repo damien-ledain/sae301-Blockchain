@@ -44,6 +44,11 @@ public class MenuEchange {
 	private BorderPane contener;
 	
 	private boolean echangeVraiJoueur;
+
+	private VBox vboxBoutonsEchange;
+	private HBox hboxChoisirJoueur;
+
+	VBox container = new VBox(10);
 	
 	final String BUTTON_STYLE ="-fx-background-color: #D4F7E6; -fx-background-radius: 10; -fx-padding: 10 10; "
             + "-fx-font-size: 16px; -fx-text-fill: #37966F;";
@@ -70,12 +75,15 @@ public class MenuEchange {
 		
 		echangeVraiJoueur = true;
 		
-		if(siNotificationOuPas==0)
-		{
-			contener.setCenter(boutonsEchange()); // Si "siNotificationOuPas" = 0 
-		}else if(siNotificationOuPas==1)
-		{
-			contener.setCenter(choisirUnJoueurPourEchanger()); // Si "siNotificationOuPas" = 1
+		// Dans le constructeur, après avoir créé contener et menuCombat
+		boutonsEchange();
+		choisirUnJoueurPourEchanger();
+
+		// Définir le centre en fonction de si notifications ou pas
+		if (siNotificationOuPas == 0) {
+			contener.setCenter(vboxBoutonsEchange);
+		} else if (siNotificationOuPas == 1) {
+			contener.setCenter(hboxChoisirJoueur);
 			notificationsEnCours();
 		}
 		
@@ -84,10 +92,12 @@ public class MenuEchange {
 		    contener.setCenter(null); // clear le center
 
 		    if (newValue.intValue() == 0) {
-		        contener.setCenter(boutonsEchange());
+				boutonsEchange();
+		        contener.setCenter(vboxBoutonsEchange);
 		    } 
 		    else if (newValue.intValue() == 1) {
-		        contener.setCenter(choisirUnJoueurPourEchanger());
+				choisirUnJoueurPourEchanger();
+		        contener.setCenter(hboxChoisirJoueur);
 		        notificationsEnCours();
 		    }
 		});
@@ -97,7 +107,7 @@ public class MenuEchange {
 	}
 
 	
-	public VBox boutonsEchange()
+	public void boutonsEchange()
 	{
 		Button echangeAvecUnJoueur = new Button("Échanger avec un joueur");
 		echangeAvecUnJoueur.setStyle(BUTTON_STYLE);
@@ -146,17 +156,19 @@ public class MenuEchange {
 	    });
 	    echangerAvecUnBot.setEffect(Historique.creerOmbre()); 
 	    
-	    VBox echangerCombattre = new VBox(20,echangeAvecUnJoueur,echangerAvecUnBot);
-	    echangerCombattre.setAlignment(Pos.CENTER);
+	    VBox echangerBtn = new VBox(20,echangeAvecUnJoueur,echangerAvecUnBot);
+	    echangerBtn.setAlignment(Pos.CENTER);
 	    
-	    return echangerCombattre;
+	    vboxBoutonsEchange = echangerBtn;
 	}
 	
 	
 	
 	
-	public HBox choisirUnJoueurPourEchanger()
+	public void choisirUnJoueurPourEchanger()
 	{
+		container.getChildren().clear();
+		container.setAlignment(Pos.TOP_CENTER);
 		HBox flecheScrollPaneEtInfoCourantes = new HBox(50);
 		flecheScrollPaneEtInfoCourantes.setAlignment(Pos.TOP_CENTER);
 		
@@ -193,9 +205,6 @@ public class MenuEchange {
 			listeClients.add(cTmp);
 		}
 		
-		
-		VBox container = new VBox(10); // 10 px de spacing entre les lignes
-		container.setAlignment(Pos.TOP_CENTER);
 		container.setStyle("-fx-background-color: #D4F7E6;");
         container.setPadding(new Insets(10));
 		Label labelJoueursConnectes = new Label("Liste des joueurs connectés");
@@ -269,10 +278,10 @@ public class MenuEchange {
         scrollPane.minWidthProperty().bind(menuEchange.widthProperty().multiply(400).divide(900));
         scrollPane.maxWidthProperty().bind(menuEchange.widthProperty().multiply(400).divide(900));
     
-	    	flecheScrollPaneEtInfoCourantes.getChildren().addAll(revenirFleche,scrollPane,actionsEnCours);
+	    flecheScrollPaneEtInfoCourantes.getChildren().addAll(revenirFleche,scrollPane,actionsEnCours);
 	    
 	    	
-	    	return flecheScrollPaneEtInfoCourantes;
+	    hboxChoisirJoueur = flecheScrollPaneEtInfoCourantes;
 	}
 	
 	

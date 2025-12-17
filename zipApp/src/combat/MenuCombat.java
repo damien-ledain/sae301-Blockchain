@@ -48,8 +48,11 @@ public class MenuCombat {
 	private BorderPane contener;
 
 	private boolean combatVraiJoueur;
+
+	private VBox vboxBoutonsCombattre;
+	private HBox hboxChoisirJoueur;
 	
-	HBox revenirFleche = new HBox();
+	HBox revenirFleche;
 	VBox container = new VBox(10);
 	
 	private int idClientProposition;
@@ -81,12 +84,15 @@ public class MenuCombat {
 		combatVraiJoueur = true;
 		idClientProposition = -1;
 		
-		if(siNotificationOuPas==0)
-		{
-			contener.setCenter(boutonsCombattre()); // Si "siNotificationOuPas" = 0 
-		}else if(siNotificationOuPas==1)
-		{
-			contener.setCenter(choisirUnJoueurACombattre()); // Si "siNotificationOuPas" = 1
+		// Dans le constructeur, après avoir créé contener et menuCombat
+		boutonsCombattre();
+		choisirUnJoueurACombattre();
+
+		// Définir le centre en fonction de si notifications ou pas
+		if (siNotificationOuPas == 0) {
+			contener.setCenter(vboxBoutonsCombattre);
+		} else if (siNotificationOuPas == 1) {
+			contener.setCenter(hboxChoisirJoueur);
 			notificationsEnCours();
 		}
 		
@@ -95,10 +101,12 @@ public class MenuCombat {
 		    contener.setCenter(null); // clear le center
 
 		    if (newValue.intValue() == 0) {
-		        contener.setCenter(boutonsCombattre());
+				boutonsCombattre();
+		        contener.setCenter(vboxBoutonsCombattre);
 		    } 
 		    else if (newValue.intValue() == 1) {
-		        contener.setCenter(choisirUnJoueurACombattre());
+				choisirUnJoueurACombattre();
+		        contener.setCenter(hboxChoisirJoueur);
 		        notificationsEnCours();
 		    }
 		});
@@ -219,7 +227,7 @@ public class MenuCombat {
 	}
 
 	
-	public VBox boutonsCombattre()
+	public void boutonsCombattre()
 	{
 		Button combattreAvecUnJoueur = new Button("Combattre avec un joueur");
 	    combattreAvecUnJoueur.setStyle(BUTTON_STYLE);
@@ -271,13 +279,13 @@ public class MenuCombat {
 	    VBox boutonsCombattre = new VBox(20,combattreAvecUnJoueur,combattreAvecUnBot);
 	    boutonsCombattre.setAlignment(Pos.CENTER);
 	    
-	    return boutonsCombattre;
+	    vboxBoutonsCombattre = boutonsCombattre;
 	}
 	
 	
 	
 	
-	public HBox choisirUnJoueurACombattre()
+	public void choisirUnJoueurACombattre()
 	{
 		container.getChildren().clear();
 		container.setAlignment(Pos.TOP_CENTER);
@@ -294,11 +302,12 @@ public class MenuCombat {
 		flecheView.fitHeightProperty().bind(flecheView.fitWidthProperty());
 		EcranAccueil.addHoverScale(flecheView, 1.15, 200);
 
-		revenirFleche.getChildren().clear();
+
+		revenirFleche = new HBox();
 		revenirFleche.getChildren().add(flecheView);
 		
 		revenirFleche.setOnMouseClicked(event -> {
-				etatCenter.set(0);
+			etatCenter.set(0);
 		});
 		
 		
@@ -462,7 +471,7 @@ public class MenuCombat {
 		flecheScrollPaneEtInfoCourantes.getChildren().addAll(revenirFleche,scrollPane,actionsEnCours);
 	
 		
-		return flecheScrollPaneEtInfoCourantes;
+		hboxChoisirJoueur = flecheScrollPaneEtInfoCourantes;
 	}
 	
 	
@@ -665,7 +674,7 @@ public class MenuCombat {
 	    	
 	    	revenirFleche.setOnMouseClicked(event -> {
 	    		contener.setTop(creerBanderole("Combats !",menuCombat));
-	    		contener.setCenter(choisirUnJoueurACombattre());
+	    		etatCenter.set(0);
 	    		notificationsEnCours();
 	        });
 	    	

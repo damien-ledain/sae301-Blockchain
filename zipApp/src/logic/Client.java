@@ -277,13 +277,9 @@ public class Client {
     }
     
     public void lancerCombat(int idClientAffronter,int quiCommence){
-		System.out.println("Test numéro 6");
 		Client clientAffronter = serveur.getClient(""+idClientAffronter);
-		System.out.println("Test numéro 7");
 	    	Combat c = new Combat(menuCombat.getPrimaryStage(), this,clientAffronter,quiCommence);
-			System.out.println("Test numéro 8");
 		Platform.runLater(() -> {
-			System.out.println("Test numéro 9");
 	    	menuCombat.getPrimaryStage().setScene(c.getSceneCombat());
 		});
 		enAttenteCombat = false;
@@ -324,14 +320,18 @@ public class Client {
 		if(menuEchange!=null)
 		{
 			Platform.runLater(() -> {
+				System.out.println("Test numéro 1");
 				menuEchange.choisirUnJoueurPourEchanger();
+
 			});
 		}
+		
 		if(!enAttenteEchange)
 		{
 			return;
 		}else
 		{
+			System.out.println("Test numéro 3");
 			if(enEchange.getIdClient2()==idClientDeconnecte)
 			{
 				ResultatEchange re = new ResultatEchange(enEchange.getPrimaryStage(),this,enEchange.getIdCarteClient1(),
@@ -436,6 +436,26 @@ public class Client {
 		}
 
     }
+
+
+	public void nouvelleConnexionClientDistant()
+	{
+		if(menuCombat!=null)
+		{
+			Platform.runLater(() -> {
+				menuCombat.choisirUnJoueurACombattre();
+			});
+		}
+		if(menuEchange!=null)
+		{
+			Platform.runLater(() -> {
+				System.out.println("Test numéro 1");
+				menuEchange.choisirUnJoueurPourEchanger();
+
+			});
+		}
+	}
+    
     
 
     // --- Guetteurs (Getters) ---
@@ -527,7 +547,7 @@ public class Client {
 	{
 		return serveur;
 	}
-    
+
 
     
     
@@ -650,6 +670,7 @@ public class Client {
         currentNavBarre.mettreAJourNotification();
 		if(menuEchange != null)
 			{
+				System.out.println("Test numéro 2");
 				menuEchange.notificationsEnCours();
 			}
     }
