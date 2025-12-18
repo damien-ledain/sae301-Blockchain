@@ -185,7 +185,7 @@ Si toutes les informations sont correctes, la carte est automatiquement ajoutée
 
 ---
 
-## Partie 2 – Client-GUI
+# Partie 2 – Client-GUI
 
 Cette partie décrit le **client graphique (Client-GUI)** du projet. Il s’agit d’une application JavaFX permettant aux utilisateurs d’interagir avec le serveur (cartes, combats, échanges, profil, etc.).
 
