@@ -72,6 +72,7 @@ public class Combat {
 		clientPrincipal = cp;
 
 		clientPrincipal.changerMusique("bin/music/combat.wav");
+		clientPrincipal.setInMenuCombat(false);
 
 		Platform.runLater(() -> {
 			primaryStage.setTitle("K-CARTES - Combat !");

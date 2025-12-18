@@ -151,7 +151,7 @@ public class EcranAccueil {
 	    StackPane ombreEtCarte = new StackPane();
 	    ombreEtCarte.getChildren().addAll(ombreFixe,carte);
 	    
-	    Label labelCarteDuJour = new Label("Voici votre Carte du jour "+clientPrincipal.getNomUtilisateur()+"!");
+	    Label labelCarteDuJour = new Label("Voici votre Carte du jour "+clientPrincipal.getNomUtilisateur()+" !");
 	    labelCarteDuJour.styleProperty().bind(
             ecranAccueil.widthProperty()
                      .multiply(20.0).divide(900)
