@@ -109,6 +109,7 @@ public class ConsulterEchange {
 	
 	    	    alert.showAndWait().ifPresent(reponse -> {
 	    	        if (reponse == boutonConfirmer) {
+						clientPrincipal.getServeur().reponseEchangerCarte(""+carteDemandee.getId(),""+clientSecondaire.getId(),""+carteAEchangerClient2.getId(),"false","false");
 	    	            EcranAccueil ea = new EcranAccueil(primaryStage, clientPrincipal);
 	    	            primaryStage.setScene(ea.getSceneEcranAccueil());
 	    	        }
@@ -303,7 +304,7 @@ public class ConsulterEchange {
 	
 	        alert.showAndWait().ifPresent(reponse -> {
 	            if (reponse == boutonConfirmer) {
-	            	
+	            	clientPrincipal.getServeur().reponseEchangerCarte(""+carteDemandee.getId(),""+clientSecondaire.getId(),""+carteAEchangerClient2.getId(),"true","false");
 	            	clientPrincipal.suppressionCarteCollection(carteDemandee.getId());
 	            	clientPrincipal.obtientUneCarte(carteAEchangerClient2);
 	            	
@@ -364,9 +365,9 @@ public class ConsulterEchange {
 	
 	        alert.showAndWait().ifPresent(reponse -> {
 	            if (reponse == boutonConfirmer) {
+					clientPrincipal.getServeur().reponseEchangerCarte(""+carteDemandee.getId(),""+clientSecondaire.getId(),""+carteAEchangerClient2.getId(),"false","false");
 	            	EcranAccueil ea = new EcranAccueil(primaryStage, clientPrincipal);
 	            	primaryStage.setScene(ea.getSceneEcranAccueil());
-	            	//TODO envoyer au serveur que j'ai refusé 
 	            }
 	        });
         });
@@ -402,22 +403,20 @@ public class ConsulterEchange {
             btnAccepter.setDisable(true);
             erreurCarteManquante.setVisible(true);
             erreurCarteManquante.setManaged(true);
-            
+			clientPrincipal.getServeur().reponseEchangerCarte(""+carteDemandee.getId(),""+clientSecondaire.getId(),""+carteAEchangerClient2.getId(),"false","true");
+
             flecheView.removeEventHandler(MouseEvent.MOUSE_CLICKED, flecheHandlerInitial);
 
-	         // Et on met le nouveau
 	         flecheView.setOnMouseClicked(event -> {
 	             EcranAccueil ea = new EcranAccueil(primaryStage, clientPrincipal);
 	             primaryStage.setScene(ea.getSceneEcranAccueil());
 	         });
             
             btnRefuser.setOnAction(e -> {
-                // Retour direct à l'accueil
                 EcranAccueil ea = new EcranAccueil(primaryStage, clientPrincipal);
                 primaryStage.setScene(ea.getSceneEcranAccueil());
             });
             
-          //TODO prévenir que l'échange a été refusé (refus d'échange automatique)
             
         }
         

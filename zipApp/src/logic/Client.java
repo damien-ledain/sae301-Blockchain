@@ -307,9 +307,11 @@ public class Client {
     
     public void resultatEchange( boolean echangeAccepte,boolean erreurCarteInexistante,boolean clientDeconnecte){
     	enAttenteEchange = false;
+		System.out.println("Test numéro 2");
     	ResultatEchange re = new ResultatEchange(enEchange.getPrimaryStage(),this,enEchange.getIdCarteClient1(),
 		enEchange.getIdCarteClient2(),echangeAccepte,erreurCarteInexistante,clientDeconnecte);
 		Platform.runLater(() -> {
+			System.out.println("Test numéro 3");
 			enEchange.getPrimaryStage().setScene(re.getSceneResEchange());
 		});
     }

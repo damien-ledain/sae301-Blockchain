@@ -193,7 +193,7 @@ public class ProposerEchange {
         			attendreReponseJoueur("En Attente de : "+clientSecondaire.getNomUtilisateur());
         		}else
         		{
-        			clientPrincipal.resultatEchange(true,false,false);
+        			clientPrincipal.getServeur().envoyerDemandeEchangerCarte(""+carteAEchangerClient1.getId(),""+clientSecondaire.getId(),""+carteAEchangerClient2.getId());
         		}
         		
         });

@@ -288,6 +288,8 @@ public class Serveur {
         boolean erreurCarteInexistante = Boolean.parseBoolean(getArgServ());
         boolean clientDeconnecte = Boolean.parseBoolean(getArgServ());
 
+        System.out.println("Test numéro 1");
+
         client.resultatEchange(echangeAccepte, erreurCarteInexistante, clientDeconnecte);
     }
     /// Fin Echanger Carte ///
@@ -846,11 +848,17 @@ public class Serveur {
             return true;
         }
         if (response.equalsIgnoreCase("CONSULTE ECHANGER_CARTE")) {
-            recevoirConsulteEchangerCarte();
+            appelleFonctionProgrammePrincipalThread = new Thread(() -> recevoirConsulteEchangerCarte());
+            appelleFonctionProgrammePrincipalThread.start();
             return true;
         }
         if (response.equalsIgnoreCase("RESULTAT ECHANGER_CARTE")) {
-            recevoirResultatEchangerCarte();
+            System.out.println("Test numéro 0");
+            appelleFonctionProgrammePrincipalThread = new Thread(() -> recevoirResultatEchangerCarte());
+            appelleFonctionProgrammePrincipalThread.start();
+            for(int i = 0; i < 3; i++){
+                setArgServ(readLine());
+            }
             return true;
         }
         return false;
