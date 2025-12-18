@@ -1,0 +1,12 @@
+// Ignore Images
+images_cartes/
+images_personnalisees/
+
+javafx21/
+bin/
+
+*.wav
+music/
+bin/
+*.class
+
