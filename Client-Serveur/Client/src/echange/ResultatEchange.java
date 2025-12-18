@@ -196,7 +196,15 @@ public class ResultatEchange {
 	    			);
 			
 	    	retourAccueil.setOnAction(event -> {
-	    		clientPrincipal.suppressionCarteCollection(carteDemandee.getId());
+
+				if(carteDemandee.getId()>50)
+				{
+					clientPrincipal.suppresionCarteHorsCollection(carteDemandee);
+				}else
+				{
+					clientPrincipal.suppressionCarteCollection(carteDemandee.getId());
+				}
+	    		
 				if(carteDeClient2.getId()>50)
 				{
 					clientPrincipal.obtientUneCarteHorsCollection(carteDeClient2);

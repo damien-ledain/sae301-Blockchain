@@ -299,6 +299,12 @@ public class EcranAccueil {
                      .multiply(17.0).divide(900)
                      .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
         );
+		Label labelCreerDisable = new Label("50 cartes atteintes");
+		labelCreerDisable.styleProperty().bind(
+            ecranAccueil.widthProperty()
+                     .multiply(10.0).divide(900)
+                     .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
+        );
 	    Button creerCarteButton = new Button();
 		creerCarteButton.setGraphic(labelCreer);
 	    creerCarteButton.setStyle(BUTTON_STYLE);
@@ -322,6 +328,14 @@ public class EcranAccueil {
 	        CreationCarte creationCarte = new CreationCarte(primaryStage,clientPrincipal);
 	        primaryStage.setScene(creationCarte.getSceneCreationCarte());
 	    });
+
+		if(clientPrincipal.getCollection().size()>99)
+		{
+			creerCarteButton.setDisable(true);
+			creerCarteButton.setGraphic(labelCreerDisable);
+			clientPrincipal.getCurrentNavBarre().desactiverBoutonCombat();
+			clientPrincipal.getCurrentNavBarre().desactiverBoutonEchange();
+		}
 
 	    // === VBox principale ===
 	    VBox profilVBox = new VBox();

@@ -183,7 +183,6 @@ public class Combat {
 					}
 
 	            	int cartePerdue = quelleCartePerdu(false,true);
-					System.out.println("client1111111");
 					clientPrincipal.getServeur().envoyerResultatCombattreCarte(idClientDemandeur,idClientAccepteur,demandeurAGagnee,""+cartePerdue);
 
 	            	//TODO envoi serveur combat stoppé perdu pour ce client 
@@ -235,16 +234,10 @@ public class Combat {
 		
 		ArrayList<Integer> mainInt = clientPrincipal.getServeur().recupererMain(""+clientSecondaire.getId());
 
-		for(Integer i : mainInt)
-		{
-			System.out.println("get main me renvoie ca : "+i);
-		}
-
 		ArrayList<Carte> mainJoueur2Temp = new ArrayList<Carte>(); // Nouveau nom !
 
 		for(Integer i : mainInt)
 		{
-			System.out.println("J'appelle getCarte avec :"+i);
 			mainJoueur2Temp.add(clientPrincipal.getServeur().getCarte(""+i,50,false,false,clientPrincipal));
 		}
 
@@ -555,9 +548,6 @@ public class Combat {
 
 	}
 	void phaseClient1Attaque() {
-
-		System.out.println(clientSecondaire.getEstBot());
-
 		quelJoueurAttaque = 1;
 		
 	    desactiverToutesLesCartes();
@@ -920,10 +910,7 @@ public class Combat {
 			}
 	    }else
 	    {
-
-			System.out.println("la ca relance");
 			relancerAttaque();
-
 	    }
 	}
 	

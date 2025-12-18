@@ -306,8 +306,24 @@ public class ConsulterEchange {
 	        alert.showAndWait().ifPresent(reponse -> {
 	            if (reponse == boutonConfirmer) {
 	            	clientPrincipal.getServeur().reponseEchangerCarte(""+carteDemandee.getId(),""+clientSecondaire.getId(),""+carteAEchangerClient2.getId(),"true","false");
-	            	clientPrincipal.suppressionCarteCollection(carteDemandee.getId());
-	            	clientPrincipal.obtientUneCarte(carteAEchangerClient2);
+	            	
+					if(carteDemandee.getId()>50)
+					{
+						clientPrincipal.suppresionCarteHorsCollection(carteDemandee);
+					}else
+					{
+						clientPrincipal.suppressionCarteCollection(carteDemandee.getId());
+					}
+					
+
+					if(carteAEchangerClient2.getId()>50)
+					{
+						clientPrincipal.obtientUneCarteHorsCollection(carteAEchangerClient2);
+					}else
+					{
+						clientPrincipal.obtientUneCarte(carteAEchangerClient2);
+					}
+	            	
 	            	
 	            	EcranAccueil ea = new EcranAccueil(primaryStage, clientPrincipal);
 	            	primaryStage.setScene(ea.getSceneEcranAccueil());

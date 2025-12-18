@@ -187,35 +187,43 @@ public class Client {
     }
     
     public void suppresionCarteHorsCollection(Carte cc) {
-    		collection.removeIf(carte -> carte.getId() == cc.getId());
+		collection.removeIf(carte -> carte.getId() == cc.getId());
 
-    		for(int k=0; k<5;k++)
-    		{
-    			if(mainDuJoueur.get(k).getId()== cc.getId())
-    			{
-					serveur.retirerMain(""+cc.getId());
-    				for(Carte c : collection)
-    				{
-    					if(c.getRarete()!=Rarete.AUCUNE)
-    					{
-    						if(!c.getEstDansMain())
-    						{
-    							c.setEstDansMain(true);
-								serveur.ajouterMain(""+c.getId());
-    							mainDuJoueur.set(k,c);
-    							break;
-    						}
-    					}
-    				}
-    				if(mainDuJoueur.get(k).getId()== cc.getId())
-    				{
-    					mainDuJoueur.set(k,new Carte(50,true));
-						currentNavBarre.desactiverBoutonCombat();
-						currentNavBarre.desactiverBoutonEchange();
-    					reorganiserLaMainDuJoueur(mainDuJoueur);
-    				}
-    			}
-    		}
+		for(int k=0; k<5;k++)
+		{
+			if(mainDuJoueur.get(k).getId()== cc.getId())
+			{
+				serveur.retirerMain(""+cc.getId());
+				for(Carte c : collection)
+				{
+					if(c.getRarete()!=Rarete.AUCUNE)
+					{
+						if(!c.getEstDansMain())
+						{
+							c.setEstDansMain(true);
+							serveur.ajouterMain(""+c.getId());
+							mainDuJoueur.set(k,c);
+							break;
+						}
+					}
+				}
+				if(mainDuJoueur.get(k).getId()== cc.getId())
+				{
+					mainDuJoueur.set(k,new Carte(50,true));
+					currentNavBarre.desactiverBoutonCombat();
+					currentNavBarre.desactiverBoutonEchange();
+					reorganiserLaMainDuJoueur(mainDuJoueur);
+				}
+			}
+		}
+		for(int k=0; k<5;k++)
+		{
+			if(mainDuJoueur.get(k).getRarete()!=Rarete.AUCUNE)
+			{
+				currentNavBarre.activerBoutonCombat();
+				currentNavBarre.activerBoutonEchange();
+			}
+		}
     }
     
     public void suppressionCarteCollection(int carteId) {
@@ -255,6 +263,14 @@ public class Client {
 
 					reorganiserLaMainDuJoueur(mainDuJoueur);
 				}
+			}
+		}
+		for(int k=0; k<5;k++)
+		{
+			if(mainDuJoueur.get(k).getRarete()!=Rarete.AUCUNE)
+			{
+				currentNavBarre.activerBoutonCombat();
+				currentNavBarre.activerBoutonEchange();
 			}
 		}
     }
@@ -378,7 +394,6 @@ public class Client {
 				if(menuCombat.getIdClientenAttente()==idClientDeconnecte)
 				{
 					Platform.runLater(() -> {
-						System.out.println("la le client se deconnecte");
 						menuCombat.leClient2ARefuseCombat(true);
 					});
 					enAttenteCombat = false;
@@ -561,6 +576,11 @@ public class Client {
 	public Serveur getServeur()
 	{
 		return serveur;
+	}
+
+	public BottomNavBarre getCurrentNavBarre()
+	{
+		return currentNavBarre;
 	}
 
 

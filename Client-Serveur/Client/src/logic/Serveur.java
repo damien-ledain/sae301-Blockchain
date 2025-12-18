@@ -69,7 +69,7 @@ public class Serveur {
     public boolean seConnecter(String host, int port, boolean bloquant) {
         // Empêcher double connexion
         if (connectedToServeur) {
-            System.out.println("Déjà connecté !");
+            ////System.out.println("Déjà connecté !");
             return true;
         }
 
@@ -85,7 +85,7 @@ public class Serveur {
             // Timeout de connexion : 1000 ms (1 seconde)
             socket.connect(new InetSocketAddress(host, port), 500);
 
-            System.out.println("Connecté au serveur " + host + ":" + port);
+            //System.out.println("Connecté au serveur " + host + ":" + port);
             connectedToServeur = true;
             
             creerThreads();
@@ -125,7 +125,7 @@ public class Serveur {
                 System.out.println("[OK] Socket fermé.");
             }
         } catch (IOException e) {
-            System.out.println("[Erreur] Fermeture socket : " + e.getMessage());
+            //System.out.println("[Erreur] Fermeture socket : " + e.getMessage());
         }
 
         // Interrompt les threads
@@ -189,7 +189,7 @@ public class Serveur {
           deconnexionServeurThread.start();
 
         } catch (IOException  e) {
-            System.out.println("Erreur : " + e.getMessage());
+            //System.out.println("Erreur : " + e.getMessage());
         }
 
     }
@@ -197,18 +197,18 @@ public class Serveur {
     private void envoyerCommandeArguments(String commande, String[] args){
         String request = commande + "\n";
 
-        //System.out.print("Requête : ");
+        ////System.out.print("Requête : ");
         for(int k = 0; k<args.length; k++){
             request += args[k] + "\n";
-            //System.out.print(" " + args[k]);
+            ////System.out.print(" " + args[k]);
         }
-        //System.out.print("\n");
+        ////System.out.print("\n");
 
         try{
             socketOut.write(request.getBytes("UTF-8"));
             socketOut.flush();
         }catch(IOException e){
-            System.out.println("Erreur lors de l'envoie du message vers le serveur : " + e.getMessage());
+            //System.out.println("Erreur lors de l'envoie du message vers le serveur : " + e.getMessage());
         }
     }
 
@@ -286,7 +286,7 @@ public class Serveur {
         boolean erreurCarteInexistante = Boolean.parseBoolean(getArgServ());
         boolean clientDeconnecte = Boolean.parseBoolean(getArgServ());
 
-        System.out.println("Test numéro 1");
+        //System.out.println("Test numéro 1");
 
         client.resultatEchange(echangeAccepte, erreurCarteInexistante, clientDeconnecte);
     }
@@ -300,9 +300,9 @@ public class Serveur {
     }
     private void recevoirDemandeCombattreCarte(){  // Fait
 
-        System.out.println("avant");
+        //System.out.println("avant");
         String tmp = getArgServ();
-        System.out.println("pendant");
+        //System.out.println("pendant");
 
         int ttmp = Integer.parseInt(tmp);
         client.ajouterDansListeCombat(ttmp);
@@ -322,20 +322,20 @@ public class Serveur {
 
 
     public void envoyerRefuserCombattreCarte(String idClient2){ // Fait
-        System.out.println("1");
+        //System.out.println("1");
         String cmd = "REFUSER COMBATTRE_CARTE";
         String[] args = {idClient2};
         envoyerCommandeArguments(cmd, args);
     }
     private void recevoirRefuserCombattreCarte(){ // Fait
-        System.out.println("2");
+        //System.out.println("2");
         client.client2RefusePropositionCombat();
     }
 
     public void envoyerLancerCombattreCarte(String idClient2){ //Fait
         String cmd = "LANCER COMBATTRE_CARTE";
         String[] args = {idClient2};
-        System.out.println("Test numéro 3");
+        //System.out.println("Test numéro 3");
         envoyerCommandeArguments(cmd, args);
     }
     private void recevoirLancerCombattreCarte(){   //Fait
@@ -487,15 +487,15 @@ public class Serveur {
 
         // Stockage dans des variables
         String idStr = getArgServ();
-        //System.out.println(idStr);
+        ////System.out.println(idStr);
         String nomUtilisateur = getArgServ();
-        //System.out.println(nomUtilisateur);
+        ////System.out.println(nomUtilisateur);
         String estBotStr = getArgServ();
-        //System.out.println(estBotStr);
+        ////System.out.println(estBotStr);
         String cartePrefStr = getArgServ();
-        //System.out.println(cartePrefStr);
+        ////System.out.println(cartePrefStr);
         String imagePdpStr = getArgServ();
-        //System.out.println(imagePdpStr);
+        ////System.out.println(imagePdpStr);
         
 
         // Création du client
@@ -513,38 +513,38 @@ public class Serveur {
         String[] args = {idCarte};
         envoyerCommandeArguments(cmd, args);
 
-        //System.out.println("J'essaye d'appeler getCarte avec idCarte = " + idCarte);
+        ////System.out.println("J'essaye d'appeler getCarte avec idCarte = " + idCarte);
 
         String idCStr = getArgServ();
-       // System.out.println("idC reçu du serveur : " + idCStr);
+       // //System.out.println("idC reçu du serveur : " + idCStr);
         int idC = Integer.parseInt(idCStr);
 
         String titre = getArgServ();
-        //System.out.println("titre reçu : " + titre);
+        ////System.out.println("titre reçu : " + titre);
 
         String atkStr = getArgServ();
-        //System.out.println("atk reçu : " + atkStr);
+        ////System.out.println("atk reçu : " + atkStr);
         int atk = Integer.parseInt(atkStr);
 
         String desc = getArgServ();
-        //System.out.println("desc reçu : " + desc);
+        ////System.out.println("desc reçu : " + desc);
 
         String pvStr = getArgServ();
-        //System.out.println("pv reçu : " + pvStr);
+        ////System.out.println("pv reçu : " + pvStr);
         int pv = Integer.parseInt(pvStr);
 
         String rareteStr = getArgServ();
-        //System.out.println("rarete reçu : " + rareteStr);
+        ////System.out.println("rarete reçu : " + rareteStr);
         Rarete rarete = Rarete.valueOf(rareteStr);
 
         String idImageStr = getArgServ();
-        //System.out.println("idImage reçu : " + idImageStr);
+        ////System.out.println("idImage reçu : " + idImageStr);
         int idImage = Integer.parseInt(idImageStr);
 
         Carte carte = new Carte(titre, pv, atk, idImage + ".png", rarete, desc,
                 taille, estRetournee, estDansMain, idC, cp);
 
-        //System.out.println("Carte créée : " + carte);
+        ////System.out.println("Carte créée : " + carte);
 
         return carte;
     }
@@ -647,7 +647,7 @@ public class Serveur {
                 historiqueActionClient.add(newSuppressionCarte);
             }
             else{
-                System.out.println("Type Action non reconnue : " + typeAction);
+                //System.out.println("Type Action non reconnue : " + typeAction);
             }
         }
 
@@ -660,7 +660,7 @@ public class Serveur {
         }
 
         ArrayList<Block> actionsClient = recupererActionClient(idClient);
-        System.out.println("Historique du client récupéré");
+        //System.out.println("Historique du client récupéré");
 
         for (Block blockAction : actionsClient) {
             if (blockAction instanceof BlockCreationCarte creer) {
@@ -718,7 +718,7 @@ public class Serveur {
         for(int i = 0; i<nbrFreeBot; i++){
             Client newClient = getClient(listIdFreeBot[i]);
             listFreeBot.add(newClient);
-            System.out.println(newClient.getEstBot());
+            //System.out.println(newClient.getEstBot());
         }
 
         return listFreeBot;
@@ -811,17 +811,17 @@ public class Serveur {
         }
         if (response.equalsIgnoreCase("RETURN ID IMAGE")) {
             recupererImagesManquantes();
-            System.out.print("> ");
+            //System.out.print("> ");
             return true;
         }
         if (response.equalsIgnoreCase("RECUP IMAGE ORIGINALE")) {
             recevoirImage(true);
-            System.out.print("> ");
+            //System.out.print("> ");
             return true;
         }
         if (response.equalsIgnoreCase("RECUP IMAGE PERSONNALISEE")) {
             recevoirImage(false);
-            System.out.print("> ");
+            //System.out.print("> ");
             return true;
         }
         return false;
@@ -851,7 +851,7 @@ public class Serveur {
             return true;
         }
         if (response.equalsIgnoreCase("RESULTAT ECHANGER_CARTE")) {
-            System.out.println("Test numéro 0");
+            //System.out.println("Test numéro 0");
             appelleFonctionProgrammePrincipalThread = new Thread(() -> recevoirResultatEchangerCarte());
             appelleFonctionProgrammePrincipalThread.start();
             for(int i = 0; i < 3; i++){
@@ -1094,10 +1094,10 @@ public class Serveur {
             // Affichage test du retour serveur
             // Si le serveur à fait un retour
             if(!retourServeur.typeMessage.equals("") || !retourServeur.message.equals("")){
-                System.out.println("[Serveur] " + retourServeur.typeMessage + " : " + retourServeur.message);
+                //System.out.println("[Serveur] " + retourServeur.typeMessage + " : " + retourServeur.message);
                 retourServeur.typeMessage = "";
                 retourServeur.message = "";
-                System.out.print("> ");
+                //System.out.print("> ");
             }
 
             try { Thread.sleep(10); } catch (InterruptedException e) { break; }
@@ -1120,11 +1120,11 @@ public class Serveur {
     // -------------------------
     private void envoyerImageVersServeur(int idImage, String pathImage) {
         try {
-            System.out.println("Image à envoyée : ID: " + idImage + " path : " + pathImage);
+            //System.out.println("Image à envoyée : ID: " + idImage + " path : " + pathImage);
 
             File file = new File(pathImage);
             if (!file.exists()) {
-                System.out.println("Fichier non trouvé : " + pathImage);
+                //System.out.println("Fichier non trouvé : " + pathImage);
                 return;
             }
 
@@ -1144,10 +1144,10 @@ public class Serveur {
             socketOut.flush();
             fis.close();
 
-            System.out.println("Image envoyée (" + file.length() + " octets).");
+            //System.out.println("Image envoyée (" + file.length() + " octets).");
 
         } catch (IOException e) {
-            System.out.println("Erreur lors de l'envoi de l'image : " + e.getMessage());
+            //System.out.println("Erreur lors de l'envoi de l'image : " + e.getMessage());
         }
     }
 
@@ -1169,7 +1169,7 @@ public class Serveur {
                     indIdImageClient++;
                 }
             } else {
-                System.out.println("Le dossier " + dossier.getName() + " n'existe pas ou une erreur est survenue.");
+                //System.out.println("Le dossier " + dossier.getName() + " n'existe pas ou une erreur est survenue.");
             }
 
             dossier = new File(this.cheminImagesPersonnalisees); // Dossier Personnalisee
@@ -1209,14 +1209,14 @@ public class Serveur {
         }
 
         // -- Demande de recupération de chaque image manquant --
-        System.out.print("Image récupérée : ");
+        //System.out.print("Image récupérée : ");
         for(String idManquant : idImageManquant){
             if(idManquant != null){
                 envoyerDemandeRecupererImage(Integer.parseInt(idManquant));
-                System.out.print(idManquant + " ");
+                //System.out.print(idManquant + " ");
             }
         }
-        System.out.print("\n");
+        //System.out.print("\n");
     }
 
     // -------------------------
@@ -1226,7 +1226,7 @@ public class Serveur {
         String request = "RECUP IMAGE\n" + idImage + "\n";
         socketOut.write(request.getBytes("UTF-8"));
         socketOut.flush();
-        System.out.println("Demande de récupération envoyée (id = " + idImage + ")");
+        //System.out.println("Demande de récupération envoyée (id = " + idImage + ")");
     }
 
     // -------------------------
@@ -1236,10 +1236,10 @@ public class Serveur {
         try {
             int idRecu = Integer.parseInt(readLine());
             String fileName = readLine();
-            System.out.println("ID " + idRecu + "filename : " + fileName);
+            //System.out.println("ID " + idRecu + "filename : " + fileName);
             long fileSize = Long.parseLong(readLine());
 
-            System.out.println("Réception de l'image " + fileName + " (" + fileSize + " octets)");
+            //System.out.println("Réception de l'image " + fileName + " (" + fileSize + " octets)");
             
             String folder;
             if(isImageOriginale == true){
@@ -1249,8 +1249,8 @@ public class Serveur {
             
             
             if (folder == null || folder.isEmpty()) {
-                System.out.println("Erreur Nom du dossier null ou vide : " + folder);
-                System.out.println("Ecriture dans le dossier : ./images_recues_erreur");
+                //System.out.println("Erreur Nom du dossier null ou vide : " + folder);
+                //System.out.println("Ecriture dans le dossier : ./images_recues_erreur");
                 folder = "./images_recues_erreur"; // dossier par défaut
             }
             File dir = new File(folder);
@@ -1271,10 +1271,12 @@ public class Serveur {
 
             fos.close();
 
+            /*
             if (totalRead == fileSize)
                 System.out.println("Image sauvegardée avec succès dans : " + folder + " (" + totalRead + " octets)");
             else
                 System.out.println("Image incomplète (" + totalRead + " / " + fileSize + " octets)");
+            */
 
         } catch (IOException e) {
             System.out.println("Erreur lors de la réception de l'image : " + e.getMessage());

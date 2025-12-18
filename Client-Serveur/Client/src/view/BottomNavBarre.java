@@ -107,6 +107,9 @@ public class BottomNavBarre {
 		if(!verifierSiJoueurPossedeCartePourDisableCombatEchange())
 		{
 			combatB.setDisable(true);
+		}else if(clientPrincipal.getCollection().size()>99)
+		{
+			combatB.setDisable(true);
 		}
 
     	combatB.setGraphic(combatV);
@@ -153,6 +156,9 @@ public class BottomNavBarre {
     	echangeB = new Button();
 
 		if(!verifierSiJoueurPossedeCartePourDisableCombatEchange())
+		{
+			echangeB.setDisable(true);
+		}else if(clientPrincipal.getCollection().size()>99)
 		{
 			echangeB.setDisable(true);
 		}

@@ -400,7 +400,6 @@ public class MenuCombat {
 							container.setDisable(false);
 							contener.getBottom().setDisable(false);
 							notificationsEnCours();
-							System.out.println(idClientProposition);
 							clientPrincipal.getServeur().envoyerAnnulerDemandeCombattreCarte(""+idClientProposition);
 							idClientProposition = -1;
 						});
@@ -578,9 +577,7 @@ public class MenuCombat {
 
 	        btnAccepter.setOnAction(e -> {
 				clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisees");
-				System.out.println("Test numéro 1");
 				clientPrincipal.getServeur().envoyerLancerCombattreCarte(""+clientPrincipal.getPropositionCombat().get(index).getId());
-				System.out.println("Test numéro 5");
 				clientPrincipal.lancerCombat(clientPrincipal.getPropositionCombat().get(index).getId(),1);
 				clientPrincipal.supprimerDansListeCombat(clientPrincipal.getPropositionCombat().get(index).getId());
 	        });
@@ -692,12 +689,10 @@ public class MenuCombat {
 			mainJoueurDistant.add(clientPrincipal.getServeur().getCarte(""+i,50,false,false,clientPrincipal));
 		}
 
-		System.out.println(mainJoueurDistant.size());
 		
 		while(mainJoueurDistant.size() < 5) {
 			mainJoueurDistant.add(new Carte(50,false));
 		}
-		System.out.println(mainJoueurDistant.size());
 
 		ArrayList<Carte> tmpListe = new ArrayList<Carte>();
 		for(int k=0;k<5;k++)

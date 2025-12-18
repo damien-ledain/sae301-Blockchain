@@ -776,7 +776,7 @@ public class CreationCarte {
 	        File[] fichiers = dossier.listFiles(File::isFile);
 	        
 	        if (fichiers == null || fichiers.length == 0) {
-	            System.err.println("Aucun fichier trouvé dans le dossier : " + "img_carre/");
+	            //System.err.println("Aucun fichier trouvé dans le dossier : " + "img_carre/");
 	            return null;
 	        }
 
