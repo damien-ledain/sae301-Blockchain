@@ -41,7 +41,6 @@ void stopServeur() {
     
     nbClients = 0;
     pthread_mutex_unlock(&lock);
-    //usleep(100000); // 100ms de délai
     libereBlockchain(bc);
     printf("Blockchain libérée\n");
     printf("Arrêt du serveur...\n");

@@ -15,50 +15,6 @@ PGconn* connexionBDD(char *info_bdd) {
     return conn;
 }
 
-void afficheBDD(PGconn *conn) {
-    if(checkConnection(conn) != 1) {
-        printf("Problème de connexion BDD\n");
-        return;
-    }
-    
-    PGresult *res = PQexec(conn, "SELECT id, nom, prenom, age FROM personne ORDER BY id;");
-
-    if (PQresultStatus(res) != PGRES_TUPLES_OK) {
-        fprintf(stderr, "Erreur dans la requête : %s\n", PQerrorMessage(conn));
-        PQclear(res);
-        PQfinish(conn);
-        exit(1);
-    }
-
-    int nrows = PQntuples(res);
-    int ncols = PQnfields(res);
-
-    // En-tête
-    for (int i = 0; i < ncols; i++) {
-        printf(" %-12s", PQfname(res, i));
-        if (i < ncols - 1) printf("|");
-    }
-    printf("\n");
-
-    // Ligne de séparation
-    for (int i = 0; i < ncols; i++) {
-        printf("--------------");
-        if (i < ncols - 1) printf("+");
-    }
-    printf("\n");
-
-    // Données
-    for (int i = 0; i < nrows; i++) {
-        for (int j = 0; j < ncols; j++) {
-            printf(" %-12s", PQgetvalue(res, i, j));
-            if (j < ncols - 1) printf("|");
-        }
-        printf("\n");
-    }
-
-    PQclear(res);
-}
-
 int requeteBDD(PGconn *conn, const char *requete) {
     if(checkConnection(conn) != 1) {
         printf("Problème de connexion BDD\n");
@@ -133,7 +89,7 @@ int insererImageBDD(PGconn *conn, int idImage, const char *fileName, long fileSi
         
         return -1;
     } else {
-        printf("Image insérée avec succès !\n");
+        //printf("Image insérée avec succès !\n");
         
         // Libérations
         PQfreemem(escapedData);
@@ -165,7 +121,7 @@ int recuperer_image(PGconn *conn, int imageId, char **fileName, long *fileSize, 
     }
 
     if (PQntuples(res) != 1) {
-        printf("Aucune image trouvée avec id=%d\n", imageId);
+        //printf("Aucune image trouvée avec id=%d\n", imageId);
         PQclear(res);
         return -1;
     }

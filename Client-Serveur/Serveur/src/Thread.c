@@ -119,15 +119,15 @@ int handleGeneralCommands(char *line, int myId, int client_socket) {
 // -------------------------
 int handleImageCommands(char *line, int client_socket) {
     if (strcmp(line, "IMAGE") == 0) {
-        printf("Commande IMAGE détectée\n");
+        //printf("Commande IMAGE détectée\n");
         if (traiter_Image(client_socket) < 0) {
-            printf("Erreur lors de la réception de l'image\n");
+            //printf("Erreur lors de la réception de l'image\n");
             return -1; // Déclenche la sortie du while
         }
         return 1;
     }
     if (strcmp(line, "GET ID IMAGE") == 0) {
-        printf("Commande GET ID IMAGE détectée\n");
+        //printf("Commande GET ID IMAGE détectée\n");
         
         PGresult *result = getIdImageBDD(conn);
         int n = PQntuples(result);
@@ -146,19 +146,19 @@ int handleImageCommands(char *line, int client_socket) {
         return 1;
     }
     if (strcmp(line, "RECUP IMAGE") == 0) {
-        printf("Commande RECUP IMAGE détectée\n");
+        //printf("Commande RECUP IMAGE détectée\n");
         
         char idLine[64];
         if (!read_line(client_socket, idLine, sizeof(idLine))) {
-            printf("Erreur lecture ID image\n");
+            //printf("Erreur lecture ID image\n");
             return 1;
         }
 
         int idImage = atoi(idLine);
-        printf("ID image demandé : %d\n", idImage);
+        //printf("ID image demandé : %d\n", idImage);
         
         if (recuperer_envoie_Image(client_socket, idImage) < 0) {
-            printf("Erreur lors de la récupération de l'image\n");
+            //printf("Erreur lors de la récupération de l'image\n");
         }
         return 1;
     }
@@ -171,30 +171,30 @@ int handleImageCommands(char *line, int client_socket) {
 // -------------------------
 int handleCarteActionsCommands(char *line, int myId, int client_socket) {
     if (strcmp(line, "CREER_CARTE") == 0) {
-        printf("Commande CREER_CARTE détectée\n");
+        //printf("Commande CREER_CARTE détectée\n");
         
         if (creerCarte(myId, client_socket) < 0) {
-            printf("Erreur lors de la création de la carte\n");
+            //printf("Erreur lors de la création de la carte\n");
             char message[] = "ERREUR CREER_CARTE\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "DEBLOQUER_CARTE") == 0) {
-        printf("Commande DEBLOQUER_CARTE détectée\n");
+        //printf("Commande DEBLOQUER_CARTE détectée\n");
         
         if (debloquerCarte(myId, client_socket) < 0) {
-            printf("Erreur lors du débloquage de la carte\n");
+            //printf("Erreur lors du débloquage de la carte\n");
             char message[] = "ERREUR DEBLOQUER_CARTE\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "SUPPRIMER_CARTE") == 0) {
-        printf("Commande SUPPRIMER_CARTE détectée\n");
+        //printf("Commande SUPPRIMER_CARTE détectée\n");
         
         if (supprimerCarte(myId, client_socket) < 0) {
-            printf("Erreur lors de la suppression de la carte\n");
+            //printf("Erreur lors de la suppression de la carte\n");
             char message[] = "ERREUR SUPPRIMER_CARTE\n";
             send(client_socket, message, strlen(message), 0);
         }
@@ -209,22 +209,22 @@ int handleCarteActionsCommands(char *line, int myId, int client_socket) {
 // -------------------------
 int handleEchangerCarteCommands(char *line, int myId, int client_socket) {
     if (strcmp(line, "DEMANDE ECHANGER_CARTE") == 0) {
-        printf("Commande DEMANDE ECHANGER_CARTE détectée\n");
+        //printf("Commande DEMANDE ECHANGER_CARTE détectée\n");
         envoyerDemandeEchangerCarte(myId, client_socket);
         return 1;
     }
     if (strcmp(line, "ANNULER DEMANDE ECHANGER_CARTE") == 0) {
-        printf("Commande ANNULER DEMANDE ECHANGER_CARTE détectée\n");
+        //printf("Commande ANNULER DEMANDE ECHANGER_CARTE détectée\n");
         annulerDemandeEchangerCarte(myId, client_socket);
         return 1;
     }
     if (strcmp(line, "CONSULTE ECHANGER_CARTE") == 0) {
-        printf("Commande CONSULTE ECHANGER_CARTE détectée\n");
+        //printf("Commande CONSULTE ECHANGER_CARTE détectée\n");
         envoyerConsulteEchangerCarte(client_socket);
         return 1;
     }
     if (strcmp(line, "REPONSE ECHANGER_CARTE") == 0) {
-        printf("Commande REPONSE ECHANGER_CARTE détectée\n");
+        //printf("Commande REPONSE ECHANGER_CARTE détectée\n");
         reponseEchangerCarte(myId, client_socket);
         return 1;
     }
@@ -237,32 +237,32 @@ int handleEchangerCarteCommands(char *line, int myId, int client_socket) {
 // -------------------------
 int handleCombattreCarteCommands(char *line, int myId, int client_socket) {
     if (strcmp(line, "DEMANDE COMBATTRE_CARTE") == 0) {
-        printf("Commande DEMANDE COMBATTRE_CARTE détectée\n");
+        //printf("Commande DEMANDE COMBATTRE_CARTE détectée\n");
         envoyerDemandeCombattreCarte(myId, client_socket);
         return 1;
     }
     if (strcmp(line, "ANNULER DEMANDE COMBATTRE_CARTE") == 0) {
-        printf("Commande ANNULER DEMANDE COMBATTRE_CARTE détectée\n");
+        //printf("Commande ANNULER DEMANDE COMBATTRE_CARTE détectée\n");
         annulerDemandeCombattreCarte(myId, client_socket);
         return 1;
     }
     if (strcmp(line, "REFUSER COMBATTRE_CARTE") == 0) {
-        printf("Commande REFUSER COMBATTRE_CARTE détectée\n");
+        //printf("Commande REFUSER COMBATTRE_CARTE détectée\n");
         refuserCombattreCarte(client_socket);
         return 1;
     }
     if (strcmp(line, "LANCER COMBATTRE_CARTE") == 0) {
-        printf("Commande LANCER COMBATTRE_CARTE détectée\n");
+        //printf("Commande LANCER COMBATTRE_CARTE détectée\n");
         lancerCombattreCarte(myId, client_socket);
         return 1;
     }
     if (strcmp(line, "ATTAQUE COMBATTRE_CARTE") == 0) {
-        printf("Commande ATTAQUE COMBATTRE_CARTE détectée\n");
+        //printf("Commande ATTAQUE COMBATTRE_CARTE détectée\n");
         attaqueCombattreCarte(client_socket);
         return 1;
     }
     if (strcmp(line, "RESULTAT COMBATTRE_CARTE") == 0) {
-        printf("Commande RESULTAT COMBATTRE_CARTE détectée\n");
+        //printf("Commande RESULTAT COMBATTRE_CARTE détectée\n");
         resultatCombattreCarte(client_socket);
         return 1;
     }
@@ -275,20 +275,20 @@ int handleCombattreCarteCommands(char *line, int myId, int client_socket) {
 // -------------------------
 int handleMainJoueurCommands(char *line, int myId, int client_socket) {
     if (strcmp(line, "AJOUTER_MAIN") == 0) {
-        printf("Commande AJOUTER_MAIN détectée\n");
+        //printf("Commande AJOUTER_MAIN détectée\n");
         
         if (ajouterMain(myId, client_socket) < 0) {
-            printf("Erreur lors de l'ajout de la main\n");
+            //printf("Erreur lors de l'ajout de la main\n");
             char message[] = "ERREUR AJOUTER_MAIN\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "RETIRER_MAIN") == 0) {
-        printf("Commande RETIRER_MAIN détectée\n");
+        //printf("Commande RETIRER_MAIN détectée\n");
         
         if (retirerMain(myId, client_socket) < 0) {
-            printf("Erreur lors retirer de la main\n");
+            //printf("Erreur lors retirer de la main\n");
             char message[] = "ERREUR RETIRER_MAIN\n";
             send(client_socket, message, strlen(message), 0);
         }
@@ -303,11 +303,11 @@ int handleMainJoueurCommands(char *line, int myId, int client_socket) {
 // -------------------------
 int handleJoueurCommands(char *line, int *myId, int client_socket) {
     if (strcmp(line, "INSCRIPTION_CLIENT") == 0) {
-        printf("Commande INSCRIPTION_CLIENT détectée\n");
+        //printf("Commande INSCRIPTION_CLIENT détectée\n");
         
         int result = inscriptionClient(client_socket);
         if (result < 0) {
-            printf("Erreur lors de l'inscription du client\n");
+            //printf("Erreur lors de l'inscription du client\n");
             char message[256];
             if (result == -1) {
                 snprintf(message, sizeof(message),
@@ -322,50 +322,50 @@ int handleJoueurCommands(char *line, int *myId, int client_socket) {
         return 1;
     }
     if (strcmp(line, "NOM_CLIENT") == 0) {
-        printf("Commande NOM_CLIENT détectée\n");
+        //printf("Commande NOM_CLIENT détectée\n");
         
         if (modifierNom(*myId, client_socket) < 0) {
-            printf("Erreur lors de la modification du Nom\n");
+            //printf("Erreur lors de la modification du Nom\n");
             char message[] = "ERREUR NOM_CLIENT\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "CARTE_PREF") == 0) {
-        printf("Commande CARTE_PREF détectée\n");
+        //printf("Commande CARTE_PREF détectée\n");
         
         if (modifierCartePref(*myId, client_socket) < 0) {
-            printf("Erreur lors modification Carte Pref\n");
+            //printf("Erreur lors modification Carte Pref\n");
             char message[] = "ERREUR CARTE_PREF\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "IMAGE_PROFIL") == 0) {
-        printf("Commande IMAGE_PROFIL détectée\n");
+        //printf("Commande IMAGE_PROFIL détectée\n");
         
         if (modifierImageProfil(*myId, client_socket) < 0) {
-            printf("Erreur lors modification Image Profil\n");
+            //printf("Erreur lors modification Image Profil\n");
             char message[] = "ERREUR IMAGE_PROFIL\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "CONNEXION_CLIENT") == 0) {
-        printf("Commande CONNEXION_CLIENT détectée\n");
+        //printf("Commande CONNEXION_CLIENT détectée\n");
         
         if (connexionClient(myId, client_socket) < 0) {
-            printf("Erreur lors de la connexion du client\n");
+            //printf("Erreur lors de la connexion du client\n");
             char message[] = "ERREUR CONNEXION_CLIENT\n0\n0\n0\n0\n0\n0\n0\nf\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "DECONNEXION_CLIENT") == 0) {
-        printf("Commande DECONNEXION_CLIENT détectée\n");
+        //printf("Commande DECONNEXION_CLIENT détectée\n");
         
         if (deconnexionClient(myId, client_socket) < 0) {
-            printf("Erreur lors de la deconnexion du client\n");
+            //printf("Erreur lors de la deconnexion du client\n");
             char message[] = "ERREUR DECONNEXION_CLIENT\n";
             send(client_socket, message, strlen(message), 0);
         }
@@ -380,70 +380,70 @@ int handleJoueurCommands(char *line, int *myId, int client_socket) {
 // -------------------------
 int handleGetCommands(char *line, int client_socket) {
     if (strcmp(line, "GET_FREE_ID_CARTE") == 0) {
-        printf("Commande GET_FREE_ID_CARTE détectée\n");
+        //printf("Commande GET_FREE_ID_CARTE détectée\n");
         
         if (getFreeIdCarte(client_socket) < 0) {
-            printf("Erreur lors de récupération d'un Id libre pour Carte\n");
+            //printf("Erreur lors de récupération d'un Id libre pour Carte\n");
             char message[] = "ERREUR GET_FREE_ID_CARTE\n0\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "GET_CLIENT") == 0) {
-        printf("Commande GET_CLIENT détectée\n");
+        //printf("Commande GET_CLIENT détectée\n");
         
         if (getClient(client_socket) < 0) {
-            printf("Erreur lors de récupération du client\n");
+            //printf("Erreur lors de récupération du client\n");
             char message[] = "ERREUR GET_CLIENT\n0\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "GET_CARTE") == 0) {
-        printf("Commande GET_CARTE détectée\n");
+        //printf("Commande GET_CARTE détectée\n");
         
         if (getCarte(client_socket) < 0) {
-            printf("Erreur lors de récupération de la carte\n");
+            //printf("Erreur lors de récupération de la carte\n");
             char message[] = "ERREUR GET_CARTE\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "GET_ID_ACTIVE_CLIENT") == 0) {
-        printf("Commande GET_ID_ACTIVE_CLIENT détectée\n");
+        //printf("Commande GET_ID_ACTIVE_CLIENT détectée\n");
         
         if (getIdActiveClient(client_socket) < 0) {
-            printf("Erreur lors de récupération des id des clients actifs\n");
+            //printf("Erreur lors de récupération des id des clients actifs\n");
             char message[] = "ERREUR GET_ID_ACTIVE_CLIENT\n0\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "GET_ID_MAIN_CLIENT") == 0) {
-        printf("Commande GET_ID_MAIN_CLIENT détectée\n");
+        //printf("Commande GET_ID_MAIN_CLIENT détectée\n");
         
         if (getIdCarteDansMain(client_socket) < 0) {
-            printf("Erreur lors de la récupération des id de la main d'un client\n");
+            //printf("Erreur lors de la récupération des id de la main d'un client\n");
             char message[] = "ERREUR GET_ID_MAIN_CLIENT\n0\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "RECUP_ACTION_CLIENT") == 0) {
-        printf("Commande RECUP_ACTION_CLIENT détectée\n");
+        //printf("Commande RECUP_ACTION_CLIENT détectée\n");
         
         if (recupererActionClient(client_socket) < 0) {
-            printf("Erreur lors de la récupération des actions du client\n");
+            //printf("Erreur lors de la récupération des actions du client\n");
             char message[] = "ERREUR RECUP_ACTION_CLIENT\n0\n";
             send(client_socket, message, strlen(message), 0);
         }
         return 1;
     }
     if (strcmp(line, "GET_ID_FREE_BOT") == 0) {
-        printf("Commande GET_ID_FREE_BOT détectée\n");
+        //printf("Commande GET_ID_FREE_BOT détectée\n");
         
         if (getIdFreeBot(client_socket) < 0) {
-            printf("Erreur lors de récupération des id des bots libres\n");
+            //printf("Erreur lors de récupération des id des bots libres\n");
             char message[] = "ERREUR GET_ID_FREE_BOT\n0\n";
             send(client_socket, message, strlen(message), 0);
         }
@@ -673,7 +673,7 @@ void* command_listener() {
 void affichageDesThreads() {
     printf("\n===== THREADS ACTIFS =====\n");
     printf("Thread principal (main) : %lu\n", (unsigned long)pthread_self());
-    //printf("Thread commande         : %lu\n", (unsigned long)command_thread);
+    ///printf("Thread commande         : %lu\n", (unsigned long)command_thread);
 
     pthread_mutex_lock(&lock);
     for (int i = 0; i < nbClients; i++) {

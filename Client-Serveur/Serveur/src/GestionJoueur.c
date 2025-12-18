@@ -25,7 +25,7 @@ int inscriptionClient(int client_socket){
 
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
     if(PQntuples(result) > 0){
-        printf("Identifiant déjà utilisé\n");
+        //printf("Identifiant déjà utilisé\n");
         PQclear(result);
         pthread_mutex_unlock(&lock);
         return -2;
@@ -47,11 +47,11 @@ int inscriptionClient(int client_socket){
 
     // Ajout du Joueur dans la BDD
     if(ajouterJoueurDansBDD(conn, idJoueur, escNom, escIdentifiant, escMDP, "false") < 0){
-        printf("Erreur insertion joueur dans BDD\n");
+        //printf("Erreur insertion joueur dans BDD\n");
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Joueur inséré dans la BDD\n");
+    //printf("Joueur inséré dans la BDD\n");
 
     pthread_mutex_unlock(&lock);
     
@@ -160,10 +160,10 @@ int modifierNom(int idClient, int client_socket){
 
     // Ajout du Joueur dans la BDD
     if(modifierNomDansBDD(conn, idClientStr, escNom) < 0){
-        printf("Erreur modification Nom dans BDD\n");
+        //printf("Erreur modification Nom dans BDD\n");
         return -1;
     }
-    printf("Nom modifié dans la BDD\n");
+    //printf("Nom modifié dans la BDD\n");
     
     // Prévient le client de la réussite et envoie son nouveau nom
     char message[256];
@@ -182,10 +182,10 @@ int modifierCartePref(int idClient, int client_socket){
 
     // Ajout du Joueur dans la BDD
     if(modifierCartePrefDansBDD(conn, idClientStr, idCarte) < 0){
-        printf("Erreur modification Carte Pref dans BDD\n");
+        //printf("Erreur modification Carte Pref dans BDD\n");
         return -1;
     }
-    printf("Carte Pref modifié dans la BDD\n");
+    //printf("Carte Pref modifié dans la BDD\n");
     
     // Prévient le client de la réussite et envoie sa nouvelle carte pref
     char message[256];
@@ -204,10 +204,10 @@ int modifierImageProfil(int idClient, int client_socket){
 
     // Ajout du Joueur dans la BDD
     if(modifierImageProfilDansBDD(conn, idClientStr, idImage) < 0){
-        printf("Erreur modification Image Profil dans BDD\n");
+        //printf("Erreur modification Image Profil dans BDD\n");
         return -1;
     }
-    printf("Image Profil modifié dans la BDD\n");
+    //printf("Image Profil modifié dans la BDD\n");
     
     // Prévient le client de la réussite et envoie sa nouvelle image de profil
     char message[256];

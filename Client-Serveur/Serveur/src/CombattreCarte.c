@@ -18,7 +18,7 @@ int envoyerDemandeCombattreCarte(int idClient, int client_socket){
     
     // Verification si le client est connecté
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        //printf("Le client %s distant n'est plus connecté\n", idClient2);
         char clientDeconnecte[] = "RESULTAT ECHANGER_CARTE\nfalse\nfalse\ntrue\n";
         send(client_socket, clientDeconnecte, strlen(clientDeconnecte), 0);
         return -1;
@@ -42,7 +42,7 @@ int annulerDemandeCombattreCarte(int idClient, int client_socket){
 
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        //printf("Le client %s distant n'est plus connecté\n", idClient2);
         return -1;
     }
 
@@ -61,7 +61,7 @@ int refuserCombattreCarte(int client_socket){
 
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        //printf("Le client %s distant n'est plus connecté\n", idClient2);
         return -1;
     }
 
@@ -83,7 +83,7 @@ int lancerCombattreCarte(int idClient, int client_socket){
 
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        //printf("Le client %s distant n'est plus connecté\n", idClient2);
         return -1;
     }
 
@@ -108,7 +108,7 @@ int attaqueCombattreCarte(int client_socket){
     
     // Verification si le client est connecté
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        //printf("Le client %s distant n'est plus connecté\n", idClient2);
         return -1;
     }
 
@@ -161,19 +161,19 @@ int resultatCombattreCarte(int client_socket){
     
     // Ajout du Bloc de l'action combattre carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, esc, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
-        printf("Erreur insertion bloc dans BDD\n");
+        //printf("Erreur insertion bloc dans BDD\n");
         free(newBlock); // Evite fuite de mémoire
         free(esc);
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Bloc combattreCarte inséré dans la BDD\n");
+    //printf("Bloc combattreCarte inséré dans la BDD\n");
 
     // Ajout l'Action combattre carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "COMBATTRE_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, esc, newBlock->index, atoi(idClientDemandeur), atoi(idClientAccepteur)) < 0){
-        printf("Erreur insertion action dans BDD\n");
+        //printf("Erreur insertion action dans BDD\n");
         // Annuler Bloc
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
         requeteBDD(conn, requeteAnnulerInsert);
@@ -183,16 +183,14 @@ int resultatCombattreCarte(int client_socket){
         return -1;
     }
     free(esc);
-    printf("Action combattreCarte insérée dans la BDD\n");
+    //printf("Action combattreCarte insérée dans la BDD\n");
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
-    printf("Bloc combattreCarte créé dans Blockchain\n");
+    //printf("Bloc combattreCarte créé dans Blockchain\n");
     
     // Vérification si combat avec un bot
-    printf("Détection avant ordi avec id : %s\n", idClientAccepteur);
     if(atoi(idClientAccepteur) < 20){
-        printf("Détection combat ordi\n");
         if(idClientGagnant == atoi(idClientAccepteur)){ // L'ordi a gagné
             ajouterMainBot(idClientAccepteur, idCartePassee);
         } else{
@@ -207,7 +205,6 @@ int resultatCombattreCarte(int client_socket){
         bots[getIdFreeBotByIdBot(atoi(idClientAccepteur))].isOccupied = 0;
         bots[getIdFreeBotByIdBot(atoi(idClientAccepteur))].idOccupiedWithClient = 0;
         previentPourTousLesClientsUneConnexionClientDistant(atoi(idClientAccepteur));
-        printf("A bien prévenu\n");
         pthread_mutex_unlock(&lock);
         return 1;
     }
@@ -219,7 +216,7 @@ int resultatCombattreCarte(int client_socket){
     
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(idClientGagnant) == -1){
-        printf("Le client %d distant n'est plus connecté\n", idClientGagnant);
+        //printf("Le client %d distant n'est plus connecté\n", idClientGagnant);
         pthread_mutex_unlock(&lock);
         return 3;
     }

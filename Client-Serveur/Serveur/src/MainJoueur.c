@@ -10,10 +10,10 @@ int ajouterMain(int idClient, int client_socket){
 
     // Ajout du Joueur dans la BDD
     if(ajouterMainDansBDD(conn, idCarte, idClientStr) < 0){
-        printf("Erreur insertion MainJoueur dans BDD\n");
+        //printf("Erreur insertion MainJoueur dans BDD\n");
         return -1;
     }
-    printf("MainJoueur inséré dans la BDD\n");
+    //printf("MainJoueur inséré dans la BDD\n");
     
     // Prévient le client de la réussite
     char message[] = "OK AJOUTER_MAIN\n";
@@ -32,11 +32,10 @@ int retirerMain(int idClient, int client_socket){
     // Ajout du Joueur dans la BDD
     int temp = retirerMainDansBDD(conn, idCarte, idClientStr);
     if(temp < 0){
-        printf("%d", temp);
-        printf("Erreur suppression MainJoueur dans BDD - Normal si Combat ou Echange\n");
+        //printf("Erreur suppression MainJoueur dans BDD - Normal si Combat ou Echange\n");
         return -1;
     }
-    printf("MainJoueur supprimée dans la BDD\n");
+    //printf("MainJoueur supprimée dans la BDD\n");
     
     // Prévient le client de la réussite
     char message[] = "OK RETIRER_MAIN\n";

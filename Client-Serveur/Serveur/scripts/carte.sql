@@ -29,7 +29,7 @@ INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img)
 INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (10, 'La tête de neuille', 100, 'C''est plus la tête de mort là c''est plus la tête de neuille...', 50, 'COMMUNE', 10) ON CONFLICT (id_carte) DO NOTHING;
 
 -- Le Malicieux
-INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (11, 'Le Malicieux', 60, 'Qu''est-ce qu''il se cache derrière son sourire ?', 50, 'COMMUNE', 11) ON CONFLICT (id_carte) DO NOTHING;
+INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (11, 'Le Malicieux', 60, 'Qu''est-ce qu''il cache derrière son sourire ?', 50, 'COMMUNE', 11) ON CONFLICT (id_carte) DO NOTHING;
 
 -- Amogus
 INSERT INTO carte (id_carte, nom, attaque, description, durabilite, rarete, img) VALUES (12, 'Amogus', 60, 'Malgré son apparence coquine, faites attention, c''est peut-être un imposteur...', 40, 'COMMUNE', 12) ON CONFLICT (id_carte) DO NOTHING;

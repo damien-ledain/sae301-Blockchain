@@ -20,7 +20,7 @@ int envoyerDemandeEchangerCarte(int idClient, int client_socket){
     
     // Verification si le client est connecté
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        //printf("Le client %s distant n'est plus connecté\n", idClient2);
         char clientDeconnecte[] = "RESULTAT ECHANGER_CARTE\nfalse\nfalse\ntrue\n";
         send(client_socket, clientDeconnecte, strlen(clientDeconnecte), 0);
         return -1;
@@ -44,7 +44,7 @@ int annulerDemandeEchangerCarte(int idClient, int client_socket){
 
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        //printf("Le client %s distant n'est plus connecté\n", idClient2);
         return -1;
     }
 
@@ -63,7 +63,7 @@ int envoyerConsulteEchangerCarte(int client_socket){
 
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        //printf("Le client %s distant n'est plus connecté\n", idClient2);
         return -1;
     }
 
@@ -93,14 +93,14 @@ int reponseEchangerCarte(int idClient, int client_socket){
 
     // Affichage sur serveur
     if(strcmp(reponseEchange, "false") == 0){
-        printf("Le client %s refuse l'échange\n", idClient1);
+        //printf("Le client %s refuse l'échange\n", idClient1);
     } else{
-        printf("Le client %s accepte l'échange\n", idClient1);
+        //printf("Le client %s accepte l'échange\n", idClient1);
     }
 
     // Verification si le client est connecté 
     if(getIdActiveClientByIdJoueur(atoi(idClient2)) == -1){
-        printf("Le client %s distant n'est plus connecté\n", idClient2);
+        //printf("Le client %s distant n'est plus connecté\n", idClient2);
     } else{
         // Envoyé le résultat à client 2
         char resultatEchange[256];
@@ -137,18 +137,18 @@ int reponseEchangerCarte(int idClient, int client_socket){
     
     // Ajout du Bloc de l'action echanger carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, esc, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
-        printf("Erreur insertion bloc dans BDD\n");
+        //printf("Erreur insertion bloc dans BDD\n");
         free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Bloc echangerCarte inséré dans la BDD\n");
+    //printf("Bloc echangerCarte inséré dans la BDD\n");
 
     // Ajout l'Action echanger carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "ECHANGER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, esc, newBlock->index, atoi(idClient1), atoi(idClient2)) < 0){
-        printf("Erreur insertion action dans BDD\n");
+        //printf("Erreur insertion action dans BDD\n");
         // Annuler Bloc
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
         requeteBDD(conn, requeteAnnulerInsert);
@@ -156,7 +156,7 @@ int reponseEchangerCarte(int idClient, int client_socket){
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Action echangerCarte insérée dans la BDD\n");
+    //printf("Action echangerCarte insérée dans la BDD\n");
 
     // Retire de la main les carte de chaque joueurs
     retirerMainDansBDD(conn, idCarte1, idClient1);
@@ -164,7 +164,7 @@ int reponseEchangerCarte(int idClient, int client_socket){
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
-    printf("Bloc echangerCarte créé dans Blockchain\n");
+    //printf("Bloc echangerCarte créé dans Blockchain\n");
     pthread_mutex_unlock(&lock);
     
     return 0;

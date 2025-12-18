@@ -30,7 +30,7 @@ int creerCarte(int idClient, int client_socket){
     char *escDescription = malloc(strlen(descriptionCarte)*2 + 1);
     PQescapeStringConn(conn, escDescription, descriptionCarte, strlen(descriptionCarte), NULL);
     if(creerCarteDansBDD(conn, idLine, escTitre, atqLine, escDescription, pvLine, rareteCarte, idImageLine) < 0){
-        printf("Erreur insertion carte dans BDD\n");
+        //printf("Erreur insertion carte dans BDD\n");
         // Annule l'image>50
         if(atoi(idLine) > 50){ // Si image personnalisée insérée
             snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Image WHERE id = %s;", idLine);
@@ -39,7 +39,7 @@ int creerCarte(int idClient, int client_socket){
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Carte insérée dans la BDD\n");
+    //printf("Carte insérée dans la BDD\n");
 
     // Création du bloc creer carte
     char data[256];
@@ -52,7 +52,7 @@ int creerCarte(int idClient, int client_socket){
     
     // Ajout du Bloc de l'action creer carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, esc, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
-        printf("Erreur insertion bloc dans BDD\n");
+        //printf("Erreur insertion bloc dans BDD\n");
         // Annule l'image>50 la carte
         if(atoi(idLine) > 50){ // Si image personnalisée insérée
             snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Image WHERE id = %s;", idLine);
@@ -64,13 +64,13 @@ int creerCarte(int idClient, int client_socket){
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Bloc creerCarte inséré dans la BDD\n");
+    //printf("Bloc creerCarte inséré dans la BDD\n");
 
     // Ajout l'Action creer carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "CREER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, esc, newBlock->index, idClient, idClient) < 0){
-        printf("Erreur insertion action dans BDD\n");
+        //printf("Erreur insertion action dans BDD\n");
         // Annule l'image>50, la carte et le bloc
         if(atoi(idLine) > 50){ // Si image personnalisée insérée
             snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Image WHERE id = %s;", idLine);
@@ -84,11 +84,11 @@ int creerCarte(int idClient, int client_socket){
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Action creerCarte insérée dans la BDD\n");
+    //printf("Action creerCarte insérée dans la BDD\n");
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
-    printf("Bloc creerCarte créé dans Blockchain\n");
+    //printf("Bloc creerCarte créé dans Blockchain\n");
     pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite
@@ -127,18 +127,18 @@ int debloquerCarte(int idClient, int client_socket){
     
     // Ajout du Bloc de l'action debloquer carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, esc, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
-        printf("Erreur insertion bloc dans BDD\n");
+        //printf("Erreur insertion bloc dans BDD\n");
         free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Bloc debloquerCarte inséré dans la BDD\n");
+    //printf("Bloc debloquerCarte inséré dans la BDD\n");
 
     // Ajout l'Action debloquer carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "DEBLOQUER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, esc, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
-        printf("Erreur insertion action dans BDD\n");
+        //printf("Erreur insertion action dans BDD\n");
         // Annuler Bloc
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
         requeteBDD(conn, requeteAnnulerInsert);
@@ -146,11 +146,11 @@ int debloquerCarte(int idClient, int client_socket){
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Action debloquerCarte insérée dans la BDD\n");
+    //printf("Action debloquerCarte insérée dans la BDD\n");
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
-    printf("Bloc debloquerCarte créé dans Blockchain\n");
+    //printf("Bloc debloquerCarte créé dans Blockchain\n");
     pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite
@@ -189,18 +189,18 @@ int supprimerCarte(int idClient, int client_socket){
     
     // Ajout du Bloc de l'action supprimer carte dans la BDD
     if(ajouterBlocDansBDD(conn, newBlock->index, newBlock->timestamp, esc, newBlock->prevHash, newBlock->nonce, newBlock->hash) < 0){
-        printf("Erreur insertion bloc dans BDD\n");
+        //printf("Erreur insertion bloc dans BDD\n");
         free(newBlock); // Evite fuite de mémoire
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Bloc supprimerCarte inséré dans la BDD\n");
+    //printf("Bloc supprimerCarte inséré dans la BDD\n");
 
     // Ajout l'Action supprimer carte dans la BDD
     char typeAction[20];
     snprintf(typeAction, sizeof(typeAction), "SUPPRIMER_CARTE");
     if(ajouterActionDansBDD(conn, typeAction, esc, newBlock->index, atoi(idClientstr), atoi(idClientstr)) < 0){
-        printf("Erreur insertion action dans BDD\n");
+        //printf("Erreur insertion action dans BDD\n");
         // Annuler Bloc
         snprintf(requeteAnnulerInsert, sizeof(requeteAnnulerInsert), "DELETE FROM Bloc WHERE id_bloc = %d;", newBlock->index);
         requeteBDD(conn, requeteAnnulerInsert);
@@ -208,11 +208,11 @@ int supprimerCarte(int idClient, int client_socket){
         pthread_mutex_unlock(&lock);
         return -1;
     }
-    printf("Action supprimerCarte insérée dans la BDD\n");
+    //printf("Action supprimerCarte insérée dans la BDD\n");
 
     // Ajout du Bloc dans la Blockchain
     insererBlocDansBlockchain(bc, newBlock);
-    printf("Bloc supprimerCarte créé dans Blockchain\n");
+    //printf("Bloc supprimerCarte créé dans Blockchain\n");
     pthread_mutex_unlock(&lock);
 
     // Prévient le client de la réussite
