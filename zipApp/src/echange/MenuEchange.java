@@ -62,6 +62,7 @@ public class MenuEchange {
 		etatCenter.set(siNotificationOuPas);
 		clientPrincipal = cp;
 		clientPrincipal.setMenuEchange(this);
+		clientPrincipal.setInMenuEchange(true);
 		primaryStage = pm;
 		primaryStage.setTitle("K-CARTES - Menu des échanges");
 		contener = new BorderPane();
@@ -249,6 +250,7 @@ public class MenuEchange {
 				}
 				if(clientMePropose==false)
 				{
+					clientPrincipal.setInMenuEchange(false);
 					clientPrincipal.lancerPropositionEchange(primaryStage, client);
 				}
             });
@@ -370,6 +372,7 @@ public class MenuEchange {
 	        zoneDeTexte.getChildren().add(boxNotif);
 	        
 	        btnConsulter.setOnAction(e -> {
+				clientPrincipal.setInMenuEchange(false);
 				clientPrincipal.getServeur().envoyerConsulteEchangerCarte(""+clientPrincipal.getPropositionEchange().get(index).getClientDemandeur().getId());
 				clientPrincipal.consulterEchange(primaryStage,clientPrincipal,clientPrincipal.getPropositionEchange().get(index));
 				clientPrincipal.getPropositionEchange().remove(index);

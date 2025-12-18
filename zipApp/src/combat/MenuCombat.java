@@ -70,6 +70,7 @@ public class MenuCombat {
 		etatCenter.set(siNotificationOuPas);
 		clientPrincipal = cp;
 		clientPrincipal.setMenuCombat(this);
+		clientPrincipal.setInMenuCombat(true);
 		primaryStage = pm;
 		primaryStage.setTitle("K-CARTES - Menu des combats");
 		contener = new BorderPane();

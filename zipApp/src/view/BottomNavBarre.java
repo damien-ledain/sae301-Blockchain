@@ -90,6 +90,8 @@ public class BottomNavBarre {
                 }
             });
         	accueilB.setOnAction(e -> {
+				clientPrincipal.setInMenuCombat(false);
+				clientPrincipal.setInMenuEchange(false);
                 EcranAccueil ecranAccueil = new EcranAccueil(primaryStage, clientPrincipal);
                 primaryStage.setScene(ecranAccueil.getSceneEcranAccueil());
             });
@@ -131,11 +133,12 @@ public class BottomNavBarre {
     		combatB.setOnAction(e->{
     			if(!notificationCombat.get())
     			{
-
+					clientPrincipal.setInMenuEchange(false);
     				MenuCombat menuCombat = new MenuCombat(primaryStage,clientPrincipal,0);
     				primaryStage.setScene(menuCombat.getSceneMenuCombat());
     			}else 
     			{
+					clientPrincipal.setInMenuEchange(false);
     				MenuCombat menuCombat = new MenuCombat(primaryStage,clientPrincipal,1);
     				primaryStage.setScene(menuCombat.getSceneMenuCombat());
     			}
@@ -179,10 +182,12 @@ public class BottomNavBarre {
         	echangeB.setOnAction(e->{
         		if(!notificationEchange.get())
         		{
+					clientPrincipal.setInMenuCombat(false);
         			MenuEchange menuEchange = new MenuEchange(primaryStage,clientPrincipal,0);
             		primaryStage.setScene(menuEchange.getSceneMenuEchange());
         		}else
         		{
+					clientPrincipal.setInMenuCombat(false);
         			MenuEchange menuEchange = new MenuEchange(primaryStage,clientPrincipal,1);
             		primaryStage.setScene(menuEchange.getSceneMenuEchange());
         		}
@@ -218,6 +223,8 @@ public class BottomNavBarre {
                 }
             });
     		historiqueB.setOnAction(e->{
+				clientPrincipal.setInMenuCombat(false);
+				clientPrincipal.setInMenuEchange(false);
         		Historique historiqueS = new Historique(primaryStage,clientPrincipal);
         		primaryStage.setScene(historiqueS.getSceneHistorique());
         	});
@@ -250,6 +257,8 @@ public class BottomNavBarre {
                 }
             });
         	parametreB.setOnAction(e->{
+				clientPrincipal.setInMenuCombat(false);
+				clientPrincipal.setInMenuEchange(false);
         		Parametre parametreS = new Parametre(primaryStage,clientPrincipal);
         		primaryStage.setScene(parametreS.getSceneParametre());
         	});

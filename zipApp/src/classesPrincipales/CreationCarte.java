@@ -172,7 +172,7 @@ public class CreationCarte {
 				if (!estCarteCollection) {
 					idImage = newId; // pour les cartes personnalisées, idImage = newId
 
-					File dossierDestination = new File("images_personnalisee");
+					File dossierDestination = new File("images_personnalisees");
 					if (!dossierDestination.exists()) dossierDestination.mkdirs();
 
 					File fichierDest = new File(dossierDestination, newId + extension);
@@ -184,7 +184,7 @@ public class CreationCarte {
 					);
 
 					// mise à jour du chemin dans l’objet Carte
-					carte.setCheminImage("images_personnalisee/" + newId + extension);
+					carte.setCheminImage("images_personnalisees/" + newId + extension);
 				} else {
 					// carte de la collection : chemin reste dans images_cartes
 					carte.setCheminImage(cheminOriginal);
@@ -212,7 +212,7 @@ public class CreationCarte {
 						("" + carte.getPv()),
 						("" + carte.getAtk()),
 						(""+idImage),
-						("images_personnalisee/"+idImage+".png"),
+						("images_personnalisees/"+idImage+".png"),
 						carte.getRarete().toString(),
 						carte.getDescription()
 					);

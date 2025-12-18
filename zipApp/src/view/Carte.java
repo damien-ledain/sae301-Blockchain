@@ -315,7 +315,7 @@ import classesPrincipales.Rarete;
 					imgChoisi = new File("images_cartes/" + cheminImage);
 				} else if (numeroC > 50) {
 					// Cherche dans images_personnalisee
-					imgChoisi = new File("images_personnalisee/" + cheminImage);
+					imgChoisi = new File("images_personnalisees/" + cheminImage);
 				} else {
 					// Cas improbable, fallback
 					imgChoisi = new File(cheminImage);

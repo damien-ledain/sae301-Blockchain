@@ -311,11 +311,9 @@ public class Client {
     
     public void resultatEchange( boolean echangeAccepte,boolean erreurCarteInexistante,boolean clientDeconnecte){
     	enAttenteEchange = false;
-		System.out.println("Test numéro 2");
     	ResultatEchange re = new ResultatEchange(enEchange.getPrimaryStage(),this,enEchange.getIdCarteClient1(),
 		enEchange.getIdCarteClient2(),echangeAccepte,erreurCarteInexistante,clientDeconnecte);
 		Platform.runLater(() -> {
-			System.out.println("Test numéro 3");
 			enEchange.getPrimaryStage().setScene(re.getSceneResEchange());
 		});
     }
@@ -323,31 +321,33 @@ public class Client {
     
     public void enAttenteEchangeJoueurQuiSeDeconnecte(int idClientDeconnecte){
 		supprimerDansListeEchange(idClientDeconnecte);
-		if(menuEchange!=null)
+		if(isInMenuEchange)
 		{
-			Platform.runLater(() -> {
-				System.out.println("Test numéro 1");
-				menuEchange.choisirUnJoueurPourEchanger();
-
-			});
-		}
-		
-		if(!enAttenteEchange)
-		{
-			return;
-		}else
-		{
-			System.out.println("Test numéro 3");
-			if(enEchange.getIdClient2()==idClientDeconnecte)
+			if(menuEchange!=null)
 			{
-				ResultatEchange re = new ResultatEchange(enEchange.getPrimaryStage(),this,enEchange.getIdCarteClient1(),
-	    		enEchange.getIdCarteClient2(),false,false,true);
 				Platform.runLater(() -> {
-					enEchange.getPrimaryStage().setScene(re.getSceneResEchange());
+					menuEchange.choisirUnJoueurPourEchanger();
+
 				});
-				enAttenteEchange = false;
+			}
+		}else{
+			if(!enAttenteEchange)
+			{
+				return;
+			}else
+			{
+				if(enEchange.getIdClient2()==idClientDeconnecte)
+				{
+					ResultatEchange re = new ResultatEchange(enEchange.getPrimaryStage(),this,enEchange.getIdCarteClient1(),
+					enEchange.getIdCarteClient2(),false,false,true);
+					Platform.runLater(() -> {
+						enEchange.getPrimaryStage().setScene(re.getSceneResEchange());
+					});
+					enAttenteEchange = false;
+				}
 			}
 		}
+		
     }
     
     public void client2ConsulteEchange(){
@@ -357,69 +357,73 @@ public class Client {
     
     public void enAttenteCombatJoueurQuiSeDeconnecte(int idClientDeconnecte){
 		supprimerDansListeCombat(idClientDeconnecte);
-		if(menuCombat!=null)
+		if(isInMenuCombat)
 		{
-			Platform.runLater(() -> {
-				menuCombat.choisirUnJoueurACombattre();
-			});
-		}
-		if(!enAttenteCombat)
+			if(menuCombat!=null)
+			{
+				Platform.runLater(() -> {
+					menuCombat.choisirUnJoueurACombattre();
+				});
+			}
+		}else
 		{
+			if(!enAttenteCombat)
+			{
+				if(!enCombat)
+				{
+					return;
+				}
+			}else
+			{
+				if(menuCombat.getIdClientenAttente()==idClientDeconnecte)
+				{
+					Platform.runLater(() -> {
+						System.out.println("la le client se deconnecte");
+						menuCombat.leClient2ARefuseCombat(true);
+					});
+					enAttenteCombat = false;
+					return;
+				}
+			}
+			
 			if(!enCombat)
 			{
 				return;
-			}
-		}else
-		{
-			if(menuCombat.getIdClientenAttente()==idClientDeconnecte)
+			}else
 			{
-				Platform.runLater(() -> {
-					System.out.println("la le client se deconnecte");
-					menuCombat.leClient2ARefuseCombat(true);
-				});
-				enAttenteCombat = false;
-				return;
+				if(combat.getClientSecondaire().getId()==idClientDeconnecte)
+				{
+					int newCarte = combat.quelleCartePerdu(true,false);
+					resultatCombatGagne(newCarte,true);
+
+					Client clientSecondaire = combat.getClientSecondaire();
+					Stage primaryStage = combat.getPrimaryStage();
+					
+					int quiACommence = combat.getQuiCommence();
+					String idClientDemandeur;
+					String idClientAccepteur;
+					String demandeurAGagnee;
+					if(quiACommence == 1)
+					{
+						idClientDemandeur = ""+clientSecondaire.getId();
+						idClientAccepteur = ""+id;
+						demandeurAGagnee = "false";
+
+					}else
+					{
+						idClientDemandeur = ""+id;
+						idClientAccepteur = ""+clientSecondaire.getId();
+						demandeurAGagnee = "true";
+					}
+					ResultatCombat rc = new ResultatCombat(primaryStage,this,newCarte,true,false);
+					Platform.runLater(() -> {
+						primaryStage.setScene(rc.getSceneResCombat());
+					});
+					enCombat = false;
+
+					serveur.envoyerResultatCombattreCarte(idClientDemandeur,idClientAccepteur,demandeurAGagnee,""+newCarte);
+				}	
 			}
-		}
-		
-		if(!enCombat)
-		{
-			return;
-		}else
-		{
-			if(combat.getClientSecondaire().getId()==idClientDeconnecte)
-			{
-				int newCarte = combat.quelleCartePerdu(true,false);
-				resultatCombatGagne(newCarte,true);
-
-				Client clientSecondaire = combat.getClientSecondaire();
-				Stage primaryStage = combat.getPrimaryStage();
-				
-				int quiACommence = combat.getQuiCommence();
-				String idClientDemandeur;
-				String idClientAccepteur;
-				String demandeurAGagnee;
-				if(quiACommence == 1)
-				{
-					idClientDemandeur = ""+clientSecondaire.getId();
-					idClientAccepteur = ""+id;
-					demandeurAGagnee = "false";
-
-				}else
-				{
-					idClientDemandeur = ""+id;
-					idClientAccepteur = ""+clientSecondaire.getId();
-					demandeurAGagnee = "true";
-				}
-				ResultatCombat rc = new ResultatCombat(primaryStage,this,newCarte,true,false);
-				Platform.runLater(() -> {
-					primaryStage.setScene(rc.getSceneResCombat());
-				});
-				enCombat = false;
-
-
-				serveur.envoyerResultatCombattreCarte(idClientDemandeur,idClientAccepteur,demandeurAGagnee,""+newCarte);
-			}	
 		}
     }
     
@@ -446,19 +450,24 @@ public class Client {
 
 	public void nouvelleConnexionClientDistant()
 	{
-		if(menuCombat!=null)
+		if(isInMenuCombat)
 		{
-			Platform.runLater(() -> {
-				menuCombat.choisirUnJoueurACombattre();
-			});
+			if(menuCombat!=null)
+			{
+				Platform.runLater(() -> {
+					menuCombat.choisirUnJoueurACombattre();
+				});
+			}
 		}
-		if(menuEchange!=null)
+		if(isInMenuEchange)
 		{
-			Platform.runLater(() -> {
-				System.out.println("Test numéro 1");
-				menuEchange.choisirUnJoueurPourEchanger();
+			if(menuEchange!=null)
+			{
+				Platform.runLater(() -> {
+					menuEchange.choisirUnJoueurPourEchanger();
 
-			});
+				});
+			}
 		}
 	}
     
@@ -632,9 +641,12 @@ public class Client {
 		Platform.runLater(() -> {
 			propositionCombat.add(c);
 			currentNavBarre.mettreAJourNotification();
-			if(menuCombat != null)
+			if(isInMenuCombat)
 			{
-				menuCombat.notificationsEnCours();
+				if(menuCombat != null)
+				{
+					menuCombat.notificationsEnCours();
+				}
 			}
 		});
     }
@@ -652,9 +664,12 @@ public class Client {
         propositionEchange.add(new MessageEchange(c,carteDemandee,carteClient2));
         currentNavBarre.mettreAJourNotification();
 		Platform.runLater(() -> {
-			if(menuEchange!= null)
+			if(isInMenuEchange)
 			{
-				menuEchange.notificationsEnCours();
+				if(menuEchange!= null)
+				{
+					menuEchange.notificationsEnCours();
+				}
 			}
 		});
 
@@ -663,22 +678,35 @@ public class Client {
     public void supprimerDansListeCombat(int idClient) {
 		Platform.runLater(() -> {
 			propositionCombat.removeIf(c -> c.getId() == idClient);
-        	currentNavBarre.mettreAJourNotification(); 
-			if(menuCombat != null)
+        	Platform.runLater(() -> {
+				if (currentNavBarre != null) {
+					currentNavBarre.mettreAJourNotification();
+				}
+			});
+			if(isInMenuCombat)
 			{
-				menuCombat.notificationsEnCours();
+				if(menuCombat != null)
+				{
+					menuCombat.notificationsEnCours();
+				}
 			}
 		});
     }
 
     public void supprimerDansListeEchange(int idClient) {
         propositionEchange.removeIf(m -> m.getClientDemandeur().getId() == idClient);
-        currentNavBarre.mettreAJourNotification();
-		if(menuEchange != null)
-			{
-				System.out.println("Test numéro 2");
-				menuEchange.notificationsEnCours();
+        Platform.runLater(() -> {
+			if (currentNavBarre != null) {
+				currentNavBarre.mettreAJourNotification();
 			}
+		});
+		if(isInMenuEchange)
+		{
+			if(menuEchange != null)
+				{
+					menuEchange.notificationsEnCours();
+				}
+		}
     }
     
     public void setNewNavBarre(BottomNavBarre newN){
