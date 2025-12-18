@@ -647,6 +647,7 @@ public class MenuCombat {
 	
 	public void voirMainJoueur(Client secondClient)
 	{
+		clientPrincipal.setInMenuCombat(false);
 		clientPrincipal.getServeur().recupererImages("images_cartes","images_personnalisees");
 
 		Label titreMainJoueur = new Label("Voici la main de "+secondClient.getNomUtilisateur());
@@ -662,66 +663,67 @@ public class MenuCombat {
         HBox revenirFleche = new HBox();
 	    
 	    Image fleche = new Image(getClass().getResourceAsStream("logos/revenirFleche.png"));
-	    	ImageView flecheView = new ImageView(fleche);
-	    	flecheView.setPickOnBounds(true);
-	    	
-	    	flecheView.fitWidthProperty().bind(menuCombat.widthProperty().multiply(40.0).divide(900));
-	    	flecheView.fitHeightProperty().bind(flecheView.fitWidthProperty());
-	    	EcranAccueil.addHoverScale(flecheView, 1.15, 200);
-	
-	    	revenirFleche.getChildren().add(flecheView);
-	    	
-	    	HBox.setMargin(revenirFleche, new Insets(20,0,0,20));
-	    	HBox.setMargin(titreMainJoueur, new Insets(20,0,0,0));
-	    	
-	    	revenirFleche.setOnMouseClicked(event -> {
-	    		contener.setTop(creerBanderole("Combats !",menuCombat));
-	    		etatCenter.set(0);
-	    		notificationsEnCours();
-	        });
-	    	
-	    	top.getChildren().addAll(revenirFleche,titreMainJoueur);
+		ImageView flecheView = new ImageView(fleche);
+		flecheView.setPickOnBounds(true);
+		
+		flecheView.fitWidthProperty().bind(menuCombat.widthProperty().multiply(40.0).divide(900));
+		flecheView.fitHeightProperty().bind(flecheView.fitWidthProperty());
+		EcranAccueil.addHoverScale(flecheView, 1.15, 200);
 
-			ArrayList<Integer> mainInt = clientPrincipal.getServeur().recupererMain(""+secondClient.getId());
-			ArrayList<Carte> mainJoueurDistant = new ArrayList<Carte>();
+		revenirFleche.getChildren().add(flecheView);
+		
+		HBox.setMargin(revenirFleche, new Insets(20,0,0,20));
+		HBox.setMargin(titreMainJoueur, new Insets(20,0,0,0));
+		
+		revenirFleche.setOnMouseClicked(event -> {
+			clientPrincipal.setInMenuCombat(true);
+			contener.setTop(creerBanderole("Combats !",menuCombat));
+			etatCenter.set(0);
+			notificationsEnCours();
+		});
+		
+		top.getChildren().addAll(revenirFleche,titreMainJoueur);
 
-			for(Integer i : mainInt)
+		ArrayList<Integer> mainInt = clientPrincipal.getServeur().recupererMain(""+secondClient.getId());
+		ArrayList<Carte> mainJoueurDistant = new ArrayList<Carte>();
+
+		for(Integer i : mainInt)
+		{
+			mainJoueurDistant.add(clientPrincipal.getServeur().getCarte(""+i,50,false,false,clientPrincipal));
+		}
+
+		System.out.println(mainJoueurDistant.size());
+		
+		while(mainJoueurDistant.size() < 5) {
+			mainJoueurDistant.add(new Carte(50,false));
+		}
+		System.out.println(mainJoueurDistant.size());
+
+		ArrayList<Carte> tmpListe = new ArrayList<Carte>();
+		for(int k=0;k<5;k++)
+		{
+			tmpListe.add(new Carte(50,true));
+		}
+		
+		int tabOrdre[]= {2,3,1,4,0};
+		int acc = 0;
+		
+		for(int k=0;k<5;k++)
+		{
+			if(mainJoueurDistant.get(k).getRarete()!=Rarete.AUCUNE)
 			{
-				mainJoueurDistant.add(clientPrincipal.getServeur().getCarte(""+i,50,false,false,clientPrincipal));
+				tmpListe.set(tabOrdre[acc], mainJoueurDistant.get(k));
+				acc++;
 			}
+		}
+		mainJoueurDistant.clear();
+		mainJoueurDistant.addAll(tmpListe);
 
-			System.out.println(mainJoueurDistant.size());
-			
-			while(mainJoueurDistant.size() < 5) {
-				mainJoueurDistant.add(new Carte(50,false));
-			}
-			System.out.println(mainJoueurDistant.size());
+		HBox newCentre = EcranAccueil.ligneCartes(primaryStage,menuCombat,"menuCombat",mainJoueurDistant,clientPrincipal);
+		newCentre.maxWidthProperty().bind(menuCombat.widthProperty());
 
-			ArrayList<Carte> tmpListe = new ArrayList<Carte>();
-    		for(int k=0;k<5;k++)
-    		{
-    			tmpListe.add(new Carte(50,true));
-    		}
-    		
-    		int tabOrdre[]= {2,3,1,4,0};
-    		int acc = 0;
-    		
-    		for(int k=0;k<5;k++)
-    		{
-    			if(mainJoueurDistant.get(k).getRarete()!=Rarete.AUCUNE)
-    			{
-    				tmpListe.set(tabOrdre[acc], mainJoueurDistant.get(k));
-    				acc++;
-    			}
-    		}
-			mainJoueurDistant.clear();
-			mainJoueurDistant.addAll(tmpListe);
-
-			HBox newCentre = EcranAccueil.ligneCartes(primaryStage,menuCombat,"menuCombat",mainJoueurDistant,clientPrincipal);
-			newCentre.maxWidthProperty().bind(menuCombat.widthProperty());
-
-	    	contener.setCenter(newCentre);
-	    	contener.setTop(top);
+		contener.setCenter(newCentre);
+		contener.setTop(top);
 		
 	}
 	

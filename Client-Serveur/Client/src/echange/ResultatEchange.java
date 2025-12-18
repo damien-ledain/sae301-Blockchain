@@ -197,7 +197,13 @@ public class ResultatEchange {
 			
 	    	retourAccueil.setOnAction(event -> {
 	    		clientPrincipal.suppressionCarteCollection(carteDemandee.getId());
-	    		clientPrincipal.obtientUneCarte(carteDeClient2);
+				if(carteDeClient2.getId()>50)
+				{
+					clientPrincipal.obtientUneCarteHorsCollection(carteDeClient2);
+				}else
+				{
+					clientPrincipal.obtientUneCarte(carteDeClient2);
+				}
 	    		
 	    		EcranAccueil ea = new EcranAccueil(primaryStage, clientPrincipal);
                 primaryStage.setScene(ea.getSceneEcranAccueil());

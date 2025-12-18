@@ -127,7 +127,7 @@ public class App extends Application {
             portServeur = portField.getText().isEmpty() ? 0 : Integer.parseInt(portField.getText());
 
             boolean connecteAuServeur = true;
-            if(!serveur.seConnecter("134.59.28.7",65432,false))
+            if(!serveur.seConnecter(ipServeur,portServeur,false))
             {
                 erreurConnexion.setVisible(true);
             }else{
@@ -137,11 +137,11 @@ public class App extends Application {
             
             
         });
-        /*
+
         suivant.disableProperty().bind(
             ipField.textProperty().isEmpty()
             .or(portField.textProperty().isEmpty())
-        );*/
+        );
 
 
         formulaire.getChildren().addAll(seConnecter,barre,ipField, portField, ligne, suivant,erreurConnexion);

@@ -374,8 +374,8 @@ public class ConsulterEchange {
         });
         
         
-        String descriptionEchange = "Le joueur vous propose la carte "+(carteAEchangerClient2.getId()+1)+ 
-        		" en échange de la carte "+(carteDemandee.getId()+1)+" de votre collection. ";
+        String descriptionEchange = "Le joueur vous propose la carte "+(carteAEchangerClient2.getId())+ 
+        		" en échange de la carte "+(carteDemandee.getId())+" de votre collection. ";
         
         boolean verifierSiLeClientPossedeLaCartePourErreur = true;
         for(int k=0; k< clientPrincipal.getCollection().size();k++)
