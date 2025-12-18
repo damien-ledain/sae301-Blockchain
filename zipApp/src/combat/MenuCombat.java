@@ -27,18 +27,19 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import logic.Client;
 import logic.RequetesBaseDeDonnees;
-import sae301_Groupe_k.EcranAccueil;
-import sae301_Groupe_k.Historique;
+import classesPrincipales.EcranAccueil;
+import classesPrincipales.Historique;
 import view.BottomNavBarre;
 import java.util.ArrayList;
-import sae301_Groupe_k.Carte;
-import sae301_Groupe_k.Rarete;
+import view.Carte;
+import classesPrincipales.Rarete;
 import javafx.beans.binding.Bindings;
 import javafx.scene.text.Font;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.Priority;
 import javafx.scene.text.FontWeight;
 import javafx.scene.Node;
+import logic.Serveur;
 
 
 public class MenuCombat {
@@ -407,7 +408,7 @@ public class MenuCombat {
 				}else
 				{
 					clientPrincipal.getServeur().envoyerDemandeCombattreCarte(""+client.getId());
-					clientPrincipal.lancerCombat(client.getId(), 1);
+					clientPrincipal.lancerCombat(client.getId(), 2);
 				}
 			});
 			proposerCombat.setStyle(BUTTON_STYLE+"-fx-background-color: #D2FFEB;");

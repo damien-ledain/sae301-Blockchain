@@ -1,8 +1,8 @@
-package sae301_Groupe_k;
+package classesPrincipales;
 
 import java.io.File;
 
-import Echanges.ProposerEchange;
+import echange.ProposerEchange;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -37,6 +37,8 @@ import logic.Client;
 import logic.RequetesBaseDeDonnees;
 import view.BottomNavBarre;
 import view.ViewCarte;
+import logic.Serveur;
+import view.Carte;
 
 public class Utilisateur {
 	private Scene utilisateur;

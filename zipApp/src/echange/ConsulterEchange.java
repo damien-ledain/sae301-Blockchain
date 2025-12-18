@@ -1,4 +1,4 @@
-package Echanges;
+package echange;
 
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -19,12 +19,13 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import logic.Client;
 import logic.RequetesBaseDeDonnees;
-import sae301_Groupe_k.Carte;
-import sae301_Groupe_k.Collection;
-import sae301_Groupe_k.EcranAccueil;
-import sae301_Groupe_k.Historique;
-import sae301_Groupe_k.JoueurChangeSaMain;
-import sae301_Groupe_k.Rarete;
+import view.Carte;
+import classesPrincipales.Collection;
+import classesPrincipales.EcranAccueil;
+import classesPrincipales.Historique;
+import classesPrincipales.JoueurChangeSaMain;
+import classesPrincipales.Rarete;
+import logic.Serveur;
 
 public class ConsulterEchange {
 	private Scene echange;

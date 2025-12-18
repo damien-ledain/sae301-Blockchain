@@ -1,9 +1,8 @@
 package view;
 
-import Echanges.MenuEchange;
+import echange.MenuEchange;
 import combat.MenuCombat;
-import sae301_Groupe_k.Rarete;
-import sae301_Groupe_k.Carte;
+import classesPrincipales.Rarete;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
@@ -23,9 +22,9 @@ import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import logic.Client;
 import logic.RequetesBaseDeDonnees;
-import sae301_Groupe_k.EcranAccueil;
-import sae301_Groupe_k.Historique;
-import sae301_Groupe_k.Parametre;
+import classesPrincipales.EcranAccueil;
+import classesPrincipales.Historique;
+import classesPrincipales.Parametre;
 import javafx.application.Platform;
 
 public class BottomNavBarre {

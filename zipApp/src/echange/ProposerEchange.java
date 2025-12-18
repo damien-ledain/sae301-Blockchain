@@ -1,4 +1,4 @@
-package Echanges;
+package echange;
 
 import javafx.animation.RotateTransition;
 import javafx.geometry.Insets;
@@ -15,13 +15,14 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import logic.Client;
-import sae301_Groupe_k.Carte;
-import sae301_Groupe_k.Collection;
-import sae301_Groupe_k.EcranAccueil;
-import sae301_Groupe_k.Historique;
-import sae301_Groupe_k.JoueurChangeSaMain;
-import sae301_Groupe_k.Rarete;
+import view.Carte;
+import classesPrincipales.Collection;
+import classesPrincipales.EcranAccueil;
+import classesPrincipales.Historique;
+import classesPrincipales.JoueurChangeSaMain;
+import classesPrincipales.Rarete;
 import javafx.application.Platform;
+import logic.Serveur;
 
 public class ProposerEchange {
 	private Scene echange;
@@ -165,8 +166,8 @@ public class ProposerEchange {
 	    zoneDeTexte.minHeightProperty().bind(echange.heightProperty().multiply(300).divide(900));
 	    zoneDeTexte.maxHeightProperty().bind(echange.heightProperty().multiply(300).divide(900));
 	    
-	    zoneDeTexte.minWidthProperty().bind(echange.heightProperty().multiply(500).divide(900));
-	    zoneDeTexte.maxWidthProperty().bind(echange.heightProperty().multiply(500).divide(900));
+	    zoneDeTexte.minWidthProperty().bind(echange.widthProperty().multiply(300).divide(900));
+	    zoneDeTexte.maxWidthProperty().bind(echange.widthProperty().multiply(300).divide(900));
 	    
 	    zoneDeTexte.setPadding(new Insets(10));
 
@@ -246,8 +247,8 @@ public class ProposerEchange {
 	    zoneDeTexte.minHeightProperty().bind(echange.heightProperty().multiply(300).divide(900));
 	    zoneDeTexte.maxHeightProperty().bind(echange.heightProperty().multiply(300).divide(900));
 	    
-	    zoneDeTexte.minWidthProperty().bind(echange.heightProperty().multiply(500).divide(900));
-	    zoneDeTexte.maxWidthProperty().bind(echange.heightProperty().multiply(500).divide(900));
+	    zoneDeTexte.minWidthProperty().bind(echange.widthProperty().multiply(300).divide(900));
+	    zoneDeTexte.maxWidthProperty().bind(echange.widthProperty().multiply(300).divide(900));
 	    
 	    
 	    Label enAttente = new Label(attente);
@@ -294,12 +295,6 @@ public class ProposerEchange {
 			carteAEchanger();
 			notificationsEnCours();
 			clientPrincipal.getServeur().envoyerAnnulerDemandeEchangerCarte(""+clientSecondaire.getId());
-
-
-
-			//clientPrincipal.resultatEchange(false,false,true);
-			
-			//joueur2ConsulteEchange();
 	
 		});
 		

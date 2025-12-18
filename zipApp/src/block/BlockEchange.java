@@ -34,11 +34,11 @@ public class BlockEchange extends Block {
         this.nomCarteRecu = nomCarteRecu;
 
 		Label titre = new Label("Echange");
-		Label infosJoueur = new Label("Id joueur combattu : "+idClient
+		Label infosJoueur = new Label("Id de l'échangeur : "+idClient
 				+"\n Nom joueur : " + nomClient);
 		Label infosCarte = new Label("- Carte Échangée : "+ idCarteEchangee
 								+"\nNom carte : "+ nomCarteEchangee
-								+"\n- Carte Reçu : "+ idCarteRecu
+								+"\n- Carte Reçue : "+ idCarteRecu
 								+"\nNom carte : "+nomCarteRecu);
 		Label labelDateEtHeure = new Label("Date : "+ dateEtHeure[0]
 										+"\nHeure : "+ dateEtHeure[1]);

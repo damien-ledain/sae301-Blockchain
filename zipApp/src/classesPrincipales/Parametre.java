@@ -1,4 +1,4 @@
-package sae301_Groupe_k;
+package classesPrincipales;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -87,15 +87,9 @@ public class Parametre {
         boolean active = clientPrincipal.isMusiqueActive();
         musiqueToggle.setSelected(active);
         musiqueToggle.setText(active ? "On" : "Off");
+ 
 
-        HBox effetsBox = new HBox(15);
-        effetsBox.setAlignment(Pos.CENTER_LEFT);
-        Label effetsLabel = new Label("Effets sonores");
-        Slider effetsSlider = new Slider(0, 100, 50);
-        ToggleButton effetsToggle = new ToggleButton("On/Off");
-        effetsBox.getChildren().addAll(effetsLabel, effetsSlider, effetsToggle);
-
-        audioBox.getChildren().addAll(audioLabel, musiqueBox, effetsBox);
+        audioBox.getChildren().addAll(audioLabel, musiqueBox);
 
         // === CONTRÔLE DE LA MUSIQUE ===
 
@@ -209,10 +203,10 @@ public class Parametre {
 			
 			K-Cartes est un jeu de cartes stratégique en tour par tour.
 			Chaque joueur dispose de 5 cartes dans sa main. 
-			Chaque carte possède des points d’attaque, de défense et de vie.
+			Chaque carte possède des points d’attaque, et de vie.
 			
 			Le but du jeu est simple : 
-			réduire à zéro les points de vie de toutes les cartes adverses 
+			Réduire à zéro les points de vie de toutes les cartes adverses 
 			et être le dernier à posséder une carte encore en vie !
 			
 			À chaque tour, un joueur peut attaquer ou se défendre.

@@ -1,4 +1,4 @@
-package Echanges;
+package echange;
 
 import logic.Client;
 

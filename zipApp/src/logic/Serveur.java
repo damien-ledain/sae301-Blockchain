@@ -1,9 +1,8 @@
-package sae301_Groupe_k;
+package logic;
 
 import java.io.*;
 import java.net.*;
 import java.util.ArrayList;
-import logic.Client;
 import block.Block;
 import block.BlockCombat;
 import block.BlockCreationCarte;
@@ -12,6 +11,9 @@ import block.BlockEchange;
 import block.BlockSuppressionCarte;
 import javafx.stage.Stage;
 import javafx.application.Platform;
+import view.Carte;
+import classesPrincipales.Rarete;
+
 
 
 public class Serveur {
@@ -216,10 +218,6 @@ public class Serveur {
         envoyerCommandeArguments(cmd, args);
 
         this.Id = Integer.parseInt(getArgServ());
-    }
-
-    public void envoyerImage(String idImage, String cheminImage){
-        envoyerImageVersServeur(Integer.parseInt(idImage), cheminImage);
     }
 
     public void recupererImages(String cheminImagesOriginales, String cheminImagesPersonnalisees){

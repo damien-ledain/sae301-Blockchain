@@ -1,4 +1,4 @@
-package sae301_Groupe_k;
+package logic;
 
 public class RetourServeur {
     public String typeMessage;

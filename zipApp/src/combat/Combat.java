@@ -25,11 +25,12 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import logic.Client;
-import sae301_Groupe_k.Carte;
-import sae301_Groupe_k.EcranAccueil;
-import sae301_Groupe_k.Historique;
-import sae301_Groupe_k.Rarete;
+import view.Carte;
+import classesPrincipales.EcranAccueil;
+import classesPrincipales.Historique;
+import classesPrincipales.Rarete;
 import javafx.application.Platform;
+import logic.Serveur;
 
 public class Combat {
 	private Scene combat;
@@ -181,6 +182,7 @@ public class Combat {
 					}
 
 	            	int cartePerdue = quelleCartePerdu(false,true);
+					System.out.println("client1111111");
 					clientPrincipal.getServeur().envoyerResultatCombattreCarte(idClientDemandeur,idClientAccepteur,demandeurAGagnee,""+cartePerdue);
 
 	            	//TODO envoi serveur combat stoppé perdu pour ce client 
@@ -211,7 +213,12 @@ public class Combat {
 	    		phaseDeChoixClient1();
 	    	}else
 	    	{
-	    		phaseDeChoixClient2();
+				phaseDeChoixClient2();
+				if(clientSecondaire.getEstBot())
+				{
+					quelJoueurAttaque = 2;
+					relancerAttaque();
+				}
 	    	}
 	}
 	

@@ -25,11 +25,12 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import logic.Client;
 import logic.RequetesBaseDeDonnees;
-import sae301_Groupe_k.Carte;
-import sae301_Groupe_k.EcranAccueil;
-import sae301_Groupe_k.Historique;
-import sae301_Groupe_k.Rarete;
+import view.Carte;
+import classesPrincipales.EcranAccueil;
+import classesPrincipales.Historique;
+import classesPrincipales.Rarete;
 import javafx.application.Platform;
+import logic.Serveur;
 
 public class ResultatCombat {
 	private Scene combat;

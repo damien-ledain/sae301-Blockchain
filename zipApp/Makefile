@@ -21,7 +21,7 @@ JAVAC = javac
 JAVA = java
 
 # Classe principale
-MAIN_CLASS = sae301_Groupe_k.App
+MAIN_CLASS = classesPrincipales.App
 
 # ================================================================ #
 # Compilation

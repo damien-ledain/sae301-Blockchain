@@ -1,4 +1,4 @@
-package sae301_Groupe_k;
+package classesPrincipales;
 
 public enum Rarete {
 	

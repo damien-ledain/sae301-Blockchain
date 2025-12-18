@@ -1,10 +1,10 @@
-package sae301_Groupe_k;
+package classesPrincipales;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import Echanges.ProposerEchange;
+import echange.ProposerEchange;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -35,6 +35,7 @@ import view.ViewCarte;
 import javafx.animation.PauseTransition;
 import javafx.util.Duration;
 import logic.RequetesBaseDeDonnees;
+import view.Carte;
 
 public class Collection {
 	private Scene collection;
@@ -242,7 +243,7 @@ public class Collection {
 				        		 ViewCarte viewCarte = new ViewCarte(scene, EcranAccueil.copieCarte(c,cp));
 				 	        	pm.setScene(viewCarte.getSceneViewCarte());
 				        });
-				        if (c.getId() > 48) {
+				        if (c.getId() > 50) {
 				            creerPopUpCarteHorsCollection(carte, c,cp,grille,i);
 				        }
 				        

@@ -1,8 +1,8 @@
-package sae301_Groupe_k;
+package classesPrincipales;
 
 import java.util.ArrayList;
 
-import Echanges.ProposerEchange;
+import echange.ProposerEchange;
 import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -19,6 +19,8 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import logic.Client;
 import view.BottomNavBarre;
+import logic.Serveur;
+import view.Carte;
 
 public class JoueurChangeSaMain {
 	private Scene joueurChangement;

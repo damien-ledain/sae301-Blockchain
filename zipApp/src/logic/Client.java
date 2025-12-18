@@ -2,10 +2,11 @@ package logic;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import Echanges.ConsulterEchange;
-import Echanges.MessageEchange;
-import Echanges.ProposerEchange;
-import Echanges.ResultatEchange;
+import echange.ConsulterEchange;
+import echange.MessageEchange;
+import echange.ProposerEchange;
+import echange.ResultatEchange;
+import echange.MenuEchange;
 import combat.Combat;
 import combat.MenuCombat;
 import combat.ResultatCombat;
@@ -13,16 +14,14 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
-import sae301_Groupe_k.Carte;
-import sae301_Groupe_k.Rarete;
+import view.Carte;
+import classesPrincipales.Rarete;
 import view.BottomNavBarre;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import java.io.File;
-import sae301_Groupe_k.Serveur;
-import sae301_Groupe_k.RetourServeur;
+import logic.RetourServeur;
 import javafx.application.Platform;
-import Echanges.MenuEchange;
 
 public class Client {
 	
@@ -55,6 +54,11 @@ public class Client {
     
     private Combat combat;
     private boolean enCombat = false;
+
+	private boolean isInMenuCombat;
+	private boolean isInMenuEchange;
+
+
 
 	MediaPlayer mediaPlayer;
 	private boolean musiqueActive = true;   
@@ -708,6 +712,15 @@ public class Client {
     public void setCombat(Combat Combat) {
         this.combat = Combat;
     }
+
+	public void setInMenuCombat(boolean isInMenuCombat) {
+		this.isInMenuCombat = isInMenuCombat;
+	}
+
+	public void setInMenuEchange(boolean isInMenuEchange) {
+		this.isInMenuEchange = isInMenuEchange;
+	}
+
 	public void changerMusique(String cheminFichier) {
 		// Arrêter l'ancienne musique
 		if (mediaPlayer != null) {

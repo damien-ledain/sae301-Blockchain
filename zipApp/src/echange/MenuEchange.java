@@ -1,4 +1,4 @@
-package Echanges;
+package echange;
 
 
 import javafx.beans.property.IntegerProperty;
@@ -25,8 +25,8 @@ import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import logic.Client;
 import logic.RequetesBaseDeDonnees;
-import sae301_Groupe_k.EcranAccueil;
-import sae301_Groupe_k.Historique;
+import classesPrincipales.EcranAccueil;
+import classesPrincipales.Historique;
 import view.BottomNavBarre;
 import java.util.ArrayList;
 import combat.MenuCombat;
@@ -35,6 +35,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.application.Platform;
 import javafx.scene.Node;
+import logic.Serveur;
 
 
 public class MenuEchange {

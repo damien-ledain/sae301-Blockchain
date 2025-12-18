@@ -1,4 +1,4 @@
-package sae301_Groupe_k;
+package classesPrincipales;
 
 
 import javafx.geometry.Insets;
@@ -30,6 +30,8 @@ import logic.Client;
 import logic.RequetesBaseDeDonnees;
 import view.BottomNavBarre;
 import view.ViewCarte;
+import logic.Serveur;
+import view.Carte;
 
 import java.io.File;
 import java.util.Random;

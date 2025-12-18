@@ -1,4 +1,4 @@
-package sae301_Groupe_k;
+package classesPrincipales;
 
 
 import java.util.ArrayList;
@@ -31,6 +31,8 @@ import logic.RequetesBaseDeDonnees;
 import view.BottomNavBarre;
 import view.ViewCarte;
 import java.util.Random;
+import logic.Serveur;
+import view.Carte;
 
 public class EcranAccueil {
 	private Scene ecranAccueil;

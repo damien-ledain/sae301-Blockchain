@@ -11,8 +11,8 @@ import block.BlockSuppressionCarte;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.image.Image;
-import sae301_Groupe_k.Carte;
-import sae301_Groupe_k.Rarete;
+import view.Carte;
+import classesPrincipales.Rarete;
 
 public class RequetesBaseDeDonnees {
 	

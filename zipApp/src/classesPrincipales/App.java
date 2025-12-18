@@ -1,4 +1,4 @@
-package sae301_Groupe_k;
+package classesPrincipales;
 
 import java.util.ArrayList;
 
@@ -16,7 +16,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.Line;
 import javafx.stage.Stage;
 import logic.Client;
-import sae301_Groupe_k.Serveur;
+import logic.Serveur;
+import logic.RetourServeur;
 
 public class App extends Application {
     private Client clientPrincipal;

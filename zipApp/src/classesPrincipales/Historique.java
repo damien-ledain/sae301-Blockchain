@@ -1,4 +1,4 @@
-	package sae301_Groupe_k;
+	package classesPrincipales;
 	
 	import java.util.ArrayList;
 	
@@ -31,6 +31,7 @@
 	import logic.Client;
 	import logic.RequetesBaseDeDonnees;
 	import view.BottomNavBarre;
+	import logic.Serveur;
 	
 	public class Historique {
 		private Scene historique;

@@ -1,4 +1,4 @@
-package Echanges;
+package echange;
 
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -25,11 +25,12 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import logic.Client;
 import logic.RequetesBaseDeDonnees;
-import sae301_Groupe_k.Carte;
-import sae301_Groupe_k.EcranAccueil;
-import sae301_Groupe_k.Historique;
-import sae301_Groupe_k.Rarete;
+import view.Carte;
+import classesPrincipales.EcranAccueil;
+import classesPrincipales.Historique;
+import classesPrincipales.Rarete;
 import javafx.application.Platform;
+import logic.Serveur;
 
 public class ResultatEchange {
 	private Scene echange;
@@ -283,11 +284,11 @@ public class ResultatEchange {
 	    zoneDeTexte.setEffect(Historique.creerOmbre()); 
 	    zoneDeTexte.setStyle(styleEchangeRes + "-fx-background-color: "+rouge+";");
 	    
-	    zoneDeTexte.minHeightProperty().bind(echange.heightProperty().multiply(400).divide(900));
-	    zoneDeTexte.maxHeightProperty().bind(echange.heightProperty().multiply(400).divide(900));
+	    zoneDeTexte.minHeightProperty().bind(echange.heightProperty().multiply(500).divide(900));
+	    zoneDeTexte.maxHeightProperty().bind(echange.heightProperty().multiply(500).divide(900));
 	    
-	    zoneDeTexte.minWidthProperty().bind(echange.heightProperty().multiply(500).divide(900));
-	    zoneDeTexte.maxWidthProperty().bind(echange.heightProperty().multiply(500).divide(900));
+	    zoneDeTexte.minWidthProperty().bind(echange.widthProperty().multiply(400).divide(900));
+	    zoneDeTexte.maxWidthProperty().bind(echange.widthProperty().multiply(400).divide(900));
 	    
 	    
 	    Label explication;
@@ -322,11 +323,11 @@ public class ResultatEchange {
 	    zonePourCarte.setEffect(Historique.creerOmbre()); 
 	    zonePourCarte.setStyle(styleEchangeRes+ "-fx-background-color: "+rouge+";");
 	    
-	    zonePourCarte.minHeightProperty().bind(echange.heightProperty().multiply(400).divide(900));
-	    zonePourCarte.maxHeightProperty().bind(echange.heightProperty().multiply(400).divide(900));
+	    zonePourCarte.minHeightProperty().bind(echange.heightProperty().multiply(500).divide(900));
+	    zonePourCarte.maxHeightProperty().bind(echange.heightProperty().multiply(500).divide(900));
 	    
-	    zonePourCarte.minWidthProperty().bind(echange.heightProperty().multiply(500).divide(900));
-	    zonePourCarte.maxWidthProperty().bind(echange.heightProperty().multiply(500).divide(900));
+	    zonePourCarte.minWidthProperty().bind(echange.widthProperty().multiply(300).divide(900));
+	    zonePourCarte.maxWidthProperty().bind(echange.widthProperty().multiply(300).divide(900));
 	    
 	    
 	    
