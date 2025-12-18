@@ -1,6 +1,7 @@
 #ifndef GESTION_BOT_H
 #define GESTION_BOT_H
 
+#include <stdlib.h>
 #include "../include/Serveur.h"
 #include "../include/BDD.h"
 #include "../include/Blockchain.h"

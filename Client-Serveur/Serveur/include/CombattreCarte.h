@@ -1,6 +1,7 @@
 #ifndef COMBATTRE_CARTE_H
 #define COMBATTRE_CARTE_H
 
+#include <stdlib.h>
 #include "../include/Serveur.h"
 #include "../include/BDD.h"
 #include "../include/Blockchain.h"

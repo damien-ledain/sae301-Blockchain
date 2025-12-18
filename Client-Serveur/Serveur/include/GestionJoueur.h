@@ -1,6 +1,7 @@
 #ifndef GESTION_JOUEUR_H
 #define GESTION_JOUEUR_H
 
+#include <stdlib.h>
 #include "../include/Serveur.h"
 #include "../include/BDD.h"
 #include "../include/Thread.h"

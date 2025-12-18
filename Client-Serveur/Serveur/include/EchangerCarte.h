@@ -1,6 +1,7 @@
 #ifndef ECHANGER_CARTE_H
 #define ECHANGER_CARTE_H
 
+#include <stdlib.h>
 #include "../include/Serveur.h"
 #include "../include/BDD.h"
 #include "../include/Blockchain.h"

@@ -1,6 +1,7 @@
 #ifndef RECUPERATION_DONNEES_H
 #define RECUPERATION_DONNEES_H
 
+#include <stdlib.h>
 #include "../include/Serveur.h"
 #include "../include/BDD.h"
 #include "../include/Blockchain.h"

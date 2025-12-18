@@ -1,6 +1,7 @@
 #ifndef ACTIONS_CARTE_H
 #define ACTIONS_CARTE_H
 
+#include <stdlib.h>
 #include "../include/Serveur.h"
 #include "../include/BDD.h"
 #include "../include/Blockchain.h"
