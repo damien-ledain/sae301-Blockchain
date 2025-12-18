@@ -142,9 +142,22 @@ void remove_client(int id) {
             nbClients--;
         }
     }
+    libereLeBotOccupeAvecCeClient(id);
 
     previentPourTousLesClientsUneDeconnexionClientDistant(id);
     pthread_mutex_unlock(&lock);
+}
+
+void libereLeBotOccupeAvecCeClient(int idClient){
+    for (int i = 0; i < nbBots; i++) {
+        if(bots[i].isOccupied == 1){ // Est occupé
+            if(bots[i].idOccupiedWithClient == idClient){ // Avec ce client
+                bots[i].isOccupied = 0;
+                bots[i].idOccupiedWithClient = 0;
+                previentPourTousLesClientsUneConnexionClientDistant(bots[i].idBot);
+            }
+        }
+    }
 }
 
 void previentPourTousLesClientsUneConnexionClientDistant(int id){

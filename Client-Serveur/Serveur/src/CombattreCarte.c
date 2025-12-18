@@ -11,6 +11,7 @@ int envoyerDemandeCombattreCarte(int idClient, int client_socket){
     // Vérification si combat avec un bot
     if(getIdFreeBotByIdBot(atoi(idClient2)) != -1){
         bots[getIdFreeBotByIdBot(atoi(idClient2))].isOccupied = 1;
+        bots[getIdFreeBotByIdBot(atoi(idClient2))].idOccupiedWithClient = atoi(idClient1);
         previentPourTousLesClientsUneDeconnexionClientDistant(atoi(idClient2));
         return 1;
     }
@@ -189,7 +190,9 @@ int resultatCombattreCarte(int client_socket){
     printf("Bloc combattreCarte créé dans Blockchain\n");
     
     // Vérification si combat avec un bot
+    printf("Détection avant ordi avec id : %s\n", idClientAccepteur);
     if(atoi(idClientAccepteur) < 20){
+        printf("Détection combat ordi\n");
         if(idClientGagnant == atoi(idClientAccepteur)){ // L'ordi a gagné
             ajouterMainBot(idClientAccepteur, idCartePassee);
         } else{
@@ -202,7 +205,9 @@ int resultatCombattreCarte(int client_socket){
         }
         
         bots[getIdFreeBotByIdBot(atoi(idClientAccepteur))].isOccupied = 0;
+        bots[getIdFreeBotByIdBot(atoi(idClientAccepteur))].idOccupiedWithClient = 0;
         previentPourTousLesClientsUneConnexionClientDistant(atoi(idClientAccepteur));
+        printf("A bien prévenu\n");
         pthread_mutex_unlock(&lock);
         return 1;
     }

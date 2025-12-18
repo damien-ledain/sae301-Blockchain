@@ -93,9 +93,9 @@ int reponseEchangerCarte(int idClient, int client_socket){
 
     // Affichage sur serveur
     if(strcmp(reponseEchange, "false") == 0){
-        printf("Le client %s refuse l'échange\n", idClient2);
+        printf("Le client %s refuse l'échange\n", idClient1);
     } else{
-        printf("Le client %s accepte l'échange\n", idClient2);
+        printf("Le client %s accepte l'échange\n", idClient1);
     }
 
     // Verification si le client est connecté 
@@ -103,9 +103,9 @@ int reponseEchangerCarte(int idClient, int client_socket){
         printf("Le client %s distant n'est plus connecté\n", idClient2);
     } else{
         // Envoyé le résultat à client 2
-        char clientDeconnecte[256];
-        snprintf(clientDeconnecte, sizeof(clientDeconnecte), "RESULTAT ECHANGER_CARTE\n%s\n%s\nfalse\n", reponseEchange, isSurCarteInexistante);
-        send(client_socket, clientDeconnecte, strlen(clientDeconnecte), 0);
+        char resultatEchange[256];
+        snprintf(resultatEchange, sizeof(resultatEchange), "RESULTAT ECHANGER_CARTE\n%s\n%s\nfalse\n", reponseEchange, isSurCarteInexistante);
+        send(clients[getIdActiveClientByIdJoueur(atoi(idClient2))].socketClient, resultatEchange, strlen(resultatEchange), 0);
     }
 
     // Création de l'action dans la BDD et Blockchain annulée

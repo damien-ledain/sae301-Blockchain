@@ -24,6 +24,7 @@ typedef struct {
 typedef struct {
     int idBot;
     int isOccupied;
+    int idOccupiedWithClient;
 } Bot;
 
 extern Client clients[MAX_CLIENTS];
@@ -46,6 +47,7 @@ int get_socket_by_id(int id);
 int getIdActiveClientByIdJoueur(int idJoueur);
 int get_free_id();
 void remove_client(int id);
+void libereLeBotOccupeAvecCeClient(int idClient);
 void previentPourTousLesClientsUneConnexionClientDistant(int id);
 void previentPourTousLesClientsUneDeconnexionClientDistant(int id);
 void verificationBlockchainVide();

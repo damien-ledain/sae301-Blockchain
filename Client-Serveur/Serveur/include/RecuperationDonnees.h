@@ -1,11 +1,6 @@
 #ifndef RECUPERATION_DONNEES_H
 #define RECUPERATION_DONNEES_H
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/socket.h>
-#include <libpq-fe.h>
 #include "../include/Serveur.h"
 #include "../include/BDD.h"
 #include "../include/Blockchain.h"

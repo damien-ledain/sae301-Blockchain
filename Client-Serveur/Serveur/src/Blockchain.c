@@ -1,10 +1,9 @@
 // Blockchain.c
 #include "../include/Blockchain.h"
-#include "../include/Serveur.h"
-#include "../include/Thread.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <pthread.h>
 #include <openssl/sha.h>
 #include <time.h>
 

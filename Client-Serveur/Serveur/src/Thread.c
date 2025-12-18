@@ -457,30 +457,11 @@ int handleGetCommands(char *line, int client_socket) {
 // Handler pour les messages par défaut (messages texte classiques)
 // -------------------------
 void handleDefaultMessage(char *line, int myId, int client_socket) {
-    printf("Message reçu de %d: %s\n", myId, line);
+    printf("Message reçu de %d : %s\n", myId, line);
 
-    int destId;
-    char *token = strtok(line, " ");
-    if (token != NULL && sscanf(token, "%d", &destId) == 1) {
-        char *msgStart = line + strlen(token) + 1;
-        if (strlen(msgStart) > 0) {
-            int destSocket = get_socket_by_id(destId);
-            if (destSocket != -1) {
-                char finalMsg[1100];
-                snprintf(finalMsg, sizeof(finalMsg), "De %d: %s\n", myId, msgStart);
-                send(destSocket, finalMsg, strlen(finalMsg), 0);
-            } else {
-                char err[] = "Destinataire introuvable.\n";
-                send(client_socket, err, strlen(err), 0);
-            }
-        } else {
-            char err[] = "Message vide.\n";
-            send(client_socket, err, strlen(err), 0);
-        }
-    } else {
-        char err[] = "Format invalide. Utilise: id message\n";
-        send(client_socket, err, strlen(err), 0);
-    }
+    char message[1024];
+    snprintf(message, sizeof(message), "Commande inconnue : %s\n", line);
+    send(client_socket, message, strlen(message), 0);
 }
 
 

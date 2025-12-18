@@ -42,7 +42,7 @@ int connexionBot(int idBot){
     snprintf(requete, sizeof(requete), "SELECT id_joueur FROM Joueur WHERE id_joueur = %d AND est_bot = 't';", idBot);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
 
-    if(PQntuples(result) != 1){ // Si un bot est trouvé dans la BDD
+    if(PQntuples(result) != 1){ // Si un bot n'est pas trouvé dans la BDD
         printf("Aucun compte bot trouvé dans la BDD avec ces identifiants\n");
         return -1;
     }

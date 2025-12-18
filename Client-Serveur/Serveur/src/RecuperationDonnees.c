@@ -34,6 +34,7 @@ int getClient(int client_socket){
     
     if(PQntuples(result) != 1){ // Si aucun joueur trouvé
         PQclear(result);
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     
