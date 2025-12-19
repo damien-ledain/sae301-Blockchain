@@ -737,7 +737,11 @@ public class MenuCombat {
 				vbox.getChildren().clear();
 			}
 		}
+
+		//centre.setDisable(false);
+		//clientPrincipal.getCurrentNavBarre().getBottomNavBarre().setDisable(false);
 		
+		System.out.println("testtttt");
 		
 		Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Le joueur a refusé.");
@@ -768,6 +772,7 @@ public class MenuCombat {
            		container.setDisable(false);
            		contener.getBottom().setDisable(false);
            		notificationsEnCours();
+				choisirUnJoueurACombattre();
             }
         });
 

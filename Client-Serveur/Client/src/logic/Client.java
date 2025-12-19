@@ -373,7 +373,7 @@ public class Client {
     
     public void enAttenteCombatJoueurQuiSeDeconnecte(int idClientDeconnecte){
 		supprimerDansListeCombat(idClientDeconnecte);
-		if(isInMenuCombat)
+		if(isInMenuCombat && !enAttenteCombat)
 		{
 			if(menuCombat!=null)
 			{
