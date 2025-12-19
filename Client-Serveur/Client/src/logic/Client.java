@@ -703,7 +703,7 @@ public class Client {
 					currentNavBarre.mettreAJourNotification();
 				}
 			});
-			if(isInMenuCombat)
+			if(isInMenuCombat && !enAttenteCombat)
 			{
 				if(menuCombat != null)
 				{
