@@ -40,6 +40,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.text.FontWeight;
 import javafx.scene.Node;
 import logic.Serveur;
+import javafx.scene.Parent;
+import javafx.scene.layout.Pane;
 
 
 public class MenuCombat {
@@ -53,7 +55,7 @@ public class MenuCombat {
 	private VBox vboxBoutonsCombattre;
 	private HBox hboxChoisirJoueur;
 	
-	HBox revenirFleche;
+	HBox revenirFleche = new HBox();
 	VBox container = new VBox(10);
 	
 	private int idClientProposition;
@@ -305,7 +307,7 @@ public class MenuCombat {
 		EcranAccueil.addHoverScale(flecheView, 1.15, 200);
 
 
-		revenirFleche = new HBox();
+		revenirFleche.getChildren().clear();
 		revenirFleche.getChildren().add(flecheView);
 		
 		revenirFleche.setOnMouseClicked(event -> {
@@ -394,15 +396,36 @@ public class MenuCombat {
 						clientPrincipal.getServeur().envoyerDemandeCombattreCarte(""+idClientProposition);
 						
 						Button annuler = proposerCombatJoueurAttente(client.getNomUtilisateur());
-						annuler.setOnAction(event ->{
+						annuler.setOnAction(event -> {
 							clientPrincipal.setEnAttenteCombat(false);
+
+							// 1. Enlever la flèche de son ancien parent
+							Parent parent = revenirFleche.getParent();
+							if (parent instanceof Pane pane) {
+								pane.getChildren().remove(revenirFleche);
+							}
+
+							// 2. Refaire la vue des joueurs
+							choisirUnJoueurACombattre();
+
+							// 3. Ajouter la flèche au début du HBox principal
+							if (!hboxChoisirJoueur.getChildren().contains(revenirFleche)) {
+								hboxChoisirJoueur.getChildren().add(0, revenirFleche); // ajout au début
+							}
 							revenirFleche.setVisible(true);
+
+							// 4. Remettre le centre du BorderPane
+							contener.setCenter(hboxChoisirJoueur);
+
+							// 5. Réactiver les éléments
 							container.setDisable(false);
 							contener.getBottom().setDisable(false);
+
+							// 6. Mettre à jour les notifications
 							notificationsEnCours();
-							clientPrincipal.getServeur().envoyerAnnulerDemandeCombattreCarte(""+idClientProposition);
+
+							clientPrincipal.getServeur().envoyerAnnulerDemandeCombattreCarte("" + idClientProposition);
 							idClientProposition = -1;
-							choisirUnJoueurACombattre();
 						});
 					}
 
@@ -470,6 +493,11 @@ public class MenuCombat {
 		scrollPane.minWidthProperty().bind(menuCombat.widthProperty().multiply(400).divide(900));
 		scrollPane.maxWidthProperty().bind(menuCombat.widthProperty().multiply(400).divide(900));
 
+
+		Parent parent = revenirFleche.getParent();
+		if (parent instanceof Pane pane) {
+			pane.getChildren().remove(revenirFleche);
+		}
 		flecheScrollPaneEtInfoCourantes.getChildren().addAll(revenirFleche,scrollPane,actionsEnCours);
 	
 		
@@ -637,7 +665,7 @@ public class MenuCombat {
 		HBox centre = (HBox) contener.getCenter();
 		centre.getChildren().set(2, zoneDeTexte);
 
-		centre.getChildren().get(0).setVisible(false);
+		revenirFleche.setVisible(false);
 		
 		
 		return annulerProposerCombat;
@@ -767,11 +795,12 @@ public class MenuCombat {
         }
         alert.showAndWait().ifPresent(reponse -> {
             if (reponse == boutonCompris) {
-            		revenirFleche.setVisible(true);
+
+            	revenirFleche.setVisible(true);
            		container.setDisable(false);
            		contener.getBottom().setDisable(false);
            		notificationsEnCours();
-				choisirUnJoueurACombattre();
+				//choisirUnJoueurACombattre();
             }
         });
 
