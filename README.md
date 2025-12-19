@@ -44,19 +44,20 @@ build/
 
 ### Prérequis
 
-Avant de lancer le serveur, assurez-vous d’avoir installé la dépendance nécessaire à la compilation :
+Avant de lancer le serveur, assurez-vous d’avoir installé les dépendances nécessaires à la compilation :
 
 ```bash
-sudo apt install libpq-dev
+sudo apt install libpq-dev libssl-dev
 ```
 
-Vous pouvez vérifier que l’installation est correcte avec la commande suivante :
+Vous pouvez vérifier que les installations sont correctes avec les commandes suivantes :
 
 ```bash
 ls /usr/include/postgresql/libpq-fe.h
+ls /usr/include/openssl/sha.h
 ```
 
-Si l'élément est manquant, réinstallez la dépendance ci-dessus.
+Si l’un des fichiers est absent, la dépendance correspondante n’est pas installée correctement.
 
 ---
 
