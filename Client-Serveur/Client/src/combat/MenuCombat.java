@@ -599,6 +599,8 @@ public class MenuCombat {
 		zoneDeTexte.maxHeightProperty().bind(menuCombat.heightProperty().multiply(300).divide(900));
 		zoneDeTexte.setEffect(Historique.creerOmbre()); 
 		zoneDeTexte.setStyle(BUTTON_STYLE + "-fx-border-width: 2");
+
+		revenirFleche.setVisible(false);
 		
 		Label enAttente = new Label("En Attente de : "+nomJoueur);
 		enAttente.styleProperty().bind(

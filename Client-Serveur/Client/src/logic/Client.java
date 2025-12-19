@@ -661,7 +661,7 @@ public class Client {
 		Platform.runLater(() -> {
 			propositionCombat.add(c);
 			currentNavBarre.mettreAJourNotification();
-			if(isInMenuCombat)
+			if(isInMenuCombat && !enAttenteCombat)
 			{
 				if(menuCombat != null)
 				{
