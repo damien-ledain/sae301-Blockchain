@@ -601,7 +601,6 @@ public class MenuCombat {
 		zoneDeTexte.setEffect(Historique.creerOmbre()); 
 		zoneDeTexte.setStyle(BUTTON_STYLE + "-fx-border-width: 2");
 
-		revenirFleche.setVisible(false);
 		
 		Label enAttente = new Label("En Attente de : "+nomJoueur);
 		enAttente.styleProperty().bind(
@@ -637,6 +636,8 @@ public class MenuCombat {
 		
 		HBox centre = (HBox) contener.getCenter();
 		centre.getChildren().set(2, zoneDeTexte);
+
+		centre.getChildren().get(0).setDisable(true);
 		
 		
 		return annulerProposerCombat;
