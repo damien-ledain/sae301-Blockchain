@@ -637,7 +637,7 @@ public class MenuCombat {
 		HBox centre = (HBox) contener.getCenter();
 		centre.getChildren().set(2, zoneDeTexte);
 
-		centre.getChildren().get(0).setDisable(true);
+		centre.getChildren().get(0).setVisible(false);
 		
 		
 		return annulerProposerCombat;
