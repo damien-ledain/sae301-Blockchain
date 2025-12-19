@@ -402,6 +402,7 @@ public class MenuCombat {
 							notificationsEnCours();
 							clientPrincipal.getServeur().envoyerAnnulerDemandeCombattreCarte(""+idClientProposition);
 							idClientProposition = -1;
+							choisirUnJoueurACombattre();
 						});
 					}
 
