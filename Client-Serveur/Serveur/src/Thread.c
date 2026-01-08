@@ -20,10 +20,19 @@
 #include "../include/TransfertImage.h"
 #include "../include/GestionBot.h"
 
-// Déclaration fonctions
+// Function Declarations
 void affichageDesThreads();
 
-// Fonction générique de création de threads
+/*
+ * Function: creerThread
+ * ---------------------
+ * Generic wrapper to create and detach a POSIX thread.
+ *
+ * fonction: Pointer to the function to be executed by the thread.
+ * arg: Pointer to the argument to pass to the function.
+ *
+ * returns: The thread ID (pthread_t) of the created thread.
+ */
 pthread_t creerThread(void* (*fonction)(void*), void* arg) {
     pthread_t tid;
     pthread_create(&tid, NULL, fonction, arg);
@@ -31,24 +40,44 @@ pthread_t creerThread(void* (*fonction)(void*), void* arg) {
     return tid;
 }
 
-// Lit une ligne depuis le socket, jusqu'à '\n', supprime '\r' si présent
+/*
+ * Function: read_line
+ * -------------------
+ * Reads characters from a socket one by one until a newline ('\n') is found
+ * or the buffer is full. Removes carriage returns ('\r') if present.
+ *
+ * sock: The socket file descriptor.
+ * buf: The buffer to store the read string.
+ * maxlen: The maximum size of the buffer.
+ *
+ * returns: 1 on success, 0 on error or disconnection.
+ */
 int read_line(int sock, char* buf, int maxlen) {
     int i = 0;
     char c;
     while (i < maxlen - 1) {
         int r = read(sock, &c, 1);
-        if (r <= 0) return 0; // déconnexion ou erreur
+        if (r <= 0) return 0; // Disconnection or error
         if (c == '\n') break;
         buf[i++] = c;
     }
     buf[i] = 0;
     int len = strlen(buf);
     if (len > 0 && buf[len-1] == '\r') buf[len-1] = 0;
-    return 1; // succès
+    return 1; // Success
 }
 
-// ========== THREAD CLIENT ==========
+// ========== CLIENT THREAD ==========
 
+/*
+ * Function: handle_client
+ * -----------------------
+ * Main execution loop for a connected client.
+ * Assigns an internal ID, receives commands, dispatches them to specific handlers,
+ * and manages disconnection.
+ *
+ * arg: Pointer to the client socket (int).
+ */
 void* handle_client(void* arg) {
     int client_socket = *(int*)arg;
     free(arg);
@@ -63,7 +92,7 @@ void* handle_client(void* arg) {
     nbClients++;
     pthread_mutex_unlock(&lock);
 
-    // Affiche l'ID du client
+    // Send the assigned ID to the client
     char msg[64];
     snprintf(msg, sizeof(msg), "Ton ID est %d\n", myId);
     send(client_socket, msg, strlen(msg), 0);
@@ -76,14 +105,14 @@ void* handle_client(void* arg) {
             break;
         }
 
-        // Quitter si demandé
+        // Quit if requested
         if (strcmp(line, "quit") == 0) {
             printf("Client %d a demandé à quitter.\n", myId);
             remove_client(myId);
             break;
         }
 
-        // Dispatcher vers les handlers spécialisés
+        // Dispatch to specialized handlers
         if (handleGeneralCommands(line, myId, client_socket)) continue;
         if (handleImageCommands(line, client_socket)) continue;
         if (handleCarteActionsCommands(line, myId, client_socket)) continue;
@@ -93,7 +122,7 @@ void* handle_client(void* arg) {
         if (handleJoueurCommands(line, &myId, client_socket)) continue;
         if (handleGetCommands(line, client_socket)) continue;
         
-        // Messages texte classiques (si aucune commande n'a matché)
+        // Handle classic text messages (if no command matched)
         handleDefaultMessage(line, myId, client_socket);
     }
 
@@ -102,7 +131,7 @@ void* handle_client(void* arg) {
 }
 
 // -------------------------
-// Handler pour les commandes générales
+// Handler for General Commands
 // -------------------------
 int handleGeneralCommands(char *line, int myId, int client_socket) {
     if (strcmp(line, "GET ID") == 0) {
@@ -115,14 +144,14 @@ int handleGeneralCommands(char *line, int myId, int client_socket) {
 }
 
 // -------------------------
-// Handler pour les commandes d'images
+// Handler for Image Commands
 // -------------------------
 int handleImageCommands(char *line, int client_socket) {
     if (strcmp(line, "IMAGE") == 0) {
         //printf("Commande IMAGE détectée\n");
         if (traiter_Image(client_socket) < 0) {
             //printf("Erreur lors de la réception de l'image\n");
-            return -1; // Déclenche la sortie du while
+            return -1; // Triggers exit from the while loop
         }
         return 1;
     }
@@ -167,7 +196,7 @@ int handleImageCommands(char *line, int client_socket) {
 }
 
 // -------------------------
-// Handler pour les actions sur les cartes (créer, débloquer, supprimer)
+// Handler for Card Actions (Create, Unlock, Delete)
 // -------------------------
 int handleCarteActionsCommands(char *line, int myId, int client_socket) {
     if (strcmp(line, "CREER_CARTE") == 0) {
@@ -205,7 +234,7 @@ int handleCarteActionsCommands(char *line, int myId, int client_socket) {
 }
 
 // -------------------------
-// Handler pour les commandes d'échange de cartes
+// Handler for Card Trading Commands
 // -------------------------
 int handleEchangerCarteCommands(char *line, int myId, int client_socket) {
     if (strcmp(line, "DEMANDE ECHANGER_CARTE") == 0) {
@@ -233,7 +262,7 @@ int handleEchangerCarteCommands(char *line, int myId, int client_socket) {
 }
 
 // -------------------------
-// Handler pour les commandes de combat de cartes
+// Handler for Card Combat Commands
 // -------------------------
 int handleCombattreCarteCommands(char *line, int myId, int client_socket) {
     if (strcmp(line, "DEMANDE COMBATTRE_CARTE") == 0) {
@@ -271,7 +300,7 @@ int handleCombattreCarteCommands(char *line, int myId, int client_socket) {
 }
 
 // -------------------------
-// Handler pour les commandes de gestion de la main du joueur
+// Handler for Player Hand Management
 // -------------------------
 int handleMainJoueurCommands(char *line, int myId, int client_socket) {
     if (strcmp(line, "AJOUTER_MAIN") == 0) {
@@ -299,7 +328,7 @@ int handleMainJoueurCommands(char *line, int myId, int client_socket) {
 }
 
 // -------------------------
-// Handler pour les commandes de gestion du joueur
+// Handler for Player Account/Profile Management
 // -------------------------
 int handleJoueurCommands(char *line, int *myId, int client_socket) {
     if (strcmp(line, "INSCRIPTION_CLIENT") == 0) {
@@ -376,7 +405,7 @@ int handleJoueurCommands(char *line, int *myId, int client_socket) {
 }
 
 // -------------------------
-// Handler pour les commandes GET (récupération de données)
+// Handler for GET Commands (Data Retrieval)
 // -------------------------
 int handleGetCommands(char *line, int client_socket) {
     if (strcmp(line, "GET_FREE_ID_CARTE") == 0) {
@@ -454,7 +483,7 @@ int handleGetCommands(char *line, int client_socket) {
 }
 
 // -------------------------
-// Handler pour les messages par défaut (messages texte classiques)
+// Handler for Default Messages (No command match)
 // -------------------------
 void handleDefaultMessage(char *line, int myId, int client_socket) {
     printf("Message reçu de %d : %s\n", myId, line);
@@ -465,12 +494,18 @@ void handleDefaultMessage(char *line, int myId, int client_socket) {
 }
 
 
-// ========== THREAD COMMANDE SERVEUR ==========
+// ========== SERVER COMMAND LISTENER THREAD ==========
 
+/*
+ * Function: command_listener
+ * --------------------------
+ * Runs in a separate thread to handle server-side administrator input
+ * from the console (stdin).
+ */
 void* command_listener() {
     char cmd[64];
     while (fgets(cmd, sizeof(cmd), stdin)) {
-        cmd[strcspn(cmd, "\r\n")] = 0; // enlever \n
+        cmd[strcspn(cmd, "\r\n")] = 0; // remove \n
         
         if (strcmp(cmd, "ls") == 0) {
             affichageDesCommandesServeur();
@@ -489,7 +524,7 @@ void* command_listener() {
             char data[256];
             printf("Entrez les données du bloc : ");
             if (fgets(data, sizeof(data), stdin)) {
-                data[strcspn(data, "\r\n")] = 0; // retirer \n
+                data[strcspn(data, "\r\n")] = 0; // remove \n
                 Block* newBlock = creerBloc(bc, data);
                 insererBlocDansBlockchain(bc, newBlock);
             } else {
@@ -503,11 +538,11 @@ void* command_listener() {
             char info_bdd[256];
             printf("Entrez les infos de la BDD : ");
             if (fgets(info_bdd, sizeof(info_bdd), stdin)) {
-                info_bdd[strcspn(info_bdd, "\r\n")] = 0; // retirer \n
+                info_bdd[strcspn(info_bdd, "\r\n")] = 0; // remove \n
                 conn = connexionBDD(info_bdd);
                 libereBlockchain(bc);
                 bc = creerBlockchain();
-                if(checkConnection(conn) == 1){ // Si bien connecté à la BDD
+                if(checkConnection(conn) == 1){ // If successfully connected to DB
                     verificationBlockchainVide();
                     verificationBlockchain(bc);
                     verificationImagesOriginalesManquantes();
@@ -549,7 +584,7 @@ void* command_listener() {
             fgets(identifiant, sizeof(identifiant), stdin);
             printf("Mot de passe du bot : ");
             fgets(mdp, sizeof(mdp), stdin);
-            // retirer \n
+            // remove \n
             idBot[strcspn(idBot, "\r\n")] = 0; 
             nom[strcspn(nom, "\r\n")] = 0;
             identifiant[strcspn(identifiant, "\r\n")] = 0;
@@ -561,7 +596,7 @@ void* command_listener() {
             char id[256];
             printf("Id du bot : ");
             fgets(id, sizeof(id), stdin);
-            id[strcspn(id, "\r\n")] = 0; // retirer \n
+            id[strcspn(id, "\r\n")] = 0; // remove \n
 
             connexionBot(atoi(id));
 
@@ -594,7 +629,7 @@ void* command_listener() {
             fgets(rarete, sizeof(rarete), stdin);
             printf("Description de la carte : ");
             fgets(description, sizeof(description), stdin);
-            // retirer \n
+            // remove \n
             idBot[strcspn(idBot, "\r\n")] = 0;
             titreCarte[strcspn(titreCarte, "\r\n")] = 0;
             pv[strcspn(pv, "\r\n")] = 0;
@@ -613,7 +648,7 @@ void* command_listener() {
             fgets(idBot, sizeof(idBot), stdin);
             printf("Id de la carte (1-50) : ");
             fgets(idCarte, sizeof(idCarte), stdin);
-            // retirer \n
+            // remove \n
             idBot[strcspn(idBot, "\r\n")] = 0;
             idCarte[strcspn(idCarte, "\r\n")] = 0;
 
@@ -627,7 +662,7 @@ void* command_listener() {
             fgets(idBot, sizeof(idBot), stdin);
             printf("Id de la carte : ");
             fgets(idCarte, sizeof(idCarte), stdin);
-            // retirer \n
+            // remove \n
             idBot[strcspn(idBot, "\r\n")] = 0;
             idCarte[strcspn(idCarte, "\r\n")] = 0;
 
@@ -642,7 +677,7 @@ void* command_listener() {
             fgets(idBot, sizeof(idBot), stdin);
             printf("Id de la carte : ");
             fgets(idCarte, sizeof(idCarte), stdin);
-            // retirer \n
+            // remove \n
             idBot[strcspn(idBot, "\r\n")] = 0;
             idCarte[strcspn(idCarte, "\r\n")] = 0;
 
@@ -653,7 +688,7 @@ void* command_listener() {
             char id[256];
             printf("Id du bot : ");
             fgets(id, sizeof(id), stdin);
-            id[strcspn(id, "\r\n")] = 0; // retirer \n
+            id[strcspn(id, "\r\n")] = 0; // remove \n
 
             deconnexionBot(atoi(id));
 
@@ -669,7 +704,14 @@ void* command_listener() {
     return NULL;
 }
 
-// ========== Affichage des Threads ==========
+// ========== Thread Display ==========
+
+/*
+ * Function: affichageDesThreads
+ * -----------------------------
+ * Displays the list of currently active threads (Server, Main, Clients)
+ * and their thread IDs.
+ */
 void affichageDesThreads() {
     printf("\n===== THREADS ACTIFS =====\n");
     printf("Thread principal (main) : %lu\n", (unsigned long)pthread_self());

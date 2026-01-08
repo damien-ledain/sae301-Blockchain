@@ -13,9 +13,13 @@
 
 #include "../include/GestionBot.h"
 
-// Compilation : gcc Serveur.c Thread.c Blockchain.c BDD.c -o serveur -lcrypto -I/usr/include/postgresql -lpq -pthread
-// Makefile : make run DB_INFO="host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629"
-// host=linserv-info-01.campus.unice.fr dbname=ln406275 user=ln406275 password=ln406275
+/*
+ * Compilation command:
+ * gcc Serveur.c Thread.c Blockchain.c BDD.c -o serveur -lcrypto -I/usr/include/postgresql -lpq -pthread
+ *
+ * Makefile usage:
+ * make run DB_INFO="host=linserv-info-01.campus.unice.fr dbname=ld401629 user=ld401629 password=ld401629"
+ */
 
 Client clients[MAX_CLIENTS];
 int nbClients = 0;
@@ -28,11 +32,18 @@ pthread_t command_thread;
 PGconn *conn;
 char *info_bdd;
 
-// ========== GESTION CLIENTS ==========
+// ========== CLIENT MANAGEMENT ==========
 
+/*
+ * Function: stopServeur
+ * ---------------------
+ * Stops the server gracefully. It disconnects all active clients,
+ * cleans up the blockchain memory, closes the server socket, and exits.
+ */
 void stopServeur() {
-    // Fais quitter tous les clients et ferme le serveur
     pthread_mutex_lock(&lock);
+    
+    // Iterate through all clients to notify them and close their sockets
     for (int i = 0; i < nbClients; i++) {
         char msg[] = "Serveur fermé. Déconnexion...\n";
         send(clients[i].socketClient, msg, strlen(msg), 0);
@@ -48,6 +59,15 @@ void stopServeur() {
     exit(0);
 }
 
+/*
+ * Function: get_id_by_socket
+ * --------------------------
+ * Retrieves the client ID associated with a specific socket file descriptor.
+ *
+ * socketClient: The socket descriptor to search for.
+ *
+ * returns: The client ID if found, otherwise -1.
+ */
 int get_id_by_socket(int socketClient) {
     if (socketClient <= 0) return -1;
 
@@ -65,6 +85,15 @@ int get_id_by_socket(int socketClient) {
     return -1;
 }
 
+/*
+ * Function: get_socket_by_id
+ * --------------------------
+ * Retrieves the socket file descriptor associated with a specific client ID.
+ *
+ * id: The client ID to search for.
+ *
+ * returns: The socket descriptor if found, otherwise -1.
+ */
 int get_socket_by_id(int id) {
     pthread_mutex_lock(&lock);
     for (int i = 0; i < nbClients; i++) {
@@ -78,15 +107,31 @@ int get_socket_by_id(int id) {
     return -1;
 }
 
+/*
+ * Function: getIdActiveClientByIdJoueur
+ * -------------------------------------
+ * Finds the index in the 'clients' array for a given player ID.
+ *
+ * idJoueur: The player ID (database ID).
+ *
+ * returns: The index in the clients array if active, otherwise -1.
+ */
 int getIdActiveClientByIdJoueur(int idJoueur) {
     for (int i = 0; i < MAX_CLIENTS; i++) {
         if (clients[i].idClient == idJoueur) {
             return i;
         }
     }
-    return -1;  // pas trouvé
+    return -1; // Not found
 }
 
+/*
+ * Function: get_free_id
+ * ---------------------
+ * Finds the lowest available ID that is not currently assigned to a client.
+ *
+ * returns: A free ID (int), or -1 if no ID is available.
+ */
 int get_free_id() {
     for (int i = 1; i <= MAX_CLIENTS; i++) {
         int used = 0;
@@ -101,6 +146,17 @@ int get_free_id() {
     return -1;
 }
 
+/*
+ * Function: verificationConnexion
+ * -------------------------------
+ * Accepts a new incoming connection request. Checks if the server has reached
+ * maximum capacity before accepting. Launches a thread to handle the client.
+ *
+ * address: Structure containing the client's address information.
+ * addrlen: Size of the address structure.
+ *
+ * returns: 1 if connection was accepted and thread started, 0 otherwise.
+ */
 int verificationConnexion(struct sockaddr_in address, int addrlen) {
     int *new_socket = malloc(sizeof(int));
     if (!new_socket) {
@@ -132,7 +188,14 @@ int verificationConnexion(struct sockaddr_in address, int addrlen) {
     return 1;
 }
 
-
+/*
+ * Function: remove_client
+ * -----------------------
+ * Removes a client from the active list and shifts the array to fill the gap.
+ * Also handles bot liberation and notifies other clients.
+ *
+ * id: The ID of the client to remove.
+ */
 void remove_client(int id) {
     pthread_mutex_lock(&lock);
     for (int i = 0; i < nbClients; i++) {
@@ -141,12 +204,22 @@ void remove_client(int id) {
             nbClients--;
         }
     }
+    // Free any bot that might be currently interacting with this client
     libereLeBotOccupeAvecCeClient(id);
 
+    // Notify other clients that this client has disconnected
     previentPourTousLesClientsUneDeconnexionClientDistant(id);
     pthread_mutex_unlock(&lock);
 }
 
+/*
+ * Function: libereLeBotOccupeAvecCeClient
+ * ---------------------------------------
+ * Checks if any bot is currently occupied by the specified client ID
+ * and frees the bot if so.
+ *
+ * idClient: The ID of the client.
+ */
 void libereLeBotOccupeAvecCeClient(int idClient){
     for (int i = 0; i < nbBots; i++) {
         if(bots[i].isOccupied == 1){ // Est occupé
@@ -159,30 +232,51 @@ void libereLeBotOccupeAvecCeClient(int idClient){
     }
 }
 
+/*
+ * Function: previentPourTousLesClientsUneConnexionClientDistant
+ * -------------------------------------------------------------
+ * Broadcasts a message to all connected clients notifying them that a 
+ * remote client (or bot) has connected.
+ *
+ * id: The ID of the client/bot that connected.
+ */
 void previentPourTousLesClientsUneConnexionClientDistant(int id){
     char connexionClient[256];
     snprintf(connexionClient, sizeof(connexionClient), "CONNEXION_CLIENT_DISTANT\n");
     for (int i = 0; i < nbClients; i++) {
-        // Envoie à tous les clients notre connexion
-        // Si ce n'est pas nous-même
+        // Send to all clients except the one triggering the event
         if(clients[i].idClient != id){
             send(clients[i].socketClient, connexionClient, strlen(connexionClient), 0);
         }
     }
 }
 
+/*
+ * Function: previentPourTousLesClientsUneDeconnexionClientDistant
+ * ---------------------------------------------------------------
+ * Broadcasts a message to all connected clients notifying them that a 
+ * remote client has disconnected.
+ *
+ * id: The ID of the client that disconnected.
+ */
 void previentPourTousLesClientsUneDeconnexionClientDistant(int id){
     char deconnexionClient[256];
     snprintf(deconnexionClient, sizeof(deconnexionClient), "DECONNEXION_CLIENT_DISTANT\n%d\n", id);
     for (int i = 0; i < nbClients; i++) {
-        // Envoie à tous les clients notre déconnexion
-        // Si ce n'est pas nous-même
+        // Send to all clients except the one triggering the event
         if(clients[i].idClient != id){
             send(clients[i].socketClient, deconnexionClient, strlen(deconnexionClient), 0);
         }
     }
 }
 
+/*
+ * Function: verificationBlockchainVide
+ * ------------------------------------
+ * Checks the database to see if the Blockchain is empty.
+ * If empty (Cold Start): Initializes the Genesis block and saves it to DB.
+ * If not empty (Hot Start): Loads the entire Blockchain from the DB into memory.
+ */
 void verificationBlockchainVide(){
     char requete[256];
     int nbLignes;
@@ -193,13 +287,13 @@ void verificationBlockchainVide(){
     }
     else{
         nbLignes = PQntuples(res);
-        if(nbLignes == 0){ // La Blochchain est vide (cold start)
-            // Ajout du bloc Genesis
+        if(nbLignes == 0){ // Blockchain is empty (cold start)
+            // Add Genesis block
             Block* Genesis = bc->head;
             ajouterBlocDansBDD(conn, Genesis->index, Genesis->timestamp, Genesis->data, Genesis->prevHash, Genesis->nonce, Genesis->hash);
         }
         else{
-            // Récupération de la Blockchain via la BDD (hot start)
+            // Recover Blockchain from DB (hot start)
             free(bc->head);
             bc->head = bc->tail = NULL;
             bc->length = 0;
@@ -229,9 +323,18 @@ void verificationBlockchainVide(){
     }
 }
 
-// Envoyé images manquantes
+/*
+ * Function: traiterImageLocal
+ * ---------------------------
+ * Reads an image file from the disk and inserts its binary data into the database.
+ *
+ * conn: The PostgreSQL connection object.
+ * idImage: The ID to assign to the image.
+ * fileName: The name of the file.
+ * img: File pointer to the open image file.
+ */
 void traiterImageLocal(PGconn *conn, int idImage, const char *fileName, FILE *img) {
-    // Lire tout le fichier
+    // Read the entire file
     fseek(img, 0, SEEK_END);
     long size = ftell(img);
     rewind(img);
@@ -240,12 +343,19 @@ void traiterImageLocal(PGconn *conn, int idImage, const char *fileName, FILE *im
     fread(data, 1, size, img);
     fclose(img);
 
-    // Envoyer l'image dans la BDD
+    // Send image data to the DB
     insererImageBDD(conn, idImage, fileName, size, data);
 
     free(data);
 }
 
+/*
+ * Function: envoyerImagesOriginalesManquantes
+ * -------------------------------------------
+ * Locates the local file corresponding to a missing image ID and uploads it.
+ *
+ * idImageOriginaleManquante: The ID of the image missing from the DB.
+ */
 void envoyerImagesOriginalesManquantes(int idImageOriginaleManquante){
     char dossierPath[] = "data/images_cartes/";
     char fileName[256];
@@ -262,29 +372,34 @@ void envoyerImagesOriginalesManquantes(int idImageOriginaleManquante){
         return;
     }
 
-    // Récupération Id
+    // Extract ID
     int i = 0;
     while (fileName[i] != '.' && fileName[i] != '\0') {
         idImageStr[i] = fileName[i];
         i++;
     }
-    idImageStr[i] = '\0'; // terminer la chaîne
+    idImageStr[i] = '\0'; // Null-terminate the string
 
-    // convertir en int
+    // Convert to int
     idImage = atoi(idImageStr);
 
     traiterImageLocal(conn, idImage, fileName, img);
 }
 
-// Vérification d'images Originales manquantes dans la BDD
+/*
+ * Function: verificationImagesOriginalesManquantes
+ * ------------------------------------------------
+ * Checks the database for missing original images (IDs 1-50).
+ * If images are missing, it triggers the upload process for each.
+ */
 void verificationImagesOriginalesManquantes(){
-    // Requête SQL pour récupérer tous les ids des images Originales manquantes de la BDD
+    // SQL Query to get all IDs of missing original images
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT i AS missing_id FROM generate_series(1, 50) AS s(i) WHERE i NOT IN (SELECT id FROM Image);");
     PGresult *res = requeteBDDReturnPGresult(conn, requete);
 
     int nbLignes = PQntuples(res);
-    if(nbLignes > 0){ // Il y a des images manquantes
+    if(nbLignes > 0){ // Missing images found
         int idImageOriginaleManquante;
         for(int i = 0; i<nbLignes; i++){
             idImageOriginaleManquante = atoi(PQgetvalue(res, i, 0));
@@ -297,6 +412,13 @@ void verificationImagesOriginalesManquantes(){
     PQclear(res);
 }
 
+/*
+ * Function: executeSQLFile
+ * ------------------------
+ * Reads and executes the contents of a .sql file against the database.
+ *
+ * filename: Path to the .sql file.
+ */
 void executeSQLFile(char *filename){
     FILE *file = fopen(filename, "r");
     if (!file) {
@@ -332,6 +454,12 @@ void executeSQLFile(char *filename){
     return;
 }
 
+/*
+ * Function: verificationCartesOriginalesManquantes
+ * ------------------------------------------------
+ * Checks if the original cards (1-50) exist in the database.
+ * If not, it runs the 'carte.sql' script to insert them.
+ */
 void verificationCartesOriginalesManquantes() {
     char *requete = "SELECT id_carte FROM Carte WHERE 1 <= id_carte AND id_carte <= 50;";
     PGresult *allCarteOriginale = requeteBDDReturnPGresult(conn, requete);
@@ -349,6 +477,12 @@ void verificationCartesOriginalesManquantes() {
     return;
 }
 
+/*
+ * Function: verificationTablesManquantes
+ * --------------------------------------
+ * Checks if the required tables exist in the public schema.
+ * If tables are missing, it runs 'init.sql' to create them.
+ */
 void verificationTablesManquantes() {
     char *requete = "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('image', 'carte', 'joueur', 'bloc', 'action', 'mainjoueur');";
     PGresult *allTables = requeteBDDReturnPGresult(conn, requete);
@@ -366,11 +500,18 @@ void verificationTablesManquantes() {
     return;
 }
 
+/*
+ * Function: verificationConnexionBot
+ * ----------------------------------
+ * Verifies if bots (IDs 1-5) are registered and connected.
+ * If not registered, it creates their accounts and assigns starter cards.
+ * Finally, it logs them in properly in the server structure.
+ */
 void verificationConnexionBot(){
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT id_joueur FROM Joueur WHERE id_joueur > 0 AND id_joueur < 5;");
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
-    if (PQntuples(result) == 0) { // Si aucun bot 1-5 est inscrit
+    if (PQntuples(result) == 0) { // If no bot 1-5 is registered
         char nom[32];
         char login[32];
         char idBotStr[8];
@@ -378,21 +519,21 @@ void verificationConnexionBot(){
 
         for (int idBot = 1; idBot <= 5; idBot++) {
 
-            // Inscription du bot
+            // Bot Registration
             snprintf(nom, sizeof(nom), "Bot%d", idBot);
             snprintf(login, sizeof(login), "bot%d", idBot);
-            // ID bot en string
+            // Bot ID as string
             snprintf(idBotStr, sizeof(idBotStr), "%d", idBot);
             
             inscriptionBot(idBotStr, nom, login, login);
 
-            // Cartes du bot (3 par bot)
+            // Bot Cards (3 per bot)
             int premiereCarte = (idBot - 1) * 3 + 1;
 
             for (int i = 0; i < 3; i++) {
                 snprintf(idCarteStr, sizeof(idCarteStr), "%d", premiereCarte + i);
 
-                // Débloquer la carte
+                // Unlock the bot card
                 debloquerCarteBot(idBotStr, idCarteStr);
             }
         }
@@ -400,14 +541,18 @@ void verificationConnexionBot(){
         printf("Créations des bots 1-5 réussis\n");
     }
 
-    // Connexion des bots (ID en string)
+    // Bot Connection (ID as string)
     for (int idBot = 1; idBot <= 5; idBot++) {
         connexionBot(idBot);
     }
     printf("Connexions des bots 1-5 réussis\n");
 }
 
-// Commandes //
+/*
+ * Function: affichageDesCommandesServeur
+ * --------------------------------------
+ * Displays the list of available server commands in the console.
+ */
 void affichageDesCommandesServeur() {
     printf("\n===== Commandes du serveur =====\n");
 
@@ -436,7 +581,7 @@ void affichageDesCommandesServeur() {
 }
 
 
-// ========== MAIN SERVEUR ==========
+// ========== MAIN SERVER ==========
 
 int main(int argc, char *argv[]) {
 
@@ -462,39 +607,39 @@ int main(int argc, char *argv[]) {
 
     command_thread = creerThread(command_listener, NULL);
     
-    // Connexion automatique à la BDD
-    if (argc < 2) { // Aucun argument pour la connexion à la BDD
+    // Automatic DB Connection
+    if (argc < 2) { // No argument for DB connection provided
         conn = NULL;
     }else{
         info_bdd = argv[1];
         conn = connexionBDD(info_bdd);
     }
     
-    // Créer Blockchain
+    // Create Blockchain
     bc = creerBlockchain();
 
-    if(checkConnection(conn) == 1){ // Si bien connecté à la BDD
-        // Vérification de tables manquantes dans la BDD
+    if(checkConnection(conn) == 1){ // If successfully connected to DB
+        // Verify missing tables in DB
         verificationTablesManquantes();
 
-        // Vérifie si la Blockchain de la BDD est vide
+        // Check if DB Blockchain is empty
         verificationBlockchainVide();
 
-        // Vérification de la validité de la Blockchain
+        // Verify Blockchain validity
         verificationBlockchain(bc);
 
-        // Vérification d'images Originales manquantes dans la BDD
+        // Verify missing original images in DB
         verificationImagesOriginalesManquantes();
 
-        // Vérification des cartes Originales manquantes dans la BDD
+        // Verify missing original cards in DB
         verificationCartesOriginalesManquantes();
 
-        // Vérification connexion automatique de bot 1 à 5
+        // Verify automatic connection of bots 1 to 5
         verificationConnexionBot();
     }
 
     while (1) {
-        // Nouvelle connexion client
+        // New client connection
         verificationConnexion(address, addrlen);
     }
 

@@ -1,6 +1,18 @@
+// RecuperationDonnees.c
 #include "../include/RecuperationDonnees.h"
 #include "../include/Serveur.h"
 
+/*
+ * Function: getFreeIdCarte
+ * ------------------------
+ * Calculates the next available ID for a custom card.
+ * It queries the DB for the maximum current ID.
+ * Note: IDs 1-50 are reserved for original cards. Custom cards start at 51.
+ *
+ * client_socket: The socket of the client requesting the ID.
+ *
+ * returns: 0 on success.
+ */
 int getFreeIdCarte(int client_socket){
     int freeIdCarte;
 
@@ -9,11 +21,11 @@ int getFreeIdCarte(int client_socket){
     snprintf(requete, sizeof(requete), "SELECT MAX(id_carte) FROM Carte;");
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
 
-    freeIdCarte = atoi(PQgetvalue(result, 0, 0)); // Récupérer l'id le plus haut
-    if(freeIdCarte < 50) freeIdCarte = 50;
-    freeIdCarte++; // Utiliser l'id suivant non utilisé
+    freeIdCarte = atoi(PQgetvalue(result, 0, 0)); // Get highest ID
+    if(freeIdCarte < 50) freeIdCarte = 50; // Reserved range check
+    freeIdCarte++; // Increment to get the next free one
     
-    // Prévient le client de la réussite et envoie les données du Joueur
+    // Send the result to the client
     char message[64];
     snprintf(message, sizeof(message), "RETURN GET_FREE_ID_CARTE\n%d\n", freeIdCarte);
     send(client_socket, message, strlen(message), 0);
@@ -23,6 +35,15 @@ int getFreeIdCarte(int client_socket){
     return 0;
 }
 
+/*
+ * Function: getClient
+ * -------------------
+ * Retrieves public profile information for a specific player ID.
+ *
+ * client_socket: The socket of the requesting client.
+ *
+ * returns: 0 on success, -1 if player not found.
+ */
 int getClient(int client_socket){
     char idClient[64];
     read_line(client_socket, idClient, sizeof(idClient));
@@ -32,12 +53,13 @@ int getClient(int client_socket){
     snprintf(requete, sizeof(requete), "SELECT id_joueur, nom, est_bot, idcartepref, idimageprofil FROM Joueur WHERE id_joueur = %s;", idClient);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
     
-    if(PQntuples(result) != 1){ // Si aucun joueur trouvé
+    if(PQntuples(result) != 1){ // Player not found
         PQclear(result);
         pthread_mutex_unlock(&lock);
         return -1;
     }
     
+    // Extract fields
     char idJoueur[64];
     snprintf(idJoueur, sizeof(idJoueur), "%s", PQgetvalue(result, 0, 0));
     char nom[64];
@@ -50,7 +72,7 @@ int getClient(int client_socket){
     snprintf(idImageProfil, sizeof(idImageProfil), "%s", PQgetvalue(result, 0, 4));
     
     
-    // Prévient le client de la réussite et envoie les données du Joueur
+    // Send profile data to client
     char message[512];
     snprintf(message, sizeof(message), "RETURN GET_CLIENT\n%s\n%s\n%s\n%s\n%s\n", idJoueur, nom, estBot, idCartePref, idImageProfil);
     send(client_socket, message, strlen(message), 0);
@@ -60,6 +82,15 @@ int getClient(int client_socket){
     return 0;
 }
 
+/*
+ * Function: getCarte
+ * ------------------
+ * Retrieves detailed information about a specific card by its ID.
+ *
+ * client_socket: The socket of the requesting client.
+ *
+ * returns: 0 on success, -1 if card not found.
+ */
 int getCarte(int client_socket){
     char idCarte2Get[64];
     read_line(client_socket, idCarte2Get, sizeof(idCarte2Get));
@@ -71,9 +102,11 @@ int getCarte(int client_socket){
     
     if(PQntuples(result) != 1){ // Si aucune carte trouvée
         PQclear(result);
+        pthread_mutex_unlock(&lock);
         return -1;
     }
     
+    // Extract fields
     char idCarte[64];
     snprintf(idCarte, sizeof(idCarte), "%s", PQgetvalue(result, 0, 0));
     char titre[64];
@@ -90,7 +123,7 @@ int getCarte(int client_socket){
     snprintf(idImage, sizeof(idImage), "%s", PQgetvalue(result, 0, 6));
     
     
-    // Prévient le client de la réussite et envoie les données du Joueur
+    // Send card data to client
     char message[2048];
     snprintf(message, sizeof(message), "RETURN GET_CARTE\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n", idCarte, titre, atq, description, pv, rarete, idImage);
     send(client_socket, message, strlen(message), 0);
@@ -100,18 +133,29 @@ int getCarte(int client_socket){
     return 0;
 }
 
+/*
+ * Function: getIdActiveClient
+ * ---------------------------
+ * Returns a list of IDs of all currently connected (online) clients.
+ *
+ * client_socket: The socket of the requesting client.
+ *
+ * returns: 0 on success.
+ */
 int getIdActiveClient(int client_socket){
-    // Calcul le nombre de client connecté à leur compte (actif)
+    // 1. Count active clients
     int nbClientActif = 0;
     for(int i = 0; i<nbClients; i++){
         if(clients[i].isConnected == 1){
             nbClientActif++;
         }
     }
-    // Donne le nombre de clients actifs
+
+    // 2. Prepare header message
     char message[512];
     snprintf(message, sizeof(message), "RETURN GET_ID_ACTIVE_CLIENT\n%d\n", nbClientActif);
-    // Remplie le message des id des clients actifs 
+    
+    // 3. Append each active client ID
     for(int i = 0; i < nbClients; i++) {
         if(clients[i].isConnected == 1){
             char tmp[256];
@@ -124,6 +168,15 @@ int getIdActiveClient(int client_socket){
     return 0;
 }
 
+/*
+ * Function: getIdCarteDansMain
+ * --------------------------
+ * Retrieves the list of Card IDs currently in a specific player's hand.
+ *
+ * client_socket: The socket of the requesting client.
+ *
+ * returns: 0 on success.
+ */
 int getIdCarteDansMain(int client_socket){
     char idClient[64];
     read_line(client_socket, idClient, sizeof(idClient));
@@ -135,10 +188,11 @@ int getIdCarteDansMain(int client_socket){
     
     int nbCarteDansMain = PQntuples(result);
     
-    // Donne le nombre de clients actifs
+    // Prepare message with count
     char message[128];
     snprintf(message, sizeof(message), "RETURN GET_ID_MAIN_CLIENT\n%d\n", nbCarteDansMain);
-    // Remplie le message des id des carte dans la main
+    
+    // Append card IDs
     for(int i = 0; i < nbCarteDansMain; i++) {
         char tmp[32];
         snprintf(tmp, sizeof(tmp), "%s\n", PQgetvalue(result, i, 0));
@@ -152,19 +206,36 @@ int getIdCarteDansMain(int client_socket){
     return 0;
 }
 
+/*
+ * Function: recupererActionClient
+ * -------------------------------
+ * Retrieves the history of actions involving a specific client.
+ * This is a hybrid operation:
+ * 1. Query DB to get Block IDs where the client was Source or Target.
+ * 2. Iterate through the in-memory Blockchain to find those blocks.
+ * 3. Parse the Block Data (delimited string) to extract details.
+ * 4. Perform sub-queries to resolve names (e.g., Opponent Name).
+ * 5. Send formatted history to the client.
+ *
+ * client_socket: The socket of the requesting client.
+ *
+ * returns: 0 on success.
+ */
 int recupererActionClient(int client_socket){
     char idClient[64];
     read_line(client_socket, idClient, sizeof(idClient));
 
-    // Demande à la BDD les id des bloc Action qui concerne le client
+    // --- 1. Get Block IDs from DB ---
     pthread_mutex_lock(&lock);
     char requete[256];
     snprintf(requete, sizeof(requete), "SELECT id_bloc FROM Action WHERE joueur_source = %s OR joueur_cible = %s;", idClient, idClient);
     PGresult *result = requeteBDDReturnPGresult(conn, requete);
-    // Récupère le nombre de bloc d'action et leur id
+
     int nbActionClient = PQntuples(result);
     int listIdBlocActionClient[1024];
     int indListIdBlocActionClient = 0;
+
+    // Store Block IDs in a local array
     for(int i = 0; i < nbActionClient; i++){
         listIdBlocActionClient[i] = atoi(PQgetvalue(result, i, 0));
     }
@@ -173,28 +244,33 @@ int recupererActionClient(int client_socket){
     pthread_mutex_unlock(&lock);
     result = NULL;
 
-    // Envoie le nombre d'action du client
+    // --- 2. Send Total Action Count ---
     char messageNbrActionClient[128];
     snprintf(messageNbrActionClient, sizeof(messageNbrActionClient), "RETURN NBR_ACTION_CLIENT\n%d\n", nbActionClient);
     send(client_socket, messageNbrActionClient, strlen(messageNbrActionClient), 0);
-    // Variable pour parcourir la chaine de caractère data
+
+    // --- 3. Iterate Blockchain & Parse Data ---
     char *saveptr = NULL;
     char data[256];
     char *typeAction;
-    // Parcours la Blockchain et envoie chaque Action au client
-    char message[512];
-    Block *currentBlock = bc->head;
-    while(currentBlock != NULL){
-        if(indListIdBlocActionClient == nbActionClient) break; // Si on a parcouru toutes les actions du client
 
-        // C'est un bloc qui concerne le client
+    char message[512];
+
+    Block *currentBlock = bc->head;
+
+    while(currentBlock != NULL){
+        if(indListIdBlocActionClient == nbActionClient) break; // All actions found
+
+        // Check if this block matches the client's history
         if(currentBlock->index == listIdBlocActionClient[indListIdBlocActionClient]){
             saveptr = NULL;
             snprintf(data, sizeof(data), "%s", currentBlock->data);
 
-            typeAction = strtok_r(data, SEP, &saveptr); // Type Action
+            typeAction = strtok_r(data, SEP, &saveptr); // Extract Action Type
+
+            // --- CASE: CREATE / UNLOCK / DELETE ---
             if(strcmp(typeAction, "CREER_CARTE") == 0 || strcmp(typeAction, "DEBLOQUER_CARTE") == 0 || strcmp(typeAction, "SUPPRIMER_CARTE") == 0){
-                strtok_r(NULL, SEP, &saveptr); // Saute l'id du Joueur
+                strtok_r(NULL, SEP, &saveptr); // Skip Player ID
                 
                 char *idCarte = strtok_r(NULL, SEP, &saveptr);
                 char *nomCarte = strtok_r(NULL, SEP, &saveptr);
@@ -203,20 +279,25 @@ int recupererActionClient(int client_socket){
                                                         typeAction, currentBlock->timestamp, nomCarte, idCarte);
                 send(client_socket, message, strlen(message), 0);
             }
+
+            // --- CASE: COMBAT ---
             if(strcmp(typeAction, "COMBATTRE_CARTE") == 0){
                 char *idClientDemandeCombat = strtok_r(NULL, SEP, &saveptr);
                 int isClient1DemandeCombat = 1;
                 char *idClient2;
-                char idClient2_buf[64];  // buffer si nécessaire
-                if(strcmp(idClientDemandeCombat, idClient) == 0){ // Le client1 a demandé le combat
+                char idClient2_buf[64];
+
+                // Determine who is the opponent relative to the requesting client
+                if(strcmp(idClientDemandeCombat, idClient) == 0){ // Client1 initiated
                     idClient2 = strtok_r(NULL, SEP, &saveptr);
-                }else{
-                    strcpy(idClient2_buf, idClientDemandeCombat); // Evite erreur segmentation avec le buffer
+                }else{ // Client2 initiated
+                    strcpy(idClient2_buf, idClientDemandeCombat);
                     idClient2 = idClient2_buf;
-                    strtok_r(NULL, SEP, &saveptr); // Saute l'id du client1
+                    strtok_r(NULL, SEP, &saveptr); // Skip ID Client 1
                     isClient1DemandeCombat = 0;
                 }
 
+                // Sub-query: Get Opponent Name
                 char *nomClient2;
                 snprintf(requete, sizeof(requete), "SELECT nom FROM Joueur WHERE id_joueur = %s;", idClient2);
                 result = requeteBDDReturnPGresult(conn, requete);
@@ -224,10 +305,11 @@ int recupererActionClient(int client_socket){
 
                 char *idCarteVolee = strtok_r(NULL, SEP, &saveptr);
                 char *nomCarteVolee = strtok_r(NULL, SEP, &saveptr);
-
                 char *resultatCombat = strtok_r(NULL, SEP, &saveptr);
-                if(isClient1DemandeCombat == 0){ // Si c'est le client2 qui a demandé le combat
-                    // Changer le resultat du combat
+
+                // Adjust result perspective (Victory/Defeat)
+                if(isClient1DemandeCombat == 0){
+                    // If the other player asked for combat, invert the boolean result string for this player
                     if(strcmp(resultatCombat, "true") == 0){
                         resultatCombat = "false";
                     }else{
@@ -242,6 +324,8 @@ int recupererActionClient(int client_socket){
                 PQclear(result);
                 result = NULL;
             }
+
+            // --- CASE: TRADE ---
             if(strcmp(typeAction, "ECHANGER_CARTE") == 0){
                 char *idClientDemandeEchange = strtok_r(NULL, SEP, &saveptr);
                 char *idClient2;
@@ -250,22 +334,25 @@ int recupererActionClient(int client_socket){
                 char *nomCarteEchangee;
                 char *idCarteRecu;
                 char *nomCarteRecu;
-                if(strcmp(idClientDemandeEchange, idClient) == 0){ // Le client1 a demandé l'echange
+
+                // Determine who gave what
+                if(strcmp(idClientDemandeEchange, idClient) == 0){ // Client1 initiated
                     idCarteEchangee = strtok_r(NULL, SEP, &saveptr);
                     nomCarteEchangee = strtok_r(NULL, SEP, &saveptr);
                     idClient2 = strtok_r(NULL, SEP, &saveptr);
                     idCarteRecu = strtok_r(NULL, SEP, &saveptr);
                     nomCarteRecu = strtok_r(NULL, SEP, &saveptr);
-                }else{
+                }else{ // Client2 initiated
                     idCarteRecu = strtok_r(NULL, SEP, &saveptr);
                     nomCarteRecu = strtok_r(NULL, SEP, &saveptr);
-                    strcpy(idClient2_buf, idClientDemandeEchange); // Evite erreur segmentation avec le buffer
+                    strcpy(idClient2_buf, idClientDemandeEchange);
                     idClient2 = idClient2_buf;
-                    strtok_r(NULL, SEP, &saveptr); // Saute l'id du client1
+                    strtok_r(NULL, SEP, &saveptr); // Skip Client 1 ID
                     idCarteEchangee = strtok_r(NULL, SEP, &saveptr);
                     nomCarteEchangee = strtok_r(NULL, SEP, &saveptr);
                 }
 
+                // Sub-query: Get Opponent Name
                 char *nomClient2;
                 snprintf(requete, sizeof(requete), "SELECT nom FROM Joueur WHERE id_joueur = %s;", idClient2);
                 result = requeteBDDReturnPGresult(conn, requete);
@@ -279,28 +366,38 @@ int recupererActionClient(int client_socket){
                 result = NULL;
             }
 
-            indListIdBlocActionClient++; // Passer à l'id bloc action suivant
+            indListIdBlocActionClient++; // Move to next expected block ID
         }
-        // Passer au bloc suivant
+        // Move to next block in chain
         currentBlock = currentBlock->next;
     }
 
-    PQclear(result);
     return 0;
 }
 
+/*
+ * Function: getIdFreeBot
+ * ----------------------
+ * Returns a list of IDs for all bots that are currently available (not in combat).
+ *
+ * client_socket: The socket of the requesting client.
+ *
+ * returns: 0 on success.
+ */
 int getIdFreeBot(int client_socket){
-    // Calcul le nombre de bot libre (non occupé dans un combat)
+    // 1. Count free bots
     int nbBotLibre = 0;
     for(int i = 0; i<nbBots; i++){
         if(bots[i].isOccupied == 0){
             nbBotLibre++;
         }
     }
-    // Donne le nombre de bot libre
+
+    // 2. Prepare header message
     char message[128];
     snprintf(message, sizeof(message), "RETURN GET_ID_FREE_BOT\n%d\n", nbBotLibre);
-    // Remplie le message des id des clients actifs 
+    
+    // 3. Append free bot IDs
     for(int i = 0; i < nbBots; i++) {
         if(bots[i].isOccupied == 0){
             char tmp[256];
