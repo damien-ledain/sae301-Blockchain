@@ -180,7 +180,7 @@ void insererBlocDansBlockchain(Blockchain* bc, Block* bloc) {
         strcpy(bloc->prevHash, "0");
     } else {
         bloc->index = bc->length;
-        strncpy(bloc->prevHash, bc->tail->hash, 65);
+        //strncpy(bloc->prevHash, bc->tail->hash, 65);
         bc->tail->next = bloc;
         bc->tail = bloc;
     }
@@ -216,7 +216,7 @@ int verificationBlockchain(Blockchain* bc) {
         }
 
         // Verify Chaining
-        if (previous && strcmp(current->prevHash, previous->hash) != 0) {
+        if (previous != NULL && strcmp(current->prevHash, previous->hash) != 0) {
             printf("Bloc %d invalide : prevHash incorrect.\n", current->index);
             valide = 0;
         }

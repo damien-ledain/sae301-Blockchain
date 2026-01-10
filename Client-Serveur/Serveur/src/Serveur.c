@@ -298,7 +298,7 @@ void verificationBlockchainVide(){
             bc->head = bc->tail = NULL;
             bc->length = 0;
 
-            char requete[] = "SELECT * FROM Bloc;";
+            char requete[] = "SELECT * FROM Bloc ORDER BY id_bloc ASC;";
             PGresult *result = requeteBDDReturnPGresult(conn, requete);
 
             Block *newBloc;
