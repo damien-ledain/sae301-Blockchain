@@ -25,7 +25,7 @@ Serveur/
 ├── src/                    # Code source du serveur (.c)
 ├── tests/                  # Tests unitaires (serveur et BDD)
 ├── Makefile                # Compilation et lancement du serveur
-└── .gitignore              # Exclusion des fichiers de compilations
+└── .gitignore              # Exclusion des fichiers de compilation
 ```
 
 ### 📦 Dossier de build
@@ -87,6 +87,63 @@ dbname=ld401629
 user=ld401629
 password=ld401629
 ```
+
+---
+
+## 🧪 Tests unitaires
+
+Le serveur est accompagné d’une suite de **tests unitaires** permettant de valider automatiquement les principales fonctionnalités du projet.  
+Ces tests couvrent aussi bien la logique métier que certaines interactions avec la base de données (via des *Mocks*) et la gestion interne du serveur.
+
+
+
+Chaque fichier correspond à un exécutable de test indépendant, ciblant une fonctionnalité précise du serveur.
+
+---
+
+### 🛠️ Compilation des tests
+
+Pour compiler l’ensemble des tests unitaires, exécutez la commande suivante depuis le dossier `Serveur/` :
+
+```bash
+make tests
+```
+
+Cette commande génère les exécutables de test dans le répertoire :
+
+```
+build/bin/
+```
+
+---
+
+### ▶️ Exécution d’un test
+
+Pour lancer un test spécifique, utilisez la commande suivante :
+
+```bash
+make run-test T=nom_du_test
+```
+
+⚠️ Le nom du test doit correspondre au fichier source **sans l’extension `.c`**.
+
+---
+
+### 📋 Liste des tests disponibles
+
+| Nom du test | Description |
+|------------|-------------|
+| `test_bdd` | Fonctions liées à la base de données (Mock LibPQ) |
+| `test_blockchain` | Création, chaînage et validation des blocs |
+| `test_thread` | Gestion des threads et des commandes |
+| `test_action_carte` | Création, déblocage et suppression de cartes |
+| `test_combatre_carte` | Logique des combats de cartes |
+| `test_echanger_carte` | Système d’échange entre joueurs |
+| `test_gestion_bot` | Gestion des bots |
+| `test_gestion_joueur` | Inscription, connexion et profil joueur |
+| `test_main_joueur` | Gestion de la main du joueur |
+| `test_recuperation_donnees` | Récupération des données publiques et historiques |
+| `test_transfert_image` | Envoi et réception d’images binaires |
 
 ---
 

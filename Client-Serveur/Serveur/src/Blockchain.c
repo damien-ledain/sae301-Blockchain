@@ -180,7 +180,6 @@ void insererBlocDansBlockchain(Blockchain* bc, Block* bloc) {
         strcpy(bloc->prevHash, "0");
     } else {
         bloc->index = bc->length;
-        //strncpy(bloc->prevHash, bc->tail->hash, 65);
         bc->tail->next = bloc;
         bc->tail = bloc;
     }
