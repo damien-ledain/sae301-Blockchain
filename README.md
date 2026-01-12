@@ -260,10 +260,13 @@ cd Client-Serveur/Client/
 Arborescence principale :
 
 ```text
-├── Makefile
-├── music/
+Client/
+├── lib/                      # Librairies externes (JUnit, JavaFX si besoin)
+├── Makefile                  # Compilation / tests / exécution
+├── music/                    # Ressources audio
 ├── README.md
-└── src/
+├── src/                      # Code source Java
+└── tests/                    # Tests unitaires JUnit
 ```
 
 ### Description des dossiers
@@ -372,6 +375,32 @@ make run JAVA_FX=/chemin/vers/javafx/lib
 ```
 
 👉 Il est possible de lancer **plusieurs instances du Client-GUI** simultanément à partir du même dépôt dans différents terminaux.
+
+---
+
+## 🧪 Tests unitaires – Client
+
+Les tests sont écrits avec **JUnit 5** et valident la logique métier sans interface graphique.
+
+### Lancement de tous les tests
+
+```bash
+make test
+```
+
+### Lancer un test spécifique
+
+```bash
+make test class=NomDeLaClasseTest
+```
+
+### Classes de test disponibles
+
+| Classe | Description |
+|------|-------------|
+| ClientTest | Gestion locale du joueur (cartes, main, logique interne) |
+| ServeurTest | Connexion réseau, sockets, ports |
+| RequetesBaseDeDonneesTest | Transformation des données serveur → objets JavaFX |
 
 ---
 

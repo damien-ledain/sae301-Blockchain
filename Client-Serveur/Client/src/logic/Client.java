@@ -112,8 +112,10 @@ public class Client {
     
     public void obtientUneCarte(Carte c) {
 
-		currentNavBarre.activerBoutonCombat();
-		currentNavBarre.activerBoutonEchange();
+		if(currentNavBarre != null) {
+			currentNavBarre.activerBoutonCombat();
+			currentNavBarre.activerBoutonEchange();
+		}
     	
 		for(Carte cTmp : collection)
 		{
@@ -153,8 +155,10 @@ public class Client {
     
     public void obtientUneCarteHorsCollection(Carte c) {
 
-		currentNavBarre.activerBoutonCombat();
-		currentNavBarre.activerBoutonEchange();
+		if(currentNavBarre != null) {
+			currentNavBarre.activerBoutonCombat();
+			currentNavBarre.activerBoutonEchange();
+		}
 
 		collection.add(c);
 		int tabOrdre[]= {2,3,1,4,0};
@@ -210,8 +214,10 @@ public class Client {
 				if(mainDuJoueur.get(k).getId()== cc.getId())
 				{
 					mainDuJoueur.set(k,new Carte(50,true));
-					currentNavBarre.desactiverBoutonCombat();
-					currentNavBarre.desactiverBoutonEchange();
+					if(currentNavBarre != null) {
+						currentNavBarre.desactiverBoutonCombat();
+    					currentNavBarre.desactiverBoutonEchange();
+					}
 					reorganiserLaMainDuJoueur(mainDuJoueur);
 				}
 			}
@@ -258,8 +264,10 @@ public class Client {
 				if(mainDuJoueur.get(k).getId()== carteId)
 				{
 					mainDuJoueur.set(k,new Carte(50,true));
-					currentNavBarre.desactiverBoutonCombat();
-					currentNavBarre.desactiverBoutonEchange();
+					if(currentNavBarre != null) {
+						currentNavBarre.desactiverBoutonCombat();
+						currentNavBarre.desactiverBoutonEchange();
+					}
 
 					reorganiserLaMainDuJoueur(mainDuJoueur);
 				}
@@ -588,6 +596,15 @@ public class Client {
     
     
     // --- Setteurs (Setters) ---
+
+	/**
+     * Sets the Server instance. 
+     * Essential for dependency injection in tests.
+     * @param s The server instance.
+     */
+    public void setServeur(Serveur s) {
+        this.serveur = s;
+    }
 
     public void setId(int id) {
     	this.id = id;

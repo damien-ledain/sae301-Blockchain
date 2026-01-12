@@ -4,6 +4,7 @@ images_personnalisees/
 
 javafx21/
 bin/
+bin-tests/
 
 bin/
 *.class

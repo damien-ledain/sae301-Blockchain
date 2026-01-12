@@ -1,82 +1,119 @@
-# Makefile pour SAE301 avec JavaFX 21 (Linux)
+# Makefile pour SAE301 avec JavaFX 21 (Linux) et JUnit 5
 
-# Chemin vers le SDK JavaFX
+# ==================== CONFIGURATION ==================== #
+
+# Chemins JavaFX
 JAVA_FX = javafx21/lib
-
-# Modules JavaFX à charger
 JAVA_FX_MODULES = javafx.controls,javafx.fxml,javafx.graphics,javafx.base,javafx.media
 
-# Dossiers sources et output
+# Dossiers du projet
 SRC_DIR = src
+TEST_DIR = tests
 BIN_DIR = bin
-
-# Dossier musique (situé à la racine du projet)
+TEST_BIN_DIR = bin-tests
+LIB_DIR = lib
 MUSIC_DIR = music
 
-# Fichier temporaire contenant la liste des sources
-SOURCES = sources.txt
+# Dépendances (JUnit)
+# On inclut tous les jars du dossier lib dans le classpath
+JUNIT_JARS = $(LIB_DIR)/*
 
-# Commandes Java
+# Commandes
 JAVAC = javac
 JAVA = java
 
-# Classe principale
+# Classe principale de l'application
 MAIN_CLASS = classesPrincipales.App
 
-# ================================================================ #
-# Compilation
-# ================================================================ #
+# Fichiers temporaires
+SOURCES = sources.txt
+TEST_SOURCES = sources_test.txt
+
+# ==================== COMPILATION APP ==================== #
+
 compile:
-	@echo "🔍 Recherche des fichiers .java..."
+	@echo "🔍 Recherche des fichiers sources .java..."
 	mkdir -p $(BIN_DIR)
 	find $(SRC_DIR) -name "*.java" > $(SOURCES)
 
-	@echo "⚙️  Compilation en cours..."
+	@echo "⚙️  Compilation de l'application..."
 	$(JAVAC) \
 		--module-path $(JAVA_FX) --add-modules $(JAVA_FX_MODULES) \
 		-d $(BIN_DIR) @$(SOURCES)
-
+	
 	rm $(SOURCES)
-	@echo "✔ Compilation terminée !"
+	@echo "✔ Compilation App terminée !"
 
-	# Copier tous les dossiers logos vers bin
-	@echo "📁 Copie des ressources (logos)..."
+	# Copie des ressources (logos)
+	@echo "📁 Copie des ressources..."
 	find $(SRC_DIR) -type d -name logos | while read dir; do \
 		relpath=$${dir#$(SRC_DIR)/}; \
 		mkdir -p $(BIN_DIR)/$${relpath}; \
 		cp -r $${dir}/* $(BIN_DIR)/$${relpath}/; \
 	done
-
-	# Copier le dossier music vers bin
-	@echo "🎵 Copie des musiques..."
+	
+	# Copie de la musique
 	mkdir -p $(BIN_DIR)/$(MUSIC_DIR)
 	cp -r $(MUSIC_DIR)/* $(BIN_DIR)/$(MUSIC_DIR)/
 
-	@echo "✔ Ressources copiées !"
+# ==================== COMPILATION TESTS ==================== #
 
-# ================================================================ #
-# Exécution
-# ================================================================ #
+compile-tests: compile
+	@echo "🔍 Recherche des fichiers de tests..."
+	mkdir -p $(TEST_BIN_DIR)
+	find $(TEST_DIR) -name "*.java" > $(TEST_SOURCES)
+
+	@echo "⚙️  Compilation des tests..."
+	# On compile les tests en ajoutant le BIN_DIR (code app) et LIB_DIR (Junit) au classpath
+	$(JAVAC) \
+		--module-path $(JAVA_FX) --add-modules $(JAVA_FX_MODULES) \
+		-cp "$(BIN_DIR):$(JUNIT_JARS)" \
+		-d $(TEST_BIN_DIR) @$(TEST_SOURCES)
+
+	rm $(TEST_SOURCES)
+	@echo "✔ Compilation Tests terminée !"
+
+# ==================== EXECUTION APP ==================== #
+
 run: compile
 	@echo "🚀 Lancement de l'application..."
 	$(JAVA) \
 		--module-path $(JAVA_FX) --add-modules $(JAVA_FX_MODULES) \
 		-cp $(BIN_DIR) $(MAIN_CLASS)
 
-# ================================================================ #
-# Exécution hors-écran (VM sans interface graphique)
-# ================================================================ #
 run-headless:
-	@echo "🖥️  Lancement en mode headless (xvfb)..."
+	@echo "🖥️  Lancement en mode headless..."
 	xvfb-run $(JAVA) \
 		-Dprism.order=sw \
 		--module-path $(JAVA_FX) --add-modules $(JAVA_FX_MODULES) \
 		-cp $(BIN_DIR) $(MAIN_CLASS)
 
-# ================================================================ #
-# Nettoyage
-# ================================================================ #
+# ==================== EXECUTION TESTS ==================== #
+
+# Utilisation : 
+#   make test           -> Lance tous les tests
+#   make test class=XXX -> Lance uniquement le test XXX (ex: make test class=ParametreTest)
+
+test: compile-tests
+	@echo "🧪 Lancement des tests JUnit..."
+	@if [ -z "$(class)" ]; then \
+		$(JAVA) \
+			--module-path $(JAVA_FX) --add-modules $(JAVA_FX_MODULES) \
+			-jar $(LIB_DIR)/junit-platform-console-standalone-1.10.0.jar \
+			-cp "$(BIN_DIR):$(TEST_BIN_DIR)" \
+			--scan-classpath; \
+	else \
+		echo "Focus sur le test : $(class)"; \
+		$(JAVA) \
+			--module-path $(JAVA_FX) --add-modules $(JAVA_FX_MODULES) \
+			-jar $(LIB_DIR)/junit-platform-console-standalone-1.10.0.jar \
+			-cp "$(BIN_DIR):$(TEST_BIN_DIR)" \
+			-c $(class); \
+	fi
+
+# ==================== NETTOYAGE ==================== #
+
 clean:
-	@echo "🧽 Nettoyage du dossier bin..."
-	rm -rf $(BIN_DIR)
+	@echo "🧽 Nettoyage..."
+	rm -rf $(BIN_DIR) $(TEST_BIN_DIR)
 	@echo "✔ Clean terminé !"
