@@ -25,6 +25,13 @@ public class Parametre {
     private Client clientPrincipal;
   //https://www.youtube.com/watch?v=Se_BWFCTmw8&list=PLRF8PpF4RYheZ7yt2WqRN3vA3g-vZ0mqj&index=14
 
+    /**
+     * Constructor for the Settings screen.
+     * Initializes the settings interface, including audio controls, theme selection, game instructions, and terms of use.
+     *
+     * @param primaryStage The primary stage of the JavaFX application.
+     * @param cp The main client object containing user data and settings.
+     */
     public Parametre(Stage primaryStage, Client cp)
     {
     	clientPrincipal=cp;
@@ -32,12 +39,12 @@ public class Parametre {
         BorderPane contener = new BorderPane();
         parametre = new Scene(contener, primaryStage.getScene().getWidth(), primaryStage.getScene().getHeight());
 
-        // ======== FOND DÉGRADÉ ========
+        // ======== GRADIENT BACKGROUND ========
         contener.setStyle("""
                 -fx-background-color: linear-gradient(to right, #D4F7E6 0%, #FFFFFF 10%, #FFFFFF 90%, #D4F7E6 100%);
             """);
 
-        // ======== STYLE DES BLOCS ========
+        // ======== BLOCK STYLE ========
         String styleBloc = """
             -fx-background-color: #f8fdfb;
             -fx-border-color: #b4e6d4;
@@ -47,7 +54,7 @@ public class Parametre {
             -fx-padding: 20;
         """;
 
-        // ======== TITRE PRINCIPAL ========
+        // ======== MAIN TITLE ========
         Label titre = new Label("Paramètres");
         titre.setFont(Font.font("Segoe UI", FontWeight.BOLD, 32));
         titre.setStyle("-fx-text-fill: #2c3e50;");
@@ -58,12 +65,12 @@ public class Parametre {
         headerBox.setPadding(new Insets(30, 0, 20, 0));
         contener.setTop(headerBox);
 
-        // ======== CONTENU PRINCIPAL ========
+        // ======== MAIN CONTENT ========
         VBox contenuPrincipal = new VBox(30);
         contenuPrincipal.setAlignment(Pos.CENTER);
         contenuPrincipal.setPadding(new Insets(20, 0, 40, 0));
 
-        // --- SECTION AUDIO ---
+        // --- AUDIO SECTION ---
         VBox audioBox = new VBox(15);
         audioBox.setAlignment(Pos.CENTER_LEFT);
         audioBox.setStyle(styleBloc);
@@ -77,13 +84,13 @@ public class Parametre {
         ToggleButton musiqueToggle = new ToggleButton("On/Off");
         musiqueBox.getChildren().addAll(musiqueLabel, musiqueSlider, musiqueToggle);
 
-        // INITIALISATION DES ELEMENTS DE L'UI SELON L'ETAT DU CLIENT
+        // INITIALIZATION OF UI ELEMENTS ACCORDING TO CLIENT STATE
 
         // Volume
         double volumeClient = clientPrincipal.getMusiqueVolume(); // 0.0 → 1.0
         musiqueSlider.setValue(volumeClient * 100);
 
-        // Bouton ON/OFF
+        // ON/OFF Button
         boolean active = clientPrincipal.isMusiqueActive();
         musiqueToggle.setSelected(active);
         musiqueToggle.setText(active ? "On" : "Off");
@@ -91,21 +98,21 @@ public class Parametre {
 
         audioBox.getChildren().addAll(audioLabel, musiqueBox);
 
-        // === CONTRÔLE DE LA MUSIQUE ===
+        // === MUSIC CONTROL ===
 
-        // Slider : volume (0 → 100)
+        // Slider: volume (0 -> 100)
         musiqueSlider.valueProperty().addListener((obs, oldV, newV) -> {
             if (clientPrincipal.getMediaPlayer() != null) {
                 double vol = newV.doubleValue() / 100.0;
                 clientPrincipal.getMediaPlayer().setVolume(vol);
-                clientPrincipal.setMusiqueVolume(vol); // <-- mémorisation
+                clientPrincipal.setMusiqueVolume(vol); // <-- saving
             }
         });
 
         musiqueToggle.selectedProperty().addListener((obs, oldV, newV) -> {
             if (clientPrincipal.getMediaPlayer() == null) return;
 
-            clientPrincipal.setMusiqueActive(newV); // <-- mémorisation
+            clientPrincipal.setMusiqueActive(newV); // <-- saving
 
             if (newV) {
                 musiqueToggle.setText("On");
@@ -116,7 +123,7 @@ public class Parametre {
             }
         });
 
-        // --- SECTION THÈME ---
+        // --- THEME SECTION ---
         VBox themeBox = new VBox(10);
         themeBox.setAlignment(Pos.CENTER_LEFT);
         themeBox.setStyle(styleBloc);
@@ -132,13 +139,13 @@ public class Parametre {
 
         themeBox.getChildren().addAll(themeLabel, clair, sombre);
         
-     // Couleur normale (ton styleBloc)
+     // Normal color (your blockStyle)
         String themeBoxNormal = styleBloc;
 
-        // On va animer de #f8fdfb → #0a0a0a
+        // We will animate from #f8fdfb -> #0a0a0a
         ObjectProperty<Color> bgColor = new SimpleObjectProperty<>(Color.web("#f8fdfb"));
 
-        // Mise à jour du style en fonction de la couleur interpolée
+        // Update style based on interpolated color
         bgColor.addListener((obs, oldC, newC) -> {
             String rgb = String.format("#%02x%02x%02x",
                     (int) (newC.getRed() * 255),
@@ -156,7 +163,7 @@ public class Parametre {
             );
         });
 
-        // Timeline vers sombre (presque noir)
+        // Timeline towards dark (almost black)
         Timeline versSombre = new Timeline(
             new KeyFrame(Duration.ZERO,
                 new KeyValue(bgColor, Color.web("#f8fdfb"))
@@ -166,7 +173,7 @@ public class Parametre {
             )
         );
 
-        // Timeline vers clair
+        // Timeline towards light
         Timeline versClair = new Timeline(
             new KeyFrame(Duration.ZERO,
                 new KeyValue(bgColor, Color.web("#0a0a0a"))
@@ -176,7 +183,7 @@ public class Parametre {
             )
         );
 
-        // Quand on active le mode sombre
+        // When dark mode is activated
         sombre.selectedProperty().addListener((obs, oldV, newV) -> {
             if (newV) {
                 versClair.stop();
@@ -184,7 +191,7 @@ public class Parametre {
             }
         });
 
-        // Quand on active le mode clair
+        // When light mode is activated
         clair.selectedProperty().addListener((obs, oldV, newV) -> {
             if (newV) {
                 versSombre.stop();
@@ -192,7 +199,7 @@ public class Parametre {
             }
         });
 
-        // --- SECTION COMMENT JOUER ---
+        // --- HOW TO PLAY SECTION ---
         VBox jouerBox = new VBox(10);
         jouerBox.setStyle(styleBloc);
         Label jouerLabel = new Label("Comment jouer");
@@ -219,7 +226,7 @@ public class Parametre {
 
         jouerBox.getChildren().addAll(jouerLabel, jouerArea);
 
-        // --- SECTION CONDITIONS D’UTILISATION ---
+        // --- TERMS OF USE SECTION ---
         VBox conditionBox = new VBox(10);
         conditionBox.setStyle(styleBloc);
         Label conditionLabel = new Label("Conditions d’utilisation");
@@ -246,7 +253,7 @@ public class Parametre {
 
         conditionBox.getChildren().addAll(conditionLabel, conditionArea);
 
-        // ======== STRUCTURE CENTRÉE ========
+        // ======== CENTERED STRUCTURE ========
         GridPane grid = new GridPane();
         grid.setHgap(40);
         grid.setVgap(40);
@@ -260,11 +267,16 @@ public class Parametre {
         contenuPrincipal.getChildren().add(grid);
         contener.setCenter(contenuPrincipal);
 
-        // ======== BARRE DE NAVIGATION EN BAS ========
+        // ======== BOTTOM NAVIGATION BAR ========
         BottomNavBarre bottom = new BottomNavBarre(parametre, primaryStage, clientPrincipal,5);
 		contener.setBottom(bottom.getBottomNavBarre());
     }
 
+    /**
+     * Gets the settings scene.
+     *
+     * @return The Scene object representing the settings screen.
+     */
     public Scene getSceneParametre() {
         return this.parametre;
     }

@@ -1,75 +1,83 @@
-	package classesPrincipales;
+package classesPrincipales;
+
+import java.util.ArrayList;
+
+import block.Block;
+import block.BlockCombat;
+import block.BlockCreationCarte;
+import block.BlockDebloquageCarte;
+import block.BlockEchange;
+import block.BlockSuppressionCarte;
+import javafx.beans.binding.Bindings;
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.effect.InnerShadow;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.stage.Stage;
+import logic.Client;
+import logic.RequetesBaseDeDonnees;
+import view.BottomNavBarre;
+import logic.Serveur;
+
+public class Historique {
+	private Scene historique;
+	private Client clientPrincipal;
+	private ObservableList<Block> historiqueJoueur = FXCollections.observableArrayList();
+	private ArrayList<Block> currentHistorique = new ArrayList<>();
+	private ObservableList<Boolean> boutonsActive;
 	
-	import java.util.ArrayList;
+	private ToggleButton combatsGagnesBoutton;
+	private ToggleButton combatsPerdusBoutton;
+	private ToggleButton echangesBoutton;
+	private ToggleButton creationCarteBoutton;
+	private ToggleButton debloquageCarteBouton;
+	private ToggleButton suppressionCarteBouton;
 	
-	import block.Block;
-	import block.BlockCombat;
-	import block.BlockCreationCarte;
-	import block.BlockDebloquageCarte;
-	import block.BlockEchange;
-	import block.BlockSuppressionCarte;
-	import javafx.beans.binding.Bindings;
-	import javafx.collections.FXCollections;
-	import javafx.collections.ListChangeListener;
-	import javafx.collections.ObservableList;
-	import javafx.geometry.Insets;
-	import javafx.geometry.Pos;
-	import javafx.scene.Scene;
-	import javafx.scene.control.Label;
-	import javafx.scene.control.ScrollPane;
-	import javafx.scene.control.Separator;
-	import javafx.scene.control.ToggleButton;
-	import javafx.scene.effect.DropShadow;
-	import javafx.scene.effect.InnerShadow;
-	import javafx.scene.layout.BorderPane;
-	import javafx.scene.layout.HBox;
-	import javafx.scene.layout.VBox;
-	import javafx.scene.paint.Color;
-	import javafx.scene.text.Font;
-	import javafx.scene.text.FontWeight;
-	import javafx.stage.Stage;
-	import logic.Client;
-	import logic.RequetesBaseDeDonnees;
-	import view.BottomNavBarre;
-	import logic.Serveur;
-	
-	public class Historique {
-		private Scene historique;
-		private Client clientPrincipal;
-		private ObservableList<Block> historiqueJoueur = FXCollections.observableArrayList();
-		private ArrayList<Block> currentHistorique = new ArrayList<>();
-		private ObservableList<Boolean> boutonsActive;
-		
-		private ToggleButton combatsGagnesBoutton;
-		private ToggleButton combatsPerdusBoutton;
-		private ToggleButton echangesBoutton;
-		private ToggleButton creationCarteBoutton;
-		private ToggleButton debloquageCarteBouton;
-		private ToggleButton suppressionCarteBouton;
-		
-		 String BUTTON_STYLE = "-fx-border-radius: 10; -fx-border-width: 2; -fx-border-color: transparent; "
+	 String BUTTON_STYLE = "-fx-border-radius: 10; -fx-border-width: 2; -fx-border-color: transparent; "
 		            + " -fx-background-radius: 10; -fx-padding: 10 20; "
 		            + "-fx-font-size: 16px; -fx-text-fill: #37966F;";
+	
+	
+	/**
+	 * Constructor for the Historique class.
+	 * Initializes the history scene, sets up the layout, creates the bottom navigation bar,
+	 * and configures the event listeners for the filter buttons.
+	 *
+	 * @param primaryStage The primary stage of the application.
+	 * @param cp The main client instance containing user data.
+	 */
+	public Historique(Stage primaryStage,Client cp)
+	{
+		this.clientPrincipal=cp;
+		primaryStage.setTitle("K-CARTES - Historique");
+		BorderPane contener = new BorderPane();
+		historique = new Scene(contener,primaryStage.getScene().getWidth(),primaryStage.getScene().getHeight());
 		
+		contener.setStyle("""
+			    -fx-background-color: linear-gradient(to right, #D4F7E6 0%, #FFFFFF 10%, #FFFFFF 90%, #D4F7E6 100%);
+			""");
+		BottomNavBarre bottom = new BottomNavBarre(historique, primaryStage, this.clientPrincipal,4);
+		contener.setBottom(bottom.getBottomNavBarre());
 		
-		public Historique(Stage primaryStage,Client cp)
-		{
-			this.clientPrincipal=cp;
-			primaryStage.setTitle("K-CARTES - Historique");
-			BorderPane contener = new BorderPane();
-			historique = new Scene(contener,primaryStage.getScene().getWidth(),primaryStage.getScene().getHeight());
-			
-			contener.setStyle("""
-				    -fx-background-color: linear-gradient(to right, #D4F7E6 0%, #FFFFFF 10%, #FFFFFF 90%, #D4F7E6 100%);
-				""");
-			BottomNavBarre bottom = new BottomNavBarre(historique, primaryStage, this.clientPrincipal,4);
-			contener.setBottom(bottom.getBottomNavBarre());
-			
-			boutonsActive = FXCollections.observableArrayList(false,false,false,false,false,false);
-			
-			Label titre = new Label("Voici votre Historique "+clientPrincipal.getNomUtilisateur()+" !"); 
-			titre.styleProperty().bind( historique.widthProperty() 
-					.multiply(20.0).divide(900) .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial';"
+		boutonsActive = FXCollections.observableArrayList(false,false,false,false,false,false);
+		
+		Label titre = new Label("Voici votre Historique "+clientPrincipal.getNomUtilisateur()+" !"); 
+		titre.styleProperty().bind( historique.widthProperty() 
+				.multiply(20.0).divide(900) .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial';"
 							+ " -fx-font-weight: bold; -fx-text-fill: #36454F;"
 							+ " -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);") ); 
 			Separator separator = new Separator();
@@ -90,7 +98,7 @@
 			HBox historiquePlusBoutons = new HBox(50,hitoriqueLabelPlusScrollPane,creationBouttonsToggle());
 			historiquePlusBoutons.setAlignment(Pos.CENTER);
 	
-			// Conteneur global
+			// Global container
 			VBox navBarrePlusHistoriqueBox = new VBox(10, historiquePlusBoutons, bottom.getBottomNavBarre());
 			navBarrePlusHistoriqueBox.setAlignment(Pos.CENTER);
 			
@@ -106,6 +114,13 @@
 	
 		}
 		
+		/**
+		 * Generates the ScrollPane containing the history blocks.
+		 * Fetches the client's action history, filters it based on the active toggles,
+		 * and wraps it in a responsive ScrollPane.
+		 *
+		 * @return A ScrollPane containing the filtered history items.
+		 */
 		public ScrollPane recupScrollPane()
 		{
 			VBox collectionVBox = new VBox();
@@ -160,13 +175,13 @@
 			
 			collectionVBox.getChildren().addAll(baseHistorique);
 			
-			// --- ScrollPane qui s’adapte exactement à la taille prévue ---
+			// --- ScrollPane that adapts exactly to the expected size ---
 			ScrollPane scrollPane = new ScrollPane(collectionVBox);
 			scrollPane.setFitToWidth(true);
 			scrollPane.setFitToHeight(true);
 			scrollPane.setStyle("-fx-background-color: transparent;");
 	
-			// Liens responsifs
+			// Responsive bindings
 			scrollPane.minWidthProperty().bind(historique.widthProperty().multiply(800).divide(1200));
 			scrollPane.maxWidthProperty().bind(historique.widthProperty().multiply(800).divide(1200));
 			scrollPane.minHeightProperty().bind(historique.heightProperty().multiply(600).divide(900));
@@ -185,6 +200,11 @@
 			return scrollPane;
 		}
 		
+		/**
+		 * Resets and filters the current history list.
+		 * Clears the currently displayed history and repopulates it based on the
+		 * state of the filter toggle buttons (wins, losses, exchanges, etc.).
+		 */
 		public void resetCurrentHistorique()
 		{
 			currentHistorique.clear();
@@ -221,6 +241,13 @@
 		}
 		
 		
+		/**
+		 * Creates the vertical box containing the filter buttons.
+		 * Initializes all toggle buttons for filtering history events and assigns
+		 * their listeners to update the `boutonsActive` list.
+		 *
+		 * @return A VBox containing all the filter toggle buttons.
+		 */
 		public VBox creationBouttonsToggle()
 		{
 			VBox les6Boutons = new VBox(30);
@@ -267,15 +294,30 @@
 			return les6Boutons;
 		}
 		
+		/**
+		 * Creates a standard drop shadow effect.
+		 * The shadow is offset to the right and bottom, with a specific opacity to be clearly visible.
+		 *
+		 * @return A configured DropShadow object.
+		 */
 		public static DropShadow creerOmbre() {
 		    DropShadow shadow = new DropShadow();
 		    shadow.setRadius(10);
-		    shadow.setOffsetX(6);  // décalé vers la droite
-		    shadow.setOffsetY(6);  // décalé vers le bas
-		    shadow.setColor(Color.rgb(0, 0, 0, 0.5)); // plus dense pour bien se voir
+		    shadow.setOffsetX(6);  // offset to the right
+		    shadow.setOffsetY(6);  // offset downwards
+		    shadow.setColor(Color.rgb(0, 0, 0, 0.5)); // denser to be clearly visible
 		    return shadow;
 		}
 		
+		/**
+		 * Helper method to create a styled ToggleButton.
+		 * Configures the button's font, size, colors, and initial state.
+		 *
+		 * @param nomBouton The text to display on the button.
+		 * @param color The base background color of the button.
+		 * @param colorHover The background color when the mouse hovers over the button.
+		 * @return A fully styled and configured ToggleButton.
+		 */
 		private ToggleButton creerButton(String nomBouton, String color, String colorHover)
 		{
 			
@@ -304,13 +346,22 @@
 			
 			newButton.hoverProperty().addListener((obs, oldVal, newVal) -> updateButtonStyle(newButton, color, colorHover));
 			newButton.selectedProperty().addListener((obs, oldVal, newVal) -> updateButtonStyle(newButton, color, colorHover));
-			updateButtonStyle(newButton, color, colorHover); // état initial
+			updateButtonStyle(newButton, color, colorHover); // initial state
 	
 			newButton.setEffect(creerOmbre());
 			
 			return newButton;
 		}
 		
+		/**
+		 * Updates the visual style of a button based on its state.
+		 * Adjusts the background color and shadow effect depending on whether the button
+		 * is hovered or selected.
+		 *
+		 * @param button The ToggleButton to update.
+		 * @param color The base color of the button.
+		 * @param colorHover The hover color of the button.
+		 */
 		private void updateButtonStyle(ToggleButton button, String color, String colorHover) {
 		    boolean hovered = button.isHover();
 		    boolean selected = button.isSelected();
@@ -341,6 +392,11 @@
 		}
 		
 		
+		/**
+		 * Gets the history scene.
+		 *
+		 * @return The Scene object representing the history view.
+		 */
 		public Scene getSceneHistorique()
 		{
 			return this.historique;

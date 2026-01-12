@@ -64,6 +64,12 @@ public class CreationCarte {
 	
 	private BooleanProperty carteValideProperty = new SimpleBooleanProperty(true);
 	
+	/**
+	 * Constructor for the CreationCarte class.
+	 * Initializes the scene, sets up the layout, and handles the logic for validating and saving a new card.
+	 * * @param pm The primary stage of the application.
+	 * @param cp The main client connected to the application.
+	 */
 	public CreationCarte(Stage pm,Client cp)
 	{
 		primaryStage = pm;
@@ -147,30 +153,30 @@ public class CreationCarte {
 				int newId = clientPrincipal.getServeur().getFreeIdCarte();
 				carte.setId(newId);
 
-				String extension = ".png"; // à adapter si besoin
+				String extension = ".png"; // adapt if needed
 
 				int idImage = 0;
 
-				// --- Vérifie si l'image choisie est une carte de la collection ---
+				// --- Checks if the chosen image is a collection card ---
 				boolean estCarteCollection = false;
 				String cheminOriginal = carte.getCheminImage();
 				try {
-					// récupère le nom du fichier sans le chemin
+					// retrieves the file name without the path
 					String nomFichier = new File(cheminOriginal).getName();
-					// enlève l'extension .png
+					// removes the .png extension
 					String numero = nomFichier.replace(".png", "");
 					int numCarte = Integer.parseInt(numero);
 
 					if (numCarte >= 1 && numCarte <= 50) {
 						estCarteCollection = true;
-						idImage = numCarte; // <-- récupère le numéro de la carte
+						idImage = numCarte; // <-- retrieves the card number
 					}
 				} catch (NumberFormatException ignored) {
-					// si ce n'est pas un numéro valide, c'est une carte personnalisée
+					// if it is not a valid number, it is a custom card
 				}
 
 				if (!estCarteCollection) {
-					idImage = newId; // pour les cartes personnalisées, idImage = newId
+					idImage = newId; // for custom cards, idImage = newId
 
 					File dossierDestination = new File("images_personnalisees");
 					if (!dossierDestination.exists()) dossierDestination.mkdirs();
@@ -183,16 +189,16 @@ public class CreationCarte {
 						java.nio.file.StandardCopyOption.REPLACE_EXISTING
 					);
 
-					// mise à jour du chemin dans l’objet Carte
+					// update path in Carte object
 					carte.setCheminImage("images_personnalisees/" + newId + extension);
 				} else {
-					// carte de la collection : chemin reste dans images_cartes
+					// collection card: path remains in images_cartes
 					carte.setCheminImage(cheminOriginal);
 				}
 
 				if(idImage<50)
 				{
-					// --- appel BDD ---
+					// --- DB call ---
 					clientPrincipal.getServeur().creerCarte(
 						("" + newId),
 						carte.getTitre(),
@@ -205,7 +211,7 @@ public class CreationCarte {
 					);
 				}else
 				{
-					// --- appel BDD ---
+					// --- DB call ---
 					clientPrincipal.getServeur().creerCarte(
 						("" + newId),
 						carte.getTitre(),
@@ -219,10 +225,10 @@ public class CreationCarte {
 				}
 				
 
-				// --- donne la carte au joueur ---
+				// --- gives the card to the player ---
 				clientPrincipal.obtientUneCarteHorsCollection(carte);
 
-				// --- retour à l'accueil ---
+				// --- return to home screen ---
 				EcranAccueil accueil = new EcranAccueil(primaryStage, clientPrincipal);
 				primaryStage.setScene(accueil.getSceneEcranAccueil());
 
@@ -258,6 +264,10 @@ public class CreationCarte {
 	}
 	
 	
+	/**
+	 * Generates the VBox containing the card preview and the buttons for random generation or image selection.
+	 * * @return A VBox containing the card visual and the image control buttons.
+	 */
 	public VBox cartePlusBoutonAleatoire()
 	{
 		VBox cartePlusCarteAleatoire = new VBox(15);
@@ -365,12 +375,12 @@ public class CreationCarte {
     	    javafx.stage.FileChooser fileChooser = new javafx.stage.FileChooser();
     	    fileChooser.setTitle("Choisir une image pour la carte");
 
-    	    // Filtre : on n'autorise que les images
+    	    // Filter: allow only images
     	    FileChooser.ExtensionFilter imageFilter =
     	            new FileChooser.ExtensionFilter("Images (.png, .jpg, .jpeg)", "*.png", "*.jpg", "*.jpeg");
     	    fileChooser.getExtensionFilters().add(imageFilter);
 
-    	    // Ouvre la boîte de dialogue
+    	    // Opens the dialog box
     	    File fichierSelectionne = fileChooser.showOpenDialog(((Node) event.getSource()).getScene().getWindow());
 
 			if (fichierSelectionne != null) {
@@ -427,6 +437,11 @@ public class CreationCarte {
 		return cartePlusCarteAleatoire;
 	}
 
+	/**
+	 * Creates the form allowing the user to modify the card's characteristics.
+	 * Includes inputs for name, color/rarity, description, attack, and HP.
+	 * * @return A VBox containing the input fields and the validate button.
+	 */
 	public VBox caracteristiquesCarteBoutons() {
 	    final String styleGen = "-fx-border-radius: 10; -fx-border-width: 3; -fx-border-color: #37966F; "
 	            + "-fx-background-color: #D4F7E6; -fx-background-radius: 10; -fx-padding: 10 10; "
@@ -436,13 +451,13 @@ public class CreationCarte {
 	    formulaire.setAlignment(Pos.CENTER);
 	    formulaire.setPadding(new Insets(20));
 
-	    // --- Nom de la carte
+	    // --- Card name
 	    Label lblNom = new Label("Nom de la carte :");
 	    TextField tfNom = new TextField();
 	    tfNom.setPromptText("Entrez le nom de la carte");
 	    tfNom.setText(nom);
 	    tfNom.setStyle(styleGen);
-	    tfNom.setMaxWidth(Double.MAX_VALUE); // S'étend dans la VBox parente
+	    tfNom.setMaxWidth(Double.MAX_VALUE); // Expands in parent VBox
 	    tfNom.setTextFormatter(new TextFormatter<String>(change ->
 	    change.getControlNewText().length() <= 20 ? change : null));
 	    tfNom.textProperty().addListener((obs, oldVal, newVal) -> {
@@ -452,7 +467,7 @@ public class CreationCarte {
 	    VBox vNom = new VBox(5, lblNom, tfNom);
 	    vNom.setMaxWidth(Double.MAX_VALUE);
 
-	    // --- Couleur
+	    // --- Color
 	    Label lblCouleur = new Label("Couleur principale :");
 	    Button btnCouleur = new Button("Choisir une rareté");
 	    Rectangle rectCouleur = new Rectangle(20, 20, selectedColor[0]);
@@ -484,23 +499,23 @@ public class CreationCarte {
 	    titrePlusCouleurs.getColumnConstraints().addAll(cc, cc);
 
 	    // Ajout des VBox au GridPane
-	    titrePlusCouleurs.add(vNom, 0, 0); // Colonne 0, Ligne 0
-	    titrePlusCouleurs.add(vCouleur, 1, 0); // Colonne 1, Ligne 0
+	    titrePlusCouleurs.add(vNom, 0, 0); // Column 0, Row 0
+	    titrePlusCouleurs.add(vCouleur, 1, 0); // Column 1, Row 0
 	    
 	    
-	    // Popup de sélection des couleurs (inchangé)
+	    // Color selection popup (unchanged)
 	    Popup popupCouleurs = new Popup();
 	    HBox palette = new HBox(8);
 	    palette.setPadding(new Insets(8));
 	    palette.setStyle("-fx-background-color: white; -fx-border-color: #666; -fx-border-radius: 6; -fx-background-radius: 6;");
 
 	    Color[] couleurs = new Color[]{
-	            Color.web("#A8E27B"), // vert "0xa8e27bff"
-	            Color.web("#98E8FF"), // bleu "0x98e8ffff"
+	            Color.web("#A8E27B"), // green "0xa8e27bff"
+	            Color.web("#98E8FF"), // blue "0x98e8ffff"
 	            Color.web("#FF99FF"), // violet "0xff99ffff"
-	            Color.web("#FF8686"), // rouge "0xff8686ff"
+	            Color.web("#FF8686"), // red "0xff8686ff"
 	            Color.web("#FF9933"), // orange "0xff9933ff"
-	            Color.web("#FFFF66")  // jaune "0xffff66ff"
+	            Color.web("#FFFF66")  // yellow "0xffff66ff"
 	    };
 
 
@@ -509,7 +524,7 @@ public class CreationCarte {
 	        r.setStroke(Color.WHITE);
 	        r.setStrokeWidth(2);
 
-	        // --- Effet de survol : bordure bleue quand la souris passe dessus
+	        // --- Hover effect: blue border when mouse is over
 	        r.setOnMouseEntered(e -> {
 	            r.setStroke(Color.BLUE);
 	            r.setStrokeWidth(2);
@@ -520,7 +535,7 @@ public class CreationCarte {
 	            r.setStrokeWidth(2);
 	        });
 
-	        // --- Clic : sélectionne la couleur
+	        // --- Click: selects the color
 	        r.setOnMouseClicked(e -> {
 	            selectedColor[0] = c;
 	            rectCouleur.setFill(c);
@@ -548,7 +563,7 @@ public class CreationCarte {
 	        }
 	    });
 
-	    // --- Description (inchangé)
+	    // --- Description (unchanged)
 	    Label lblDescription = new Label("Description :");
 	    TextArea taDescription = new TextArea();
 	    taDescription.setPromptText("Décrivez la carte (100 caractères max)");
@@ -559,9 +574,9 @@ public class CreationCarte {
 	    taDescription.setMaxWidth(Double.MAX_VALUE); 
 	    taDescription.textProperty().addListener((obs, oldVal, newVal) -> {
 	        if (newVal.length() > 76) {
-	            taDescription.setText(oldVal); // limite de caractères
+	            taDescription.setText(oldVal); // character limit
 	        } else if (newVal.contains("\n")) {
-	            taDescription.setText(newVal.replace("\n", "")); // supprime les retours à la ligne
+	            taDescription.setText(newVal.replace("\n", "")); // removes line breaks
 	        }
 	        if (!newVal.equals(oldVal)) carteValideProperty.set(false);
 	    });
@@ -591,7 +606,7 @@ public class CreationCarte {
 	    HBox.setHgrow(vAttaque, Priority.ALWAYS);
 	    HBox.setHgrow(vPV, Priority.ALWAYS);
 
-	    // --- Bouton valider (inchangé)
+	    // --- Validate button (unchanged)
 	    Button btnValider = new Button("Valider les changements");
 	    btnValider.setStyle(styleGen);
 	    btnValider.setMaxWidth(300); 
@@ -634,6 +649,12 @@ public class CreationCarte {
 	    return formulaire;
 	}
 	
+	/**
+	 * Creates and configures the Spinner for the Attack attribute.
+	 * Adds listeners to prevent invalid input.
+	 * * @param styleGen The CSS style string to apply to the spinner.
+	 * @return A configured Spinner for integer values.
+	 */
 	public Spinner<Integer> getSpinnerAtk(String styleGen)
 	{
 	    Spinner<Integer> spAttaque = new Spinner<>();
@@ -645,11 +666,11 @@ public class CreationCarte {
 
 	    TextField edAttaque = spAttaque.getEditor();
 
-	    // --- Empêche la saisie de tout caractère non numérique (comme "-")
+	    // --- Prevents entry of any non-numeric character (like "-")
 	    edAttaque.textProperty().addListener((obs, oldVal, newVal) -> {
 	        if (newVal != null && !newVal.matches("\\d*")) {
 	            edAttaque.setText(newVal.replaceAll("[^\\d]", ""));
-	            return; // évite de continuer le reste tant qu'on nettoie
+	            return; // avoid continuing the rest while cleaning
 	        }
 
 	        if (newVal == null || newVal.isEmpty()) {
@@ -689,6 +710,12 @@ public class CreationCarte {
 	    return spAttaque;
 	}
 
+	/**
+	 * Creates and configures the Spinner for the PV (Health Points) attribute.
+	 * Adds listeners to prevent invalid input.
+	 * * @param styleGen The CSS style string to apply to the spinner.
+	 * @return A configured Spinner for integer values.
+	 */
 	public Spinner<Integer> getSpinnerPv(String styleGen)
 	{
 	    Spinner<Integer> spPV = new Spinner<>();
@@ -700,7 +727,7 @@ public class CreationCarte {
 
 	    TextField edPV = spPV.getEditor();
 
-	    // --- Empêche la saisie de tout caractère non numérique (comme "-")
+	    // --- Prevents entry of any non-numeric character (like "-")
 	    edPV.textProperty().addListener((obs, oldVal, newVal) -> {
 	        if (newVal != null && !newVal.matches("\\d*")) {
 	            edPV.setText(newVal.replaceAll("[^\\d]", ""));
@@ -745,6 +772,11 @@ public class CreationCarte {
 	    return spPV;
 	}
 	
+	/**
+	 * Determines the rarity of a card based on the selected color code.
+	 * * @param x The hex string representing the color.
+	 * @return The corresponding Rarete enum value.
+	 */
 	public Rarete newRareteWithColor(String x)
 	{
 		switch (x) {
@@ -766,10 +798,14 @@ public class CreationCarte {
         case "0xffff66ff": 
             return Rarete.LEGENDAIRE;
 		}
-		return rarete; // Normalement ca devrait jamais arriver ici...
+		return rarete; // Normally it should never arrive here...
 	}
 	
 	
+	 /**
+	  * Retrieves the filename of a random image from the "images_cartes" directory.
+	  * * @return The name of a randomly selected file, or null if no files are found.
+	  */
 	 public static String recupererCheminImageAleatoire() 
 	 {
 	        File dossier = new File("images_cartes");
@@ -788,6 +824,10 @@ public class CreationCarte {
 	
 	
 	
+	/**
+	 * Gets the Scene object for the card creation screen.
+	 * * @return The Scene object.
+	 */
 	public Scene getSceneCreationCarte()
 	{
 		return this.creationCarte;

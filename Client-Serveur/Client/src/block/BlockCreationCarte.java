@@ -14,6 +14,13 @@ public class BlockCreationCarte extends Block {
 	private String nomCarte;
     private int idCarte;
 	    
+    /**
+     * Constructor for the BlockCreationCarte class.
+     * Initializes a block representing the creation of a card, displaying details like card name, ID, and creation time.
+     * @param timestampString The timestamp of the creation event.
+     * @param nomCarte The name of the created card.
+     * @param idCarte The unique identifier of the created card.
+     */
 	public BlockCreationCarte(String timestampString, String nomCarte,int idCarte) 
 	{
 
@@ -84,8 +91,15 @@ public class BlockCreationCarte extends Block {
 		contener.getChildren().addAll(titre,separateur,infosCarte,labelDateEtHeure);
 	}
 	
+    /**
+     * Retrieves the name of the created card.
+     * @return The name of the card as a String.
+     */
 	public String getNomCarte() { return nomCarte; }
+	
+    /**
+     * Retrieves the unique identifier of the created card.
+     * @return The ID of the card.
+     */
     public int getIdCarte() { return idCarte; }
 }
-
-

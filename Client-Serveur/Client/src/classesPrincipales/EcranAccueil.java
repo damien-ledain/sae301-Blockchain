@@ -36,7 +36,7 @@ import view.Carte;
 
 public class EcranAccueil {
 	private Scene ecranAccueil;
-    private StackPane carteContener; // Pour stocker le conteneur de la carte
+    private StackPane carteContener; // To store the card container
     private Client clientPrincipal;
 	private Stage primaryStage;
     
@@ -46,7 +46,13 @@ public class EcranAccueil {
     final String HOVER_STYLE = "-fx-background-color: #A0D8FF; -fx-border-color: #37966F;";
 
 
-	
+	/**
+	 * Constructor for the Home Screen class.
+	 * Initializes the main interface, the daily card, and the layout components.
+	 *
+	 * @param pm The primary stage of the JavaFX application.
+	 * @param cp The main client object containing user data.
+	 */
 	public EcranAccueil(Stage pm,Client cp)
 	{ 
 		this.clientPrincipal = cp;
@@ -71,7 +77,7 @@ public class EcranAccueil {
 	    Button changerLaMain = new Button("Changer Votre Main");
 	    changerLaMain.setStyle(BUTTON_STYLE);
 
-	    // Bind largeur/hauteur proportionnelles à la fenêtre
+	    // Bind width/height proportional to the window
 	    changerLaMain.prefWidthProperty().bind(
 	        ecranAccueil.widthProperty().multiply(300.0 / 1200.0)
 	    );
@@ -182,10 +188,16 @@ public class EcranAccueil {
 	
 	
 	
-	
+	/**
+	 * Creates the user profile panel containing the profile picture and navigation buttons.
+	 * Handles the profile picture logic, click events, and responsive sizing.
+	 *
+	 * @param primaryStage The primary stage used for scene transitions.
+	 * @return A VBox containing the profile section elements.
+	 */
 	public VBox creerPanneauProfil(Stage primaryStage) {
 
-		// === Photo de profil ===
+		// === Profile Picture ===
 		StackPane photoContener = new StackPane();
 		photoContener.setPrefSize(80, 80);
 		photoContener.setMaxSize(80, 80);
@@ -213,44 +225,44 @@ public class EcranAccueil {
 		ImageView profileImageView = new ImageView(image);
 		profileImageView.setPreserveRatio(true);
 
-		// Bind taille de l’image
+		// Bind image size
 		profileImageView.fitWidthProperty().bind(
 		    ecranAccueil.widthProperty().multiply(80.0 / 1200.0)
 		);
 		profileImageView.fitHeightProperty().bind(profileImageView.fitWidthProperty());
 
-		// Bind conteneur
+		// Bind container
 		photoContener.prefWidthProperty().bind(profileImageView.fitWidthProperty());
 		photoContener.prefHeightProperty().bind(profileImageView.fitHeightProperty());
 
-		// Clip circulaire
+		// Circular clip
 		Circle clip = new Circle();
 		clip.radiusProperty().bind(profileImageView.fitWidthProperty().divide(2));
 		clip.centerXProperty().bind(profileImageView.fitWidthProperty().divide(2));
 		clip.centerYProperty().bind(profileImageView.fitHeightProperty().divide(2));
 		profileImageView.setClip(clip);
 
-		// === Bordure circulaire ===
+		// === Circular Border ===
 		Circle borderCircle = new Circle();
 		borderCircle.radiusProperty().bind(profileImageView.fitWidthProperty().divide(2));
 		borderCircle.setFill(Color.TRANSPARENT);
 
-		// Bordure transparente au départ
+		// Transparent border initially
 		borderCircle.setStroke(Color.TRANSPARENT);
 		borderCircle.setStrokeWidth(3);
 
 		photoContener.getChildren().addAll(profileImageView, borderCircle);
 
-		// === Hover : effet bleu ===
+		// === Hover: blue effect ===
 		photoContener.setOnMouseEntered(e -> {
-		    borderCircle.setStroke(Color.web("#3796FF")); // bleu
+		    borderCircle.setStroke(Color.web("#3796FF")); // blue
 		});
 
 		photoContener.setOnMouseExited(e -> {
-		    borderCircle.setStroke(Color.TRANSPARENT); // retour transparent
+		    borderCircle.setStroke(Color.TRANSPARENT); // return to transparent
 		});
 
-		// Click = ouverture scène utilisateur
+		// Click = open user scene
 		photoContener.setOnMouseClicked(event -> {
 		    Utilisateur uti = new Utilisateur(primaryStage, clientPrincipal,clientPrincipal.getCartePrefere());
 		    primaryStage.setScene(uti.getSceneUtilisateur());
@@ -258,7 +270,7 @@ public class EcranAccueil {
 
 		photoContener.setEffect(Historique.creerOmbre());
 
-	    // === Bouton Collection ===
+	    // === Collection Button ===
 		Label labelColl = new Label("Collection");
 		labelColl.styleProperty().bind(
             ecranAccueil.widthProperty()
@@ -269,7 +281,7 @@ public class EcranAccueil {
 		collectionButton.setGraphic(labelColl);
 	    collectionButton.setStyle(BUTTON_STYLE);
 
-	    // Bind largeur/hauteur proportionnelles à la fenêtre
+	    // Bind width/height proportional to the window
 	    collectionButton.prefWidthProperty().bind(
 	        ecranAccueil.widthProperty().multiply(200.0 / 1200.0)
 	    );
@@ -292,7 +304,7 @@ public class EcranAccueil {
 	    });
 	    
 
-	    // === Bouton Créer une carte ===
+	    // === Create Card Button ===
 		Label labelCreer = new Label("Créer Carte");
 		labelCreer.styleProperty().bind(
             ecranAccueil.widthProperty()
@@ -337,11 +349,11 @@ public class EcranAccueil {
 			clientPrincipal.getCurrentNavBarre().desactiverBoutonEchange();
 		}
 
-	    // === VBox principale ===
+	    // === Main VBox ===
 	    VBox profilVBox = new VBox();
 	    profilVBox.setAlignment(Pos.TOP_CENTER);
 
-	    // Bind de l’espacement et des marges
+	    // Bind spacing and margins
 	    profilVBox.spacingProperty().bind(ecranAccueil.heightProperty().multiply(20.0 / 900.0));
 	    profilVBox.paddingProperty().bind(Bindings.createObjectBinding(() ->
 	        new Insets(
@@ -361,7 +373,13 @@ public class EcranAccueil {
 	
 	
 	
-	
+	/**
+	 * Sets up the card slider in the center of the screen.
+	 * Manages the logic for rotating cards and updating the view when the player's hand changes.
+	 *
+	 * @param primaryStage The primary stage of the application.
+	 * @param contener The BorderPane where the slider will be placed.
+	 */
 	public void slideur(Stage primaryStage,BorderPane contener)
 	{
 		ArrayList<Carte> arrayListCopy = new ArrayList<Carte>(clientPrincipal.getMainJoueur());
@@ -371,7 +389,7 @@ public class EcranAccueil {
 	    HBox sliderBox = new HBox(20);
 		sliderBox.setAlignment(Pos.CENTER);
 
-		// Boutons de test
+		// Test buttons
 		
 		String BUTTON_STYLE = "-fx-border-radius: 20; -fx-border-width: 3; -fx-border-color: #37966F; "
 	            + "-fx-background-color: #D4F7E6; -fx-background-radius: 20;  -fx-padding: 10 20;"
@@ -506,6 +524,17 @@ public class EcranAccueil {
 	
 	
 	
+	/**
+	 * Creates a horizontal line of cards with visual effects.
+	 * Displays cards with specific sizes and translations based on their position.
+	 *
+	 * @param primaryStage The primary stage.
+	 * @param scene The current scene.
+	 * @param quelleScene A string indicating which scene calls this method (affects layout).
+	 * @param cartes The list of cards to display.
+	 * @param cp The client object.
+	 * @return An HBox containing the line of cards.
+	 */
 	public static HBox ligneCartes(Stage primaryStage,Scene scene,String quelleScene,ArrayList<Carte> cartes,Client cp)
 	{
 		HBox ligneCartes = new HBox(15);
@@ -551,6 +580,14 @@ public class EcranAccueil {
 
     
     
+    /**
+     * Creates or retrieves the "Card of the Day".
+     * Checks if the user has already received their daily card and handles the logic accordingly.
+     *
+     * @param primaryStage The primary stage.
+     * @param taille The size for the card display.
+     * @return The created or retrieved Carte object.
+     */
     private Carte creerCarte(Stage primaryStage, int taille) {
     	
     	Carte carte;
@@ -619,6 +656,12 @@ public class EcranAccueil {
     	} 	
     }
 
+	/**
+	 * Configures the top element containing the card.
+	 *
+	 * @param carte The StackPane representing the card.
+	 * @return An HBox containing the aligned card.
+	 */
 	public HBox elementsTop(StackPane carte)
 	{
 		HBox elementsTop = new HBox();
@@ -630,40 +673,52 @@ public class EcranAccueil {
 		return elementsTop;
 	}
 
+	/**
+	 * Generates a random card ID based on rarity probabilities.
+	 *
+	 * @return The ID of the generated card.
+	 */
 	public static int getRandomCard() {
 		Random random = new Random();
 
-        int roll = random.nextInt(100) + 1; // 1 à 100
+        int roll = random.nextInt(100) + 1; // 1 to 100
 
         if (roll <= 55) {
-            // Commune (1 - 13)
+            // Common (1 - 13)
             return 1 + random.nextInt(13);
         } else if (roll <= 55 + 25) {
             // Rare (14 - 24)
             return 14 + random.nextInt(11);
         } else if (roll <= 55 + 25 + 12) {
-            // Épique (25 - 33)
+            // Epic (25 - 33)
             return 25 + random.nextInt(9);
         } else if (roll <= 55 + 25 + 12 + 5) {
-            // Mythique (34 - 41)
+            // Mythic (34 - 41)
             return 34 + random.nextInt(8);
         } else if (roll <= 55 + 25 + 12 + 5 + 2) {
-            // Créateur (42 - 48)
+            // Creator (42 - 48)
             return 42 + random.nextInt(7);
         } else {
-            // Légendaire (49 - 50)
+            // Legendary (49 - 50)
             return 49 + random.nextInt(2);
         }
     }
 	
 	
+	/**
+	 * Adds a scaling animation effect when hovering over a node.
+	 *
+	 * @param node The UI node to apply the effect to.
+	 * @param scaleFactor The factor by which to scale the node.
+	 * @param durationMillis The duration of the animation in milliseconds.
+	 */
 	public static void addHoverScale(Node node, double scaleFactor, double durationMillis) {
-        // Animation d’agrandissement
+        // Growth animation
         ScaleTransition grow = new ScaleTransition(Duration.millis(durationMillis), node);
         grow.setToX(scaleFactor);
         grow.setToY(scaleFactor);
 
-        // Animation de retour
+        // Return animation
         ScaleTransition shrink = new ScaleTransition(Duration.millis(durationMillis), node);
         shrink.setToX(1.0);
         shrink.setToY(1.0);
@@ -679,6 +734,13 @@ public class EcranAccueil {
         });
     }
 	
+	/**
+	 * Plays a single scale transition on a node.
+	 *
+	 * @param node The node to animate.
+	 * @param scale The target scale value.
+	 * @param durationMs The duration of the transition in milliseconds.
+	 */
 	public static void playScaleTransition(Node node, double scale, int durationMs) {
 	    ScaleTransition st = new ScaleTransition(Duration.millis(durationMs), node);
 	    st.setToX(scale);
@@ -686,6 +748,13 @@ public class EcranAccueil {
 	    st.play();
 	}
 	
+	/**
+	 * Creates a copy of a card object.
+	 *
+	 * @param carte The card to be copied.
+	 * @param clientPrincipal The client associated with the card.
+	 * @return A new Carte object with the same attributes as the original.
+	 */
 	public static Carte copieCarte(Carte carte,Client clientPrincipal)
 	{
 		Carte c = new Carte(
@@ -705,6 +774,11 @@ public class EcranAccueil {
 	}
 	
 	
+	/**
+	 * Gets the home screen scene.
+	 *
+	 * @return The Scene object for the home screen.
+	 */
 	public Scene getSceneEcranAccueil()
 	{
 		return this.ecranAccueil;

@@ -17,24 +17,30 @@ import javafx.util.Duration;
 public class ViewCarte {
 
     public Carte carteAffichee;
-    private Scene mainScene;         // scène passée en paramètre (celle affichée par le Stage)
-    private Parent ancienContener;   // racine précédente (Parent)
+    private Scene mainScene;         // scene passed as parameter (the one displayed by the Stage)
+    private Parent ancienContener;   // previous root (Parent)
 
 
+    /**
+     * Constructor for the Card View.
+     * Initializes the view to display a specific card, saving the previous scene state to allow returning later.
+     * @param scene The main application scene.
+     * @param c The card to display.
+     */
     public ViewCarte(Scene scene, Carte c) {
         this.mainScene = scene;
 
-        // --> Important : récupérer la racine courante (Parent)
+        // --> Important: retrieve the current root (Parent)
         this.ancienContener = scene.getRoot();
 
-        // Créer le nouveau root pour afficher la carte (BorderPane)
+        // Create the new root to display the card (BorderPane)
         BorderPane contener = new BorderPane();
 
         this.carteAffichee = c;
         c.getSPCarte().setTranslateX(0);
         addHoverScale(c.getSPCarte(), 1.20, 150);
 
-        // Bind taille si besoin (attention aux bindings dépendant de scene)
+        // Bind size if needed (watch out for bindings depending on scene)
         carteAffichee.tailleCarteProperty().bind(
             mainScene.widthProperty().multiply(180.0 / 640.0)
         );
@@ -43,7 +49,7 @@ public class ViewCarte {
             -fx-background-color: linear-gradient(to right, #D4F7E6 0%, #FFFFFF 10%, #FFFFFF 90%, #D4F7E6 100%);
         """);
 
-        // bottom bar (garde ton code si tu veux)
+        // bottom bar (keep your code if you want)
         HBox bottomNavBarre = new HBox();
         bottomNavBarre.setStyle("""
             -fx-background-color: linear-gradient(to bottom, #FFFFFF 0%, #FFFFFF 1%, #A8E6CF 3%, #A8E6CF 100%);
@@ -54,13 +60,13 @@ public class ViewCarte {
         bottomNavBarre.minHeightProperty().bind(mainScene.heightProperty().multiply(100).divide(640));
         contener.setBottom(bottomNavBarre);
 
-        // centre : la carte
+        // center: the card
         StackPane centre = new StackPane();
         centre.getChildren().add(c.getSPCarte());
         centre.setAlignment(Pos.CENTER);
         contener.setCenter(centre);
 
-        // label top
+        // top label
         Label labelCarteDuJour = new Label("La carte \"" + c.getTitre() + "\" n'est-elle pas magnifique ?");
         labelCarteDuJour.styleProperty().bind(
             mainScene.widthProperty()
@@ -71,7 +77,7 @@ public class ViewCarte {
         BorderPane.setAlignment(labelCarteDuJour, Pos.CENTER);
         BorderPane.setMargin(labelCarteDuJour, new Insets(20, 0, 0, 0));
 
-        // --- flêche gauche
+        // --- left arrow
         Image fleche = new Image(getClass().getResourceAsStream("logos/revenirFleche.png"));
         ImageView flecheView = new ImageView(fleche);
         flecheView.setPickOnBounds(true);
@@ -82,7 +88,7 @@ public class ViewCarte {
         HBox revenirFleche = new HBox(flecheView);
         HBox.setMargin(flecheView, new Insets(0,0,0,40));
 
-        // --- flêche droite (même image, alignement à droite)
+        // --- right arrow (same image, right alignment)
         ImageView flecheView2 = new ImageView(fleche);
         flecheView2.fitWidthProperty().bind(mainScene.widthProperty().multiply(60.0).divide(900));
         flecheView2.fitHeightProperty().bind(flecheView2.fitWidthProperty());
@@ -96,16 +102,16 @@ public class ViewCarte {
         contener.setLeft(revenirFleche);
         contener.setRight(revenirFleche2);
 
-        // --- comportement retour (ramène l'ancien conteneur)
-        // ATTENTION : ici on manipule la même Scene (mainScene). C'est la clé.
+        // --- return behavior (brings back the old container)
+        // WARNING: here we manipulate the same Scene (mainScene). This is the key.
         flecheView.setOnMouseClicked(event -> {
-            // remettre l'ancien root
+            // reset the old root
             mainScene.setRoot(ancienContener);
         });
         flecheView2.setOnMouseClicked(event -> {
             mainScene.setRoot(ancienContener);
         });
-        // si tu veux que cliquer en dehors centre remette aussi
+        // if you want clicking outside the center to reset as well
         contener.setOnMouseClicked(event -> {
             mainScene.setRoot(ancienContener);
         });
@@ -114,6 +120,13 @@ public class ViewCarte {
         mainScene.setRoot(contener);
     }
 
+    /**
+     * Adds a hover scale effect to a node.
+     * Creates a grow/shrink animation when the mouse enters or exits the specified node.
+     * @param node The UI element to apply the effect to.
+     * @param scaleFactor The target scale size (e.g., 1.2 for 20% larger).
+     * @param durationMillis The duration of the transition in milliseconds.
+     */
     public void addHoverScale(Node node, double scaleFactor, double durationMillis) {
         ScaleTransition grow = new ScaleTransition(Duration.millis(durationMillis), node);
         grow.setToX(scaleFactor);
@@ -133,7 +146,12 @@ public class ViewCarte {
         });
     }
 
-    // si tu veux exposer la scène créée (optionnel)
+    /**
+     * Retrieves the current scene.
+     * Helper method to access the modified main scene.
+     * @return The current Scene object.
+     */
+    // if you want to expose the created scene (optional)
     public Scene getSceneViewCarte() {
         return this.mainScene;
     }

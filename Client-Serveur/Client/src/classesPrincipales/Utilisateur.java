@@ -56,6 +56,14 @@ public class Utilisateur {
     private  String EDIT_HOVER_STYLE = "-fx-opacity: 0.7; -fx-scale-x: 1.1; -fx-scale-y: 1.1;";
     private  String EDIT_DEFAULT_STYLE = "-fx-opacity: 1.0; -fx-scale-x: 1.0; -fx-scale-y: 1.0;";
 	
+	/**
+	 * Constructor of the Utilisateur class.
+	 * Initializes the user profile interface with two main containers for different views (profile overview and image selection).
+	 * Sets up the layout, buttons (including disconnect), and navigation.
+	 * * @param pm The primary stage of the application.
+	 * @param cp The main client object containing user data.
+	 * @param newCartePref The ID of the user's preferred card to display (or -1 if none).
+	 */
 	public Utilisateur(Stage pm,Client cp, int newCartePref)
 	{
 		clientPrincipal = cp;
@@ -80,7 +88,7 @@ public class Utilisateur {
 	    seDeconnecter.setStyle(BUTTON_STYLE);
 	    seDeconnecter.setEffect(Historique.creerOmbre());
 
-	    // Bind largeur/hauteur proportionnelles à la fenêtre
+	    // Bind width/height proportional to the window
 	    seDeconnecter.prefWidthProperty().bind(
 	        utilisateur.widthProperty().multiply(400.0 / 1200.0)
 	    );
@@ -240,6 +248,10 @@ public class Utilisateur {
 		
 	}
 	
+	/**
+	 * Switches between the two main border panes (profile view vs. profile picture selection).
+	 * Updates the root of the scene accordingly.
+	 */
 	public void switcherBorderpane()
 	{
 		if(contener1Active)
@@ -253,6 +265,11 @@ public class Utilisateur {
 		}
 	}
 	
+	/**
+	 * Refreshes the content of the first border pane (main profile view).
+	 * Re-generates the profile information, including the profile picture, username edit controls, 
+	 * and the preferred card display with visual effects.
+	 */
 	public void refreshBorderPane1()
 	{
 	    VBox pdpPlusEdit = recupHBoxphotoDeProfil(1);
@@ -275,12 +292,12 @@ public class Utilisateur {
 	        
 	        DropShadow glow = new DropShadow();
 	        glow.setColor(Color.web("#FFA500"));
-	        glow.setRadius(5);      // Plus grand rayon
-	        glow.setSpread(0.1);     // Brillance très intense
+	        glow.setRadius(5);      // Larger radius
+	        glow.setSpread(0.1);     // Very intense glow
 	        glow.setOffsetX(0);
 	        glow.setOffsetY(0);
 
-	        // === Animation : pulsation permanente ===
+	        // === Animation : permanent pulsation ===
 	        Timeline pulse = new Timeline(
 	            new KeyFrame(Duration.ZERO,
 	                new KeyValue(glow.radiusProperty(), 10),
@@ -294,12 +311,12 @@ public class Utilisateur {
 	        pulse.setCycleCount(Animation.INDEFINITE);
 	        pulse.setAutoReverse(true);
 
-	        // appliquer l'effet permanent
+	        // apply permanent effect
 	        cartePrefere.getSPCarte().setEffect(glow);
 
-	        // === Bonus : intensification au survol ===
+	        // === Bonus : intensification on hover ===
 	        cartePrefere.getSPCarte().setOnMouseEntered(e -> {
-	            glow.setRadius(70);  // encore plus gros
+	            glow.setRadius(70);  // even larger
 	            glow.setSpread(0.9); // shine boost
 	        });
 
@@ -308,7 +325,7 @@ public class Utilisateur {
 	            glow.setSpread(0.6);
 	        });
 
-	        // lancer l'animation
+	        // start animation
 	        pulse.play();
 	    }
 
@@ -328,12 +345,12 @@ public class Utilisateur {
 	        TextField textField = new TextField();
 	        textField.setPromptText("Nouveau nom ");
 
-	        // === Limite physique à 20 caractères ===
+	        // === Physical limit to 20 characters ===
 	        textField.setTextFormatter(new TextFormatter<String>(change -> {
 	            if (change.isContentChange()) {
 	                int newLength = change.getControlNewText().length();
 	                if (newLength > 10) {
-	                    return null; // bloque l'entrée
+	                    return null; // blocks input
 	                }
 	            }
 	            return change;
@@ -453,6 +470,10 @@ public class Utilisateur {
 	    contener1.setCenter(finalCenter);
 	}
 	
+	/**
+	 * Refreshes the main profile image displayed in the second border pane.
+	 * Updates the `contenerContener2` children with the current profile picture.
+	 */
 	public void refreshBorderPane2ImagePrincipale()
 	{
 		VBox aAjouter = recupHBoxphotoDeProfil(2);
@@ -462,6 +483,10 @@ public class Utilisateur {
 		
 	}
 	
+	/**
+	 * Initializes the grid of available profile images in the second border pane.
+	 * Creates a selection interface allowing the user to choose a new profile picture from a predefined set.
+	 */
 	public void initialiserBorderPane2Images()
 	{
 		VBox imagesDifferentes = new VBox(20);
@@ -503,10 +528,16 @@ public class Utilisateur {
 	}
 	
 	
+	/**
+	 * Creates a StackPane representing a selectable profile picture.
+	 * Configures the image view, circular clipping, hover effects, and click listener to update the profile picture.
+	 * * @param idImagePdpDansBdd The ID of the image in the database/resources.
+	 * @return A StackPane containing the formatted and interactive profile image.
+	 */
 	public StackPane creerPhotoProfil(int idImagePdpDansBdd)
 	{
 
-	    // === Photo de profil ===
+	    // === Profile picture ===
 	    StackPane photoContener = new StackPane();
 	    photoContener.setPrefSize(60, 60);
 	    photoContener.setMaxSize(60, 60);
@@ -525,35 +556,35 @@ public class Utilisateur {
 	    ImageView profileImageView = new ImageView(image);
 	    profileImageView.setPreserveRatio(true);
 
-	    // Bind taille de l’image
+	    // Bind image size
 	    profileImageView.fitWidthProperty().bind(
 	        utilisateur.widthProperty().multiply(60.0 / 1200.0)
 	    );
 	    profileImageView.fitHeightProperty().bind(profileImageView.fitWidthProperty());
 
-	    // Bind conteneur
+	    // Bind container
 	    photoContener.prefWidthProperty().bind(profileImageView.fitWidthProperty());
 	    photoContener.prefHeightProperty().bind(profileImageView.fitHeightProperty());
 
-	    // Clip circulaire
+	    // Circular clip
 	    Circle clip = new Circle();
 	    clip.radiusProperty().bind(profileImageView.fitWidthProperty().divide(2));
 	    clip.centerXProperty().bind(profileImageView.fitWidthProperty().divide(2));
 	    clip.centerYProperty().bind(profileImageView.fitHeightProperty().divide(2));
 	    profileImageView.setClip(clip);
 
-	    // === Bordure circulaire ===
+	    // === Circular border ===
 	    Circle borderCircle = new Circle();
 	    borderCircle.radiusProperty().bind(profileImageView.fitWidthProperty().divide(2));
 	    borderCircle.setFill(Color.TRANSPARENT);
 
-	    // Bordure transparente au départ
+	    // Transparent border initially
 	    borderCircle.setStroke(Color.TRANSPARENT);
 	    borderCircle.setStrokeWidth(3);
 
 	    photoContener.getChildren().addAll(profileImageView, borderCircle);
 
-	    // === Hover : effet bleu ===
+	    // === Hover : blue effect ===
 	    photoContener.setOnMouseEntered(e -> borderCircle.setStroke(Color.web("#3796FF")));
 	    photoContener.setOnMouseExited(e -> borderCircle.setStroke(Color.TRANSPARENT));
 	    
@@ -566,12 +597,18 @@ public class Utilisateur {
  		});
 
 
-	    // Ombre (si tu veux garder ton effet)
+	    // Shadow (if you want to keep your effect)
 	    photoContener.setEffect(Historique.creerOmbre());
 
 	    return photoContener;
 	}
 	
+	/**
+	 * Creates a styled ImageView for an edit button.
+	 * Sets up responsive sizing, hover scaling effects, and opacity changes.
+	 * * @param edit The Image object for the edit icon.
+	 * @return A configured ImageView acting as an edit button.
+	 */
 	public ImageView newEditView(Image edit)
 	{
 		ImageView editView = new ImageView(edit);
@@ -594,6 +631,12 @@ public class Utilisateur {
 		
 	}
 	
+	/**
+	 * Generates a VBox containing the user's current profile picture and edit controls.
+	 * The layout differs slightly depending on whether it's for the main profile view or the image selection view.
+	 * * @param quelPage Indicator of which page called this method (1 for main profile, 2 for image selection).
+	 * @return A VBox containing the profile picture assembly.
+	 */
 	public VBox recupHBoxphotoDeProfil(int quelPage)
 	{
 		VBox aAjouter = new VBox(20);
@@ -619,7 +662,7 @@ public class Utilisateur {
 			
 		}
 		
-		// === Photo de profil ===
+		// === Profile picture ===
 	    StackPane photoContener = new StackPane();
 	    photoContener.setPrefSize(80, 80);
 	    photoContener.setMaxSize(80, 80);
@@ -628,24 +671,24 @@ public class Utilisateur {
 		ImageView profileImageView = new ImageView(image);
 	    profileImageView.setPreserveRatio(true);
 
-	    // Bind taille de l’image
+	    // Bind image size
 	    profileImageView.fitWidthProperty().bind(
 	        utilisateur.widthProperty().multiply(150.0 / 1200.0)
 	    );
 	    profileImageView.fitHeightProperty().bind(profileImageView.fitWidthProperty());
 
-	    // Bind conteneur
+	    // Bind container
 	    photoContener.prefWidthProperty().bind(profileImageView.fitWidthProperty());
 	    photoContener.prefHeightProperty().bind(profileImageView.fitHeightProperty());
 
-	    // Clip circulaire
+	    // Circular clip
 	    Circle clip = new Circle();
 	    clip.radiusProperty().bind(profileImageView.fitWidthProperty().divide(2));
 	    clip.centerXProperty().bind(profileImageView.fitWidthProperty().divide(2));
 	    clip.centerYProperty().bind(profileImageView.fitHeightProperty().divide(2));
 	    profileImageView.setClip(clip);
 
-	    // === Bordure circulaire ===
+	    // === Circular border ===
 	    Circle borderCircle = new Circle();
 	    borderCircle.radiusProperty().bind(profileImageView.fitWidthProperty().divide(2));
 	    borderCircle.setFill(Color.TRANSPARENT);
@@ -664,11 +707,11 @@ public class Utilisateur {
 		photoContener.setEffect(Historique.creerOmbre());
 		photoContener.getChildren().addAll(profileImageView, borderCircle);
 		
-	    // Bordure transparente au départ
+	    // Transparent border initially
 	    borderCircle.setStroke(Color.web("#FFFFFF"));
 	    borderCircle.setStrokeWidth(3);
 
-	    // === Hover : effet bleu ===
+	    // === Hover : blue effect ===
 	    photoContener.setOnMouseEntered(e -> borderCircle.setStroke(Color.web("#000000")));
 	    photoContener.setOnMouseExited(e -> borderCircle.setStroke(Color.web("#FFFFFF")));
 
@@ -702,7 +745,10 @@ public class Utilisateur {
 	}
 	
 	
-	
+	/**
+	 * Gets the main user scene.
+	 * * @return The Scene object representing the user interface.
+	 */
 	public Scene getSceneUtilisateur()
 	{
 		return this.utilisateur;

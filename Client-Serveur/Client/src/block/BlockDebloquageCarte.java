@@ -14,6 +14,13 @@ public class BlockDebloquageCarte extends Block {
 	private String nomCarte;
     private int idCarte;
 
+    /**
+     * Constructor for the BlockDebloquageCarte class.
+     * Initializes a block representing the unlocking of a card, displaying details like card name, ID, and unlock time.
+     * @param timestampString The timestamp of the unlock event.
+     * @param nomCarte The name of the unlocked card.
+     * @param idCarte The unique identifier of the unlocked card.
+     */
 	public BlockDebloquageCarte(String timestampString, String nomCarte,int idCarte) 
 	{
 
@@ -84,6 +91,15 @@ public class BlockDebloquageCarte extends Block {
 		contener.getChildren().addAll(titre,separateur,infosCarte,labelDateEtHeure);
 	}
 
+    /**
+     * Retrieves the name of the unlocked card.
+     * @return The name of the card as a String.
+     */
 	public String getNomCarte() { return nomCarte; }
+	
+    /**
+     * Retrieves the unique identifier of the unlocked card.
+     * @return The ID of the card.
+     */
     public int getIdCarte() { return idCarte; }
 }

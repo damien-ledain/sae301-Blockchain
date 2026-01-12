@@ -15,6 +15,12 @@ public class Block {
 	 protected HBox contener;
 	 private long date;
 
+	 	/**
+	 	 * Constructor for the Block class.
+	 	 * Initializes the block by parsing the timestamp, formatting the date and time, and setting up the visual container with effects.
+	 	 * @param timestampString The string representation of the timestamp.
+	 	 * @throws NumberFormatException if the timestampString cannot be parsed as a long.
+	 	 */
 	    public Block(String timestampString) 
 	    {
 	    	 	date = Long.parseLong(timestampString);
@@ -47,15 +53,28 @@ public class Block {
 
 	    }
 	    
+	    /**
+	     * Retrieves the formatted date and time.
+	     * Returns an array where the first element is the date and the second is the time.
+	     * @return A String array containing the formatted date and time.
+	     */
 	    public String[] getDateEtHeure() {
 	        return dateEtHeure;
 	    }
 	    
+	    /**
+	     * Retrieves the visual container of the block.
+	     * @return The HBox containing the block's UI elements.
+	     */
 	    public HBox getContenerBlock()
 	    {
 	    	return contener;
 	    }
 	    
+	    /**
+	     * Retrieves the raw timestamp of the block.
+	     * @return The timestamp as a long value.
+	     */
 	    public long getDate()
 	    {
 	    		return date;

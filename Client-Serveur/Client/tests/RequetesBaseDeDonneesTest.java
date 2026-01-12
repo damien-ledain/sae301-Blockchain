@@ -139,16 +139,29 @@ public class RequetesBaseDeDonneesTest {
     class StubClient extends Client {
         private Serveur serveur;
 
+        /**
+         * Constructor for StubClient.
+         * Initializes a client with a mocked server connection.
+         * @param s The mocked server instance.
+         */
         public StubClient(Serveur s) {
             super(); 
             this.serveur = s;
         }
 
+        /**
+         * Returns the associated mocked server.
+         * @return The Serveur instance.
+         */
         @Override
         public Serveur getServeur() {
             return this.serveur;
         }
 
+        /**
+         * Returns a fixed dummy ID for testing purposes.
+         * @return The integer 999.
+         */
         @Override
         public int getId() {
             return 999;
@@ -162,23 +175,48 @@ public class RequetesBaseDeDonneesTest {
         private ArrayList<Integer> mockCollectionData = new ArrayList<>();
         private ArrayList<Integer> mockMainData = new ArrayList<>();
 
+        /**
+         * Constructor for StubServeur.
+         * Initializes with null dependencies as they are not needed for stubbed methods.
+         */
         public StubServeur() {
             super(null, null, null); 
         }
 
+        /**
+         * Overrides the disconnection method to prevent application termination during tests.
+         */
         @Override
         public void seDeconnecter() {
-            // Bloquer le System.exit(0)
+            // Block System.exit(0)
         }
 
+        /**
+         * Sets the mocked data to be returned by collection retrieval methods.
+         * @param data An ArrayList of integers representing card IDs in the collection.
+         */
         public void setMockCollectionData(ArrayList<Integer> data) {
             this.mockCollectionData = data;
         }
 
+        /**
+         * Sets the mocked data to be returned by hand retrieval methods.
+         * @param data An ArrayList of integers representing card IDs in the hand.
+         */
         public void setMockMainData(ArrayList<Integer> data) {
             this.mockMainData = data;
         }
 
+        /**
+         * Simulates retrieving a card from the server.
+         * Returns a properly initialized Carte object with the specified ID.
+         * @param idCarte The ID of the card as a string.
+         * @param taille The size of the card.
+         * @param estRetournee True if the card is face down.
+         * @param estDansMain True if the card is in the hand.
+         * @param cp The associated client.
+         * @return A valid Carte object or a default placeholder on error.
+         */
         @Override
         public Carte getCarte(String idCarte, int taille, boolean estRetournee, boolean estDansMain, Client cp) {
             try {
@@ -204,11 +242,21 @@ public class RequetesBaseDeDonneesTest {
             }
         }
 
+        /**
+         * Simulates retrieving the client's card collection.
+         * @param idClient The client ID.
+         * @return The pre-configured mock collection data.
+         */
         @Override
         public ArrayList<Integer> recupererCollectionClient(String idClient) {
             return mockCollectionData;
         }
 
+        /**
+         * Simulates retrieving the client's hand (deck).
+         * @param idClient The client ID.
+         * @return The pre-configured mock hand data.
+         */
         @Override
         public ArrayList<Integer> recupererMain(String idClient) {
             return mockMainData;

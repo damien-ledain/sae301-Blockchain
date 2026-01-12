@@ -24,6 +24,14 @@ public class Inscription {
 	private Client clientPrincipal;
 	private Serveur serveur;
 	
+	/**
+	 * Constructor for the Inscription (Registration) class.
+	 * Initializes the registration scene, sets up the main layout, title, logo, 
+	 * and embeds the registration form.
+	 * * @param primaryStage The primary stage of the application.
+	 * @param cp The main client object.
+	 * @param s The server instance to handle registration requests.
+	 */
 	public Inscription(Stage primaryStage,Client cp,Serveur s)
 	{
 		serveur = s;
@@ -68,6 +76,13 @@ public class Inscription {
 		
 	}
 	
+	/**
+	 * Creates the registration form interface.
+	 * This method builds the VBox containing input fields for username, ID, and password, 
+	 * handles password visibility toggling, and processes the registration logic upon validation.
+	 * * @param primaryStage The stage used to transition to the next scene (Home or Login).
+	 * @return A VBox containing the complete registration form elements.
+	 */
 	public VBox creerFormulaire(Stage primaryStage)
 	{
 		
@@ -303,6 +318,10 @@ public class Inscription {
 	}
 	
 	
+	/**
+	 * Gets the registration scene.
+	 * * @return The Scene object representing the registration screen.
+	 */
 	public Scene getSceneInscription()
 	{
 		return this.inscription;

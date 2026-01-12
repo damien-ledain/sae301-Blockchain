@@ -18,6 +18,16 @@ public class BlockCombat extends Block {
     private String nomCarte;
 
 	
+	/**
+	 * Constructor for the BlockCombat class.
+	 * Initializes a combat history block with details about the opponent, the outcome, and the card involved.
+	 * @param timestampString The timestamp of the combat event.
+	 * @param g Boolean indicating the result of the combat (true for win, false for loss).
+	 * @param idClient The ID of the opponent player.
+	 * @param nomClient The name of the opponent player.
+	 * @param idCarte The ID of the card won or lost.
+	 * @param nomCarte The name of the card won or lost.
+	 */
 	public BlockCombat(String timestampString,boolean g,int idClient, String nomClient,int idCarte,String nomCarte) {
 			
 		super(timestampString);
@@ -106,9 +116,33 @@ public class BlockCombat extends Block {
 		
 	}
 
+	/**
+	 * Retrieves the result of the combat.
+	 * @return True if the combat was won, false otherwise.
+	 */
 	public boolean getGagnant() { return gagnant; }
+	
+	/**
+	 * Retrieves the ID of the opponent client.
+	 * @return The integer ID of the opponent.
+	 */
 	public int getIdClient() { return idClient; }
+	
+	/**
+	 * Retrieves the name of the opponent client.
+	 * @return The name of the opponent as a String.
+	 */
 	public String getNomClient() { return nomClient; }
+	
+	/**
+	 * Retrieves the ID of the card involved in the combat result.
+	 * @return The integer ID of the card.
+	 */
 	public int getIdCarte() { return idCarte; }
+	
+	/**
+	 * Retrieves the name of the card involved in the combat result.
+	 * @return The name of the card as a String.
+	 */
 	public String getNomCarte() { return nomCarte; }
 }

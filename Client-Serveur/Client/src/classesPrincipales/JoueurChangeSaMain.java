@@ -30,10 +30,20 @@ public class JoueurChangeSaMain {
 	
 	
 	
+	/**
+	 * Default constructor for the JoueurChangeSaMain class.
+	 */
 	public JoueurChangeSaMain() {
 	}
 
 	
+	/**
+	 * Constructor that initializes the scene allowing the player to change their hand.
+	 * Sets up the layout, the bottom navigation bar, the collection view, and the current hand display.
+	 *
+	 * @param primaryStage The primary stage of the application.
+	 * @param cp The main client object containing user data.
+	 */
 	public JoueurChangeSaMain(Stage primaryStage,Client cp)
 	{
 		
@@ -114,6 +124,12 @@ public class JoueurChangeSaMain {
 	}
 	
 	
+	/**
+	 * Creates the visual representation of the cards the player wants to change.
+	 * Generates a VBox containing the player's current hand, allowing selection/deselection of cards.
+	 *
+	 * @return A VBox containing the interactive card elements.
+	 */
 	public VBox creerLesCartesAChanger()
 	{
 		VBox lesCinqCartes = new VBox(20);
@@ -145,7 +161,7 @@ public class JoueurChangeSaMain {
 		                           "-fx-background-radius: 17;" +
 		                           "-fx-border-width: 5;";
 
-		        // Style selon sélection
+		        // Style based on selection
 		        tmp.styleProperty().bind(
 		            Bindings.createStringBinding(() -> {
 		                boolean estSelectionnee = cartePourEchanger.get(index);
@@ -158,7 +174,7 @@ public class JoueurChangeSaMain {
 		            }, cartePourEchanger)
 		        );
 
-		        // Scale animé pour hover (uniquement si non sélectionnée)
+		        // Animated scale for hover (only if not selected)
 		        tmp.setOnMouseEntered(event -> {
 		            if (!cartePourEchanger.get(index)) {
 		                EcranAccueil.playScaleTransition(tmp, 1.10, 200);
@@ -171,17 +187,17 @@ public class JoueurChangeSaMain {
 		            }
 		        });
 
-		        // Sélection au clic
+		        // Selection on click
 		        tmp.setOnMouseClicked(event -> {
 		            resetArrayCartePourEchanger();
 		            cartePourEchanger.set(index, true);
 
-		            // Remet toutes les cartes à scale 1.0
+		            // Reset all cards to scale 1.0
 		            lesCartesDansStackPane.forEach(sp -> 
 		                EcranAccueil.playScaleTransition(sp, 1.0, 150)
 		            );
 
-		            // Grossir la carte sélectionnée
+		            // Enlarge the selected card
 		            EcranAccueil.playScaleTransition(tmp, 1.10, 200);
 		        });
 
@@ -210,6 +226,13 @@ public class JoueurChangeSaMain {
 	}
 	
 	
+	/**
+	 * Refreshes the view by resetting selections and recreating the main components.
+	 *
+	 * @param primaryStage The primary stage.
+	 * @param cp The client object.
+	 * @param contener The BorderPane container to update.
+	 */
 	public void refresh(Stage primaryStage, Client cp, BorderPane contener) {
 	    resetArrayCartePourEchanger();
 
@@ -232,39 +255,34 @@ public class JoueurChangeSaMain {
 	
 	
 	
+	/**
+	 * Resets the list of selected cards for exchange.
+	 * Sets all boolean values in the list to false.
+	 */
 	private void resetArrayCartePourEchanger() {
 	    for (int i = 0; i < cartePourEchanger.size(); i++) {
 	        cartePourEchanger.set(i, false);
 	    }
 	}
 	
+	/**
+	 * Retrieves the list of booleans indicating which cards are selected for exchange.
+	 *
+	 * @return An ObservableList of booleans representing the selection state of each card.
+	 */
 	public ObservableList<Boolean> getCartePourEchanger()
 	{
 		return cartePourEchanger;
 	}
 	
+	/**
+	 * Gets the current scene of this view.
+	 *
+	 * @return The Scene object.
+	 */
 	public Scene getScene()
 	{
 		return this.joueurChangement;
 	}
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

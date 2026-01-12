@@ -27,6 +27,11 @@ public class App extends Application {
     private RetourServeur retourServeur;
     private Serveur serveur;
 
+    /**
+     * Entry point for the JavaFX application.
+     * Initializes the primary stage, sets up the initial scene with the connection form, and handles window close requests.
+     * * @param primaryStage The primary stage for this application, onto which the application scene can be set.
+     */
     @Override
     public void start(Stage primaryStage) {
 
@@ -52,18 +57,18 @@ public class App extends Application {
 
         clientPrincipal = new Client();
 
-        // --- Écran initial ---
+        // --- Initial Screen ---
         BorderPane contenerInitial = new BorderPane();
         Scene sceneInitial = new Scene(contenerInitial, 1200, 800);
 
-        // Titre
+        // Title
         Label titre = new Label("Bienvenue sur le jeu de K-CARTES !");
         titre.setStyle("-fx-font-family: 'Impact'; -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #36454F;");
         BorderPane.setAlignment(titre, Pos.CENTER);
         BorderPane.setMargin(titre, new Insets(30, 0, 0, 0));
         contenerInitial.setTop(titre);
 
-        // Formulaire
+        // Form
         VBox formulaire = new VBox(15);
 
         formulaire.maxWidthProperty().bind(sceneInitial.widthProperty().multiply(500.0).divide(900));
@@ -81,24 +86,24 @@ public class App extends Application {
                 """);
 
         Label seConnecter = new Label("Se connecter au serveur");
-        // Label "Se connecter" - Police Arial Bold 20px
+        // Label "Connect to server" - Font Arial Bold 20px
 		seConnecter.styleProperty().bind(
             sceneInitial.widthProperty()
                      .multiply(20.0).divide(900)
                      .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
         );
     	
-        // Barre 1 (350px)
+        // Bar 1 (350px)
     	Line barre = new Line(0, 0, 350, 0); 
         barre.endXProperty().bind(sceneInitial.widthProperty().multiply(350.0).divide(900));
 
-        // Champ IP
+        // IP Field
         TextField ipField = new TextField();
         ipField.setPromptText("Adresse IP");
         ipField.setMaxWidth(200);
         ipField.setStyle("-fx-background-radius: 15px; -fx-border-radius: 15px; -fx-padding: 6 10 6 10; -fx-background-color: white; -fx-border-color: #cccccc; -fx-border-width: 1.5px;");
 
-        // Champ Port (5 chiffres max)
+        // Port Field (5 digits max)
         TextField portField = new TextField();
         portField.setPromptText("Port");
         portField.setMaxWidth(200);
@@ -113,13 +118,13 @@ public class App extends Application {
 
         Label erreurConnexion = new Label("La connexion au serveur n'a pas fonctionné !");
         erreurConnexion.setStyle("-fx-text-fill: red; -fx-font-size: 14px; -fx-font-weight: bold;");
-        erreurConnexion.setVisible(false); // caché par défaut
+        erreurConnexion.setVisible(false); // hidden by default
 
-        // Ligne de séparation
+        // Separator line
         Line ligne = new Line(0, 0, 300, 0);
         ligne.endXProperty().bind(sceneInitial.widthProperty().multiply(300.0 / 900));
 
-        // Bouton Suivant
+        // Next Button
         Button suivant = new Button("Suivant");
         suivant.setStyle("-fx-font-size: 14px; -fx-background-color: #77cfafff; -fx-text-fill: black; -fx-background-radius: 15px; -fx-padding: 6 20 6 20;");
         suivant.setOnAction(e -> {
@@ -147,7 +152,7 @@ public class App extends Application {
         formulaire.getChildren().addAll(seConnecter,barre,ipField, portField, ligne, suivant,erreurConnexion);
         contenerInitial.setCenter(formulaire);
 
-        // Style fond
+        // Background style
         contenerInitial.setStyle("-fx-background-color: linear-gradient(to bottom, #A8E6CF 0%, #A8E6CF 60%, #FFFFFF 65%, #FFFFFF 100%);");
 
         primaryStage.setScene(sceneInitial);
@@ -156,6 +161,10 @@ public class App extends Application {
         primaryStage.show();
     }
 
+    /**
+     * Main method to launch the JavaFX application.
+     * * @param args Command-line arguments.
+     */
     public static void main(String[] args) {
         launch(args);
     }

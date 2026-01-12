@@ -25,19 +25,31 @@ public class ServeurTest {
     private ServerSocket serverSocket;
 
     // =========================================================
-    // CLASSE INTERNE "TestableServeur"
-    // Elle sert juste à empêcher le System.exit(0) du vrai Serveur
+    // INTERNAL CLASS "TestableServeur"
+    // It serves only to prevent the System.exit(0) of the real Serveur
     // =========================================================
     class TestableServeur extends Serveur {
+        
+        /**
+         * Constructor for the TestableServeur class.
+         * Initializes the server wrapper without modifying the superclass logic.
+         * @param r The RetourServeur instance for handling messages.
+         * @param s The JavaFX Stage (can be null for testing).
+         * @param c The Client instance (can be null for testing).
+         */
         public TestableServeur(RetourServeur r, javafx.stage.Stage s, Client c) {
             super(r, s, c);
         }
 
+        /**
+         * Overrides the disconnection method to prevent application termination.
+         * This ensures the JUnit test runner does not exit when disconnection logic is triggered.
+         */
         @Override
         public void seDeconnecter() {
-            // On surcharge cette méthode pour NE RIEN FAIRE.
-            // Cela empêche le System.exit(0) de se lancer quand le test coupe la connexion.
-            System.out.println("TestableServeur : Déconnexion interceptée (Pas de crash).");
+            // We override this method to DO NOTHING.
+            // This prevents System.exit(0) from launching when the test cuts the connection.
+            System.out.println("TestableServeur : Disconnection intercepted (No crash).");
             this.connectedToServeur = false;
         }
     }
@@ -45,17 +57,19 @@ public class ServeurTest {
 
     /**
      * Sets up the test environment before each test.
-     * Starts a dummy server on a RANDOM free port.
+     * Starts a dummy server on a RANDOM free port to ensure isolation between tests.
+     * @throws InterruptedException If the thread waiting for the server start is interrupted.
+     * @throws IOException If an I/O error occurs when creating the socket.
      */
     @BeforeEach
     public void setUp() throws InterruptedException, IOException {
-        // CORRECTION ICI : On utilise TestableServeur au lieu de new Serveur(...)
+        // CORRECTION HERE: We use TestableServeur instead of new Serveur(...)
         serveur = new TestableServeur(new RetourServeur(), null, null);
 
-        // 1. Création du socket sur le port 0 (le système choisit un port libre)
+        // 1. Creation of the socket on port 0 (the system chooses a free port)
         serverSocket = new ServerSocket(0);
         
-        // 2. On récupère le port qui a été choisi
+        // 2. We retrieve the port that was chosen
         dynamicPort = serverSocket.getLocalPort();
 
         // Latch to ensure server is ready to accept
@@ -88,7 +102,7 @@ public class ServeurTest {
 
     /**
      * Cleans up after each test.
-     * Closes the socket to free the port immediately.
+     * Closes the socket to free the port immediately and stops the dummy server thread.
      */
     @AfterEach
     public void tearDown() {
@@ -111,6 +125,7 @@ public class ServeurTest {
 
     /**
      * Tests the default values of the Serveur instance upon creation.
+     * Verifies that the server is not connected and fields are initialized correctly.
      */
     @Test
     public void testInitialState() {
@@ -121,7 +136,7 @@ public class ServeurTest {
 
     /**
      * Tests the connection capability of the Serveur class.
-     * Uses the dynamic port retrieved in setUp().
+     * Uses the dynamic port retrieved in setUp() to verify a successful connection.
      */
     @Test
     public void testSeConnecterSuccess() {
@@ -140,6 +155,7 @@ public class ServeurTest {
 
     /**
      * Tests the connection failure when the port is invalid.
+     * Ensures that providing an out-of-range port returns false and does not connect.
      */
     @Test
     public void testSeConnecterInvalidPort() {

@@ -21,6 +21,17 @@ public class BlockEchange extends Block {
     private int idCarteRecu;
     private String nomCarteRecu;
 
+    /**
+     * Constructor for the BlockEchange class.
+     * Initializes a block representing a card exchange, displaying details about the trader, the card exchanged, and the card received.
+     * @param timestampString The timestamp of the exchange event.
+     * @param idClient The ID of the client involved in the exchange.
+     * @param nomClient The name of the client involved in the exchange.
+     * @param idCarteEchangee The ID of the card sent/exchanged by the client.
+     * @param nomCarteEchangee The name of the card sent/exchanged.
+     * @param idCarteRecu The ID of the card received by the client.
+     * @param nomCarteRecu The name of the card received.
+     */
 	public BlockEchange(String timestampString,int idClient, String nomClient,
 			int idCarteEchangee,String nomCarteEchangee,int idCarteRecu,String nomCarteRecu) {
 		
@@ -105,13 +116,40 @@ public class BlockEchange extends Block {
 	
 	}
 
+    /**
+     * Retrieves the ID of the client involved in the exchange.
+     * @return The integer ID of the client.
+     */
 	public int getIdClient() { return idClient; }
+	
+    /**
+     * Retrieves the name of the client involved in the exchange.
+     * @return The name of the client.
+     */
     public String getNomClient() { return nomClient; }
 
+    /**
+     * Retrieves the ID of the card that was exchanged (given away).
+     * @return The integer ID of the exchanged card.
+     */
     public int getIdCarteEchangee() { return idCarteEchangee; }
+    
+    /**
+     * Retrieves the name of the card that was exchanged (given away).
+     * @return The name of the exchanged card.
+     */
     public String getNomCarteEchangee() { return nomCarteEchangee; }
 
+    /**
+     * Retrieves the ID of the card that was received.
+     * @return The integer ID of the received card.
+     */
     public int getIdCarteRecu() { return idCarteRecu; }
+    
+    /**
+     * Retrieves the name of the card that was received.
+     * @return The name of the received card.
+     */
     public String getNomCarteRecu() { return nomCarteRecu; }
 	
 }

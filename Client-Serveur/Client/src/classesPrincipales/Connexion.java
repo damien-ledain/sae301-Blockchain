@@ -24,6 +24,13 @@ public class Connexion {
 	private Client clientPrincipal;
 	private Serveur serveur;
 	
+	/**
+	 * Constructor for the Connexion class.
+	 * Initializes the login scene, sets up the layout, title, logo, and the form.
+	 * * @param primaryStage The main stage of the application.
+	 * @param cp The main client instance.
+	 * @param s The server instance.
+	 */
 	public Connexion(Stage primaryStage,Client cp,Serveur s)
 	{
 		serveur =s;
@@ -37,7 +44,7 @@ public class Connexion {
 		
 		Label Titre = new Label("Bienvenue sur le jeu de K-CARTES !");
 		
-        // Titre - Police Impact Bold 30px
+        // Title - Font Impact Bold 30px
 		Titre.styleProperty().bind(
 			    connexion.widthProperty()
 			             .multiply(30.0).divide(900)
@@ -55,7 +62,7 @@ public class Connexion {
     	BorderPane.setAlignment(logoPrincipalView, Pos.TOP_CENTER);
     	BorderPane.setMargin(logoPrincipalView, new Insets(0, 0, 0, 40));
 
-    	// rappel : new Insets(top, right, bottom, left) 
+    	// reminder: new Insets(top, right, bottom, left) 
 
     	BorderPane.setAlignment(Titre, Pos.CENTER);
     	BorderPane.setMargin(Titre, new Insets(30, 0, 0, 0));
@@ -71,15 +78,22 @@ public class Connexion {
     	
 	}
 	
+	/**
+	 * Creates the login form.
+	 * constructs the VBox containing input fields for username and password, 
+	 * validation button, and signup link.
+	 * * @param primaryStage The main stage of the application.
+	 * @return A VBox containing the generated form elements.
+	 */
 	public VBox creationFormulaire(Stage primaryStage) 
 	{
-        // Espacement VBox (20px) - Basé sur la largeur pour rester cohérent avec la taille du formulaire
+        // VBox spacing (20px) - Based on width to remain consistent with form size
 		VBox formulaire = new VBox();
         formulaire.spacingProperty().bind(connexion.widthProperty().multiply(20.0).divide(900));
         
 		formulaire.setMaxSize(500, 350);
 		
-        // Formulaire - Taille Max (500x350)
+        // Form - Max Size (500x350)
 		formulaire.maxWidthProperty().bind(connexion.widthProperty().multiply(500.0).divide(900));
 		formulaire.maxHeightProperty().bind(connexion.heightProperty().multiply(350.0).divide(640));
 		
@@ -97,14 +111,14 @@ public class Connexion {
 		
 		
 		Label seConnecter = new Label("Se connecter");
-        // Label "Se connecter" - Police Arial Bold 20px
+        // Label "Log in" - Font Arial Bold 20px
 		seConnecter.styleProperty().bind(
             connexion.widthProperty()
                      .multiply(20.0).divide(900)
                      .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
         );
     	
-        // Barre 1 (350px)
+        // Bar 1 (350px)
     	Line barre = new Line(0, 0, 350, 0); 
         barre.endXProperty().bind(connexion.widthProperty().multiply(350.0).divide(900));
     	
@@ -117,7 +131,7 @@ public class Connexion {
     			+ "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);";
 
     	TextField identifiant = new TextField();
-        // Champ Identifiant (220px)
+        // ID Field (220px)
     	identifiant.prefWidthProperty().bind(connexion.widthProperty().multiply(220.0).divide(900));
     	identifiant.setPromptText("Identifiant");
     	identifiant.setStyle(fieldStyle);
@@ -129,16 +143,16 @@ public class Connexion {
         
     	
         idImageView.fitWidthProperty().bind(connexion.widthProperty().multiply(16.0).divide(900));
-        idImageView.fitHeightProperty().bind(idImageView.fitWidthProperty()); // Image carrée
+        idImageView.fitHeightProperty().bind(idImageView.fitWidthProperty()); // Square image
     	HBox champIdentifiant = new HBox(5, idImageView, identifiant);
-        // Espacement HBox (5px)
+        // HBox spacing (5px)
         champIdentifiant.spacingProperty().bind(connexion.widthProperty().multiply(5.0).divide(900));
     	champIdentifiant.setAlignment(Pos.CENTER);
     	champIdentifiant.setFillHeight(false);
     	
     	PasswordField motDePasseCache = new PasswordField();
     	motDePasseCache.setPromptText("Mot de passe");
-        // Champ Mot de passe caché (220px)
+        // Hidden Password Field (220px)
     	motDePasseCache.prefWidthProperty().bind(connexion.widthProperty().multiply(220.0).divide(900));
     	motDePasseCache.setStyle(fieldStyle);
     	motDePasseCache.setTextFormatter(new TextFormatter<String>(change ->
@@ -147,14 +161,14 @@ public class Connexion {
     	TextField motDePasseVisible = new TextField();
     	motDePasseVisible.setManaged(false); 
     	motDePasseVisible.setVisible(false);
-        // Champ Mot de passe visible (220px)
+        // Visible Password Field (220px)
     	motDePasseVisible.prefWidthProperty().bind(connexion.widthProperty().multiply(220.0).divide(900));
     	motDePasseVisible.setStyle(fieldStyle);
     	motDePasseVisible.setTextFormatter(new TextFormatter<String>(change ->
 	    change.getControlNewText().length() <= 20 ? change : null));
 
     	Button oeil = new Button("👁");
-        // Bouton Oeil - Police 12px (estimation pour l'icône)
+        // Eye Button - Font 12px (estimation for the icon)
         oeil.styleProperty().bind(
             connexion.widthProperty()
                      .multiply(12.0).divide(900)
@@ -177,7 +191,7 @@ public class Connexion {
     	});
     	
     	Label erreurConnexion = new Label("Identifiant ou Mot de passe incorrect");
-        // Label Erreur - Police 10pt (approx 13px) - Basé sur la largeur
+        // Error Label - Font 10pt (approx 13px) - Based on width
         erreurConnexion.styleProperty().bind(
             connexion.widthProperty()
                      .multiply(13.0).divide(900)
@@ -188,12 +202,12 @@ public class Connexion {
 
     	Image cadenasImage = new Image(getClass().getResourceAsStream("logos/cadenas.png"));
     	ImageView cadenasImageView = new ImageView(cadenasImage);
-        // Icône Cadenas (16x16)
+        // Padlock Icon (16x16)
         cadenasImageView.fitWidthProperty().bind(connexion.widthProperty().multiply(16.0).divide(900));
         cadenasImageView.fitHeightProperty().bind(cadenasImageView.fitWidthProperty());
     	
     	HBox champMdp = new HBox(5, cadenasImageView, motDePasseCache, motDePasseVisible, oeil);
-        // Espacement HBox (5px)
+        // HBox spacing (5px)
         champMdp.spacingProperty().bind(connexion.widthProperty().multiply(5.0).divide(900));
     	champMdp.setAlignment(Pos.CENTER);
     	champMdp.setFillHeight(false);
@@ -201,7 +215,7 @@ public class Connexion {
 
     	
         Button validation = new Button("Se connecter");
-        // Bouton Valider - Police 13px (standard) + Largeur préférée 220px
+        // Validate Button - Font 13px (standard) + Preferred width 220px
         validation.prefWidthProperty().bind(connexion.widthProperty().multiply(220.0).divide(900));
         validation.styleProperty().bind(
             connexion.widthProperty()
@@ -235,12 +249,12 @@ public class Connexion {
             
             });
     	
-        // Barre 2 (300px)
+        // Bar 2 (300px)
     	Line barre2 = new Line(0, 0, 300, 0); 
         barre2.endXProperty().bind(connexion.widthProperty().multiply(300.0).divide(900));
     	
     	Label ou = new Label("ou");
-        // Label "ou" - Police Arial Italic 13px
+        // Label "or" - Font Arial Italic 13px
     	ou.styleProperty().bind(
             connexion.widthProperty()
                      .multiply(13.0).divide(900)
@@ -248,7 +262,7 @@ public class Connexion {
         );
     	
     	Button sInscrire = new Button("S'inscrire");
-        // Bouton S'inscrire - Police 13px (standard)
+        // Sign up Button - Font 13px (standard)
     	sInscrire.styleProperty().bind(
             connexion.widthProperty()
                      .multiply(13.0).divide(900)
@@ -262,12 +276,19 @@ public class Connexion {
     	);
     	
     	formulaire.getChildren().addAll(seConnecter,barre,champIdentifiant,champMdp,validation,erreurConnexion,barre2,ou,sInscrire);
-        // Translation HBox (16px)
+        // HBox Translation (16px)
     	champMdp.translateXProperty().bind(connexion.widthProperty().multiply(16.0).divide(900));
     	
     	return formulaire;
 	}
 	
+	/**
+	 * Verifies if the client exists in the database.
+	 * Attempts to log in the client using the provided credentials.
+	 * * @param saisieId The username entered by the user.
+	 * @param saisieMdp The password entered by the user.
+	 * @return A String indicating the status ("OK" for success, "Utilisateur introuvable" for failure).
+	 */
 	public String connexionButtonVerifierSiClientExiste(String saisieId, String saisieMdp)
 	{
 		serveur.recupererImages("images_cartes","images_personnalisees");
@@ -284,6 +305,10 @@ public class Connexion {
 
 	}
 	
+	/**
+	 * Gets the connection scene.
+	 * * @return The Scene object representing the connection screen.
+	 */
 	public Scene getSceneConnexion()
 	{
 		return this.connexion;

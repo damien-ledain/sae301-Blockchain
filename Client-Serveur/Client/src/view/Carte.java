@@ -56,7 +56,12 @@ import classesPrincipales.Rarete;
 	    private BorderPane faceRetournee;
 	   
 	
-	    
+	    /**
+	     * Constructor for a generic or placeholder card.
+	     * Initializes the card with a basic style and default logo.
+	     * * @param taille The size factor of the card.
+	     * @param estDansMain Indicates if the card is currently in the player's hand.
+	     */
 	    public Carte(double taille,boolean estDansMain)
 	    {
 		    	this.rarete = Rarete.AUCUNE;
@@ -81,17 +86,31 @@ import classesPrincipales.Rarete;
 	    	
 	    	
 	        contenerCarte.setBorder(new Border(new BorderStroke(
-	                Color.DARKGRAY, // couleur du contour
-	                BorderStrokeStyle.DASHED, // style pointillé
-	                new CornerRadii(10), // coins arrondis (facultatif)
-	                new BorderWidths(2), // épaisseur du trait
-	                new Insets(2) // marge intérieure du contour
+	                Color.DARKGRAY, // outline color
+	                BorderStrokeStyle.DASHED, // dashed style
+	                new CornerRadii(10), // rounded corners (optional)
+	                new BorderWidths(2), // stroke width
+	                new Insets(2) // inner margin of the border
 	        )));
 	    	this.id = -1;
     	
 	    }
 	    
-	    	
+	    /**
+	     * Main constructor to initialize a fully detailed card.
+	     * Sets up properties, styles based on rarity, and builds the visual faces.
+	     * * @param titre The title of the card.
+	     * @param pv The health points of the card.
+	     * @param atk The attack points of the card.
+	     * @param cheminImage The file path or name of the card's image.
+	     * @param rarete The rarity level of the card (determines colors).
+	     * @param description The description text of the card.
+	     * @param taille The size factor of the card.
+	     * @param estRetournee Indicates if the card starts face down (flipped).
+	     * @param estDansMain Indicates if the card is in the player's hand.
+	     * @param id The unique identifier of the card.
+	     * @param clientPrincipal The client instance managing resources (images).
+	     */	
 	    public Carte(String titre, int pv, int atk, String cheminImage, Rarete rarete, String description, double taille, boolean estRetournee,boolean estDansMain,int id,Client clientPrincipal) {
 	
 	        this.tailleCarteProperty = new SimpleDoubleProperty(taille);
@@ -160,11 +179,19 @@ import classesPrincipales.Rarete;
 	        
 	    }
 	    
-	
+	    /**
+	     * Gets the property representing the card size.
+	     * * @return The DoubleProperty associated with the card size.
+	     */
 	    public DoubleProperty getTailleCarteProperty() {
 	        return tailleCarteProperty;
 	    }
 	
+	    /**
+	     * Applies dynamic CSS styles to the card container.
+	     * The style binds to the flipped state and the size property.
+	     * * @param carte The StackPane representing the card container.
+	     */
 	    private void appliquerStylesCarte(StackPane carte) {
 	        carte.styleProperty().bind(
 	            Bindings.createStringBinding(() -> {
@@ -179,7 +206,11 @@ import classesPrincipales.Rarete;
 	    }
 
 	    
-	    // Méthode utilitaire pour générer le style du texte avec bindings
+	    /**
+	     * Utility method to generate text style using bindings.
+	     * Adjusts border, radius, and padding based on the card size.
+	     * * @param label The Label to apply the style to.
+	     */
 	    private void appliquerStylesTxt(Label label) {
 	        DoubleBinding ratio = tailleCarteProperty.divide(200);
 	        
@@ -196,20 +227,24 @@ import classesPrincipales.Rarete;
 	        label.styleProperty().bind(styleBinding);
 	    }
 	    
-	    
+	    /**
+	     * Builds the visual components for both faces of the card.
+	     * Constructs the visible face (front) and the ghost/flipped face (back).
+	     * * @param clientPrincipal The client instance used to retrieve or cache images.
+	     */
 	    private void construireFaces(Client clientPrincipal) {
 	        DoubleBinding ratio = tailleCarteProperty.divide(200);
 	
-	        // FACE VISIBLE
+	        // VISIBLE FACE
 	        faceVisible = new BorderPane();
 	        faceVisible.setPadding(new Insets(3,6,3,6));
 	        faceVisible.maxHeightProperty().bind(tailleCarteProperty);
 	        faceVisible.maxWidthProperty().bind(tailleCarteProperty);
 	
-	        // Effet DropShadow lié à la taille
+	        // DropShadow effect linked to size
 	        faceVisible.setEffect(new DropShadow(ratio.multiply(10).get(), Color.GRAY));
 	
-	        // --- Nom de la carte ---
+	        // --- Card Name ---
 	        Label nomCarte = new Label(titre);
 	        nomCarte.fontProperty().bind(
 	            Bindings.createObjectBinding(
@@ -221,7 +256,7 @@ import classesPrincipales.Rarete;
 	        appliquerStylesTxt(nomCarte);
 	        faceVisible.setTop(nomCarte);
 	
-	        // --- PV et ATK ---
+	        // --- HP and ATK ---
 	        Label pvCarte = new Label("PV : " + pv);
 	        pvCarte.fontProperty().bind(
 	            Bindings.createObjectBinding(
@@ -302,7 +337,7 @@ import classesPrincipales.Rarete;
 	        faceVisible.setBottom(desc);
 	
 	        
-	        // --- Image principale ---
+	        // --- Main Image ---
 			Image image;
 			File imgChoisi;
 
@@ -311,26 +346,26 @@ import classesPrincipales.Rarete;
 				int numeroC = Integer.parseInt(nomFichier);
 
 				if (numeroC >= 1 && numeroC <= 50) {
-					// Cherche dans images_cartes
+					// Looks in images_cartes
 					imgChoisi = new File("images_cartes/" + cheminImage);
 				} else if (numeroC > 50) {
-					// Cherche dans images_personnalisee
+					// Looks in images_personnalisees
 					imgChoisi = new File("images_personnalisees/" + cheminImage);
 				} else {
-					// Cas improbable, fallback
+					// Unlikely case, fallback
 					imgChoisi = new File(cheminImage);
 				}
 			} catch (NumberFormatException ex) {
-				// Pas un nombre → considérer comme chemin absolu
+				// Not a number -> consider as absolute path
 				if (cheminImage.contains(File.separator) || cheminImage.startsWith("C:") || cheminImage.startsWith("/")) {
 					imgChoisi = new File(cheminImage);
 				} else {
-					// Si jamais c’est un nom simple qui ne correspond pas aux règles, fallback sur images_cartes
+					// If it's a simple name that doesn't match rules, fallback to images_cartes
 					imgChoisi = new File("images_cartes/" + cheminImage);
 				}
 			}
 
-			// Charge l’image et met en cache
+			// Loads the image and caches it
 			if (clientPrincipal.getListeImages().containsKey(cheminImage)) {
 				image = clientPrincipal.getListeImages().get(cheminImage);
 			} else {
@@ -343,22 +378,22 @@ import classesPrincipales.Rarete;
 			imageView.fitHeightProperty().bind(ratio.multiply(120));
 			faceVisible.setRight(imageView);
 	
-	     // --- FACE RETOURNÉE (Structure Fantôme + Logo) ---
+	     // --- FLIPPED FACE (Ghost Structure + Logo) ---
 
-	     // 1. Créer le conteneur principal de la face retournée
+	     // 1. Create the main container for the flipped face
 	     faceRetournee = new BorderPane();
 	     faceRetournee.prefWidthProperty().bind(faceVisible.maxWidthProperty());
 	     faceRetournee.prefHeightProperty().bind(faceVisible.maxHeightProperty());
 	     faceRetournee.setRotationAxis(Rotate.Y_AXIS);
 
-	     // 2. Créer une structure Fantôme identique à la face visible
+	     // 2. Create a Ghost structure identical to the visible face
 	     BorderPane faceFantome = new BorderPane();
-	     // Copie du padding pour garantir l'espacement
+	     // Copy padding to guarantee spacing
 	     faceFantome.setPadding(faceVisible.getPadding()); 
 
-	     // --- Recréation des éléments de la FACE VISIBLE, mais invisibles ---
+	     // --- Recreation of VISIBLE FACE elements, but invisible ---
 
-	     // Nom de la carte
+	     // Card Name
 	     Label nomCarteFantome = new Label(titre);
 	     nomCarteFantome.fontProperty().bind(
 	         Bindings.createObjectBinding(
@@ -368,10 +403,10 @@ import classesPrincipales.Rarete;
 	     );
 	     BorderPane.setAlignment(nomCarteFantome, Pos.CENTER);
 	     appliquerStylesTxt(nomCarteFantome);
-	     nomCarteFantome.setVisible(false); // 💡 Rendre invisible
+	     nomCarteFantome.setVisible(false); // 💡 Make invisible
 	     faceFantome.setTop(nomCarteFantome);
 
-	     // PV et ATK
+	     // HP and ATK
 	     Label pvCarteFantome = new Label("PV : " + pv);
 	     pvCarteFantome.fontProperty().bind(
 	         Bindings.createObjectBinding(
@@ -380,7 +415,7 @@ import classesPrincipales.Rarete;
 	         )
 	     );
 	     appliquerStylesTxt(pvCarteFantome);
-	     pvCarteFantome.setVisible(false); // 💡 Rendre invisible
+	     pvCarteFantome.setVisible(false); // 💡 Make invisible
 
 	     Label atkCarteFantome = new Label("ATQ : " + atk);
 	     atkCarteFantome.fontProperty().bind(
@@ -390,7 +425,7 @@ import classesPrincipales.Rarete;
 	         )
 	     );
 	     appliquerStylesTxt(atkCarteFantome);
-	     atkCarteFantome.setVisible(false); // 💡 Rendre invisible
+	     atkCarteFantome.setVisible(false); // 💡 Make invisible
 
 	     VBox statsFantome = new VBox(8, pvCarteFantome, atkCarteFantome);
 	     statsFantome.setAlignment(Pos.CENTER_LEFT);
@@ -418,7 +453,7 @@ import classesPrincipales.Rarete;
 	             ratio
 	         )
 	     );
-	     desFantome.setVisible(false); // 💡 Rendre invisible
+	     desFantome.setVisible(false); // 💡 Make invisible
 
 	     Label descriptionCarteFantome = new Label(description);
 	     descriptionCarteFantome.fontProperty().bind(
@@ -440,27 +475,27 @@ import classesPrincipales.Rarete;
 	     numeroCarteFantome.setVisible(false);
 	        
 	     descriptionCarteFantome.setWrapText(true);
-	     descriptionCarteFantome.setVisible(false); // 💡 Rendre invisible
+	     descriptionCarteFantome.setVisible(false); // 💡 Make invisible
 	     descriptionCarteFantome.maxWidthProperty().bind(ratio.multiply(180));
 
 	     Line barreFantome = new Line(0, 0, 0, 0);
 	     barreFantome.endXProperty().bind(ratio.multiply(195));
 	     barreFantome.setStroke(Color.BLACK);
 	     barreFantome.setStrokeWidth(2);
-	     barreFantome.setVisible(false); // 💡 Rendre invisible
+	     barreFantome.setVisible(false); // 💡 Make invisible
 
 	     descFantome.getChildren().addAll(barreFantome, desFantome, descriptionCarteFantome,numeroCarteFantome);
 	     descFantome.minHeightProperty().bind(ratio.multiply(80));
 	     faceFantome.setBottom(descFantome);
 
-	     // Image principale (fantôme)
+	     // Main Image (ghost)
 	     ImageView imageViewFantome = new ImageView();
 	     imageViewFantome.fitWidthProperty().bind(ratio.multiply(120));
 	     imageViewFantome.fitHeightProperty().bind(ratio.multiply(120));
-	     imageViewFantome.setVisible(false); // 💡 Rendre invisible
+	     imageViewFantome.setVisible(false); // 💡 Make invisible
 	     faceFantome.setRight(imageViewFantome);
 
-	     // 3. Préparer le Logo
+	     // 3. Prepare the Logo
 	     Image logoPrincipal;
 
 		try {
@@ -468,7 +503,7 @@ import classesPrincipales.Rarete;
 				getClass().getResource("logos/" + couleurLogo + ".png").toExternalForm()
 			);
 		} catch (Exception e) {
-			// Image transparente 1x1 (placeholder)
+			// 1x1 Transparent Image (placeholder)
 			logoPrincipal = new Image(
 				"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII="
 			);
@@ -477,19 +512,23 @@ import classesPrincipales.Rarete;
 		logoPrincipalView.fitHeightProperty().bind(ratio.multiply(175));
 		logoPrincipalView.fitWidthProperty().bind(ratio.multiply(175));
 
-	     // 4. Utiliser un StackPane pour superposer la structure fantôme et le logo
+	     // 4. Use a StackPane to layer the ghost structure and the logo
 	     StackPane contenuRetourne = new StackPane();
 	     contenuRetourne.getChildren().addAll(faceFantome, logoPrincipalView);
 
-	     // 5. Placer le StackPane dans le BorderPane de la face retournée
+	     // 5. Place the StackPane in the BorderPane of the flipped face
 	     faceRetournee.setCenter(contenuRetourne);
 	    }
 	
+	    /**
+	     * Updates the card display based on its state (flipped or visible).
+	     * Clears the current content and adds the appropriate face.
+	     */
 	    private void mettreAJourAffichage() {
 	        contenerCarte.getChildren().clear();
 	        if (estRetournee) {
 	            contenerCarte.getChildren().addAll(faceRetournee);
-	            // On conserve le style pour la face retournée
+	            // Keep the style for the flipped face
 	            appliquerStylesCarte(contenerCarte);
 	        } else {
 	            contenerCarte.getChildren().add(faceVisible);
@@ -497,7 +536,10 @@ import classesPrincipales.Rarete;
 	        }
 	    }
 
-	
+	    /**
+	     * Performs the flip animation for the card.
+	     * Animates the rotation and switches the content halfway through.
+	     */
 	    public void retournerCarte() {
 	    	if(estRetournee)
 	    	{
@@ -533,91 +575,157 @@ import classesPrincipales.Rarete;
 	    	}
 	    }
 	
+	    /**
+	     * Returns the StackPane containing the card.
+	     * * @return The main StackPane of the card.
+	     */
 	    public StackPane getSPCarte() {
 	        return this.contenerCarte;
 	    }
+
+	    /**
+	     * Returns the title of the card.
+	     * * @return The card title.
+	     */
 	    public String getTitre() {
 	        return titre;
 	    }
 
+	    /**
+	     * Returns the health points (PV) of the card.
+	     * * @return The health points.
+	     */
 	    public int getPv() {
 	        return pv;
 	    }
 
+	    /**
+	     * Returns the attack points (ATK) of the card.
+	     * * @return The attack points.
+	     */
 	    public int getAtk() {
 	        return atk;
 	    }
 
+	    /**
+	     * Returns the image path of the card.
+	     * * @return The image path string.
+	     */
 	    public String getCheminImage() {
 	        return cheminImage;
 	    }
 
+	    /**
+	     * Returns the description of the card.
+	     * * @return The card description.
+	     */
 	    public String getDescription() {
 	        return description;
 	    }
 	
+	    /**
+	     * Checks if the card is currently flipped (face down).
+	     * * @return True if flipped, false otherwise.
+	     */
 	    public boolean getEstRetournee() {
 	        return estRetournee;
 	    }
 	    
+	    /**
+	     * Checks if the card is in the player's hand.
+	     * * @return True if in hand, false otherwise.
+	     */
 	    public boolean getEstDansMain() {
 	        return estDansMain;
 	    }
+
+	    /**
+	     * Sets whether the card is in the player's hand.
+	     * * @param estDansMain True if in hand, false otherwise.
+	     */
 	    public void setEstDansMain(boolean estDansMain)
 	    {
 	    	this.estDansMain=estDansMain;
 	    }
+
+	    /**
+	     * Returns the rarity of the card.
+	     * * @return The rarity enum.
+	     */
 	    public Rarete getRarete()
 	    {
 	    	return this.rarete;
 	    }
 	    
-	
+	    /**
+	     * Sets the flipped state of the card.
+	     * * @param estRetournee True to set face down, false for face up.
+	     */
 	    public void setEstRetournee(boolean estRetournee)
 	    {
 	    	this.estRetournee = estRetournee;
 	    }
 	    
+	    /**
+	     * Returns the current size of the card.
+	     * * @return The size value.
+	     */
 	    public double getTailleCarte() 
 	    { 
 	    	return tailleCarteProperty.get(); 
 	    }
+
+	    /**
+	     * Sets the size of the card.
+	     * * @param taille The new size value.
+	     */
 	    public void setTailleCarte(double taille)
 	    {
 	    	this.tailleCarteProperty.set(taille); 
 	    }
+
+	    /**
+	     * Returns the size property for binding.
+	     * * @return The DoubleProperty for size.
+	     */
 	    public DoubleProperty tailleCarteProperty() 
 	    { 
 	    	return tailleCarteProperty;
 	    }
 	    
+	    /**
+	     * Sets new health points for the card.
+	     * * @param newPv The new health points.
+	     */
 	    public void setPv(int newPv)
 	    {
 	    	 	pv = newPv;
 	    }
 
+	    /**
+	     * Sets a new image path for the card.
+	     * * @param chemin The new image path.
+	     */
 		public void setCheminImage(String chemin) 
 		{
     		this.cheminImage = chemin;
 		}
 
+		/**
+		 * Returns the ID of the card.
+		 * * @return The card ID.
+		 */
 		public int getId() {
 			return id;
 		}
 	    
+		/**
+		 * Sets the ID of the card.
+		 * * @param newId The new ID.
+		 */
 		public void setId(int newId) {
 			id = newId;
 		}
 	    
 	    
 	}
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	

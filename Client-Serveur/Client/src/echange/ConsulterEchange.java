@@ -44,6 +44,13 @@ public class ConsulterEchange {
 
 	private EventHandler<? super MouseEvent> flecheHandlerInitial;
 	
+	/**
+	 * Constructor for the ConsulterEchange class.
+	 * Initializes the user interface for consulting an exchange proposal, including loading images and card details.
+	 * @param pm The primary stage of the application.
+	 * @param cp The main client instance.
+	 * @param me The message containing the exchange details.
+	 */
 	public ConsulterEchange(Stage pm, Client cp,MessageEchange me)
 	{
 		primaryStage = pm;
@@ -129,6 +136,10 @@ public class ConsulterEchange {
 	}
 	
 	
+	/**
+	 * Displays the cards involved in the exchange.
+	 * Sets up the center view with the player's card, the opponent's card, and a button to consult the collection.
+	 */
 	public void carteAEchanger() 
 	{
 		boutons.setDisable(false);
@@ -211,7 +222,7 @@ public class ConsulterEchange {
 	    	collectionPlusretour.setAlignment(Pos.TOP_CENTER);
 	    	
     	
-    	// Bouton refuser (rouge)
+    	// Refuse button (red)
         Button btnConsulterCollection = new Button();
         String styleRefuser = "-fx-background-color: #FFCE69;" +
 	            "-fx-text-fill: white;" +
@@ -254,9 +265,13 @@ public class ConsulterEchange {
 	}
 	
 	
+	/**
+	 * Sets up the acceptance and refusal logic.
+	 * Creates the buttons to accept or refuse the exchange and handles the verification of card ownership.
+	 */
 	public void accepterOuRefuser()
 	{
-        // Bouton accepter (vert)
+        // Accept button (green)
         Button btnAccepter = new Button();
         String styleAccepter ="-fx-background-color: #37c172;" +
 	    	            "-fx-text-fill: white;" +
@@ -327,13 +342,12 @@ public class ConsulterEchange {
 	            	
 	            	EcranAccueil ea = new EcranAccueil(primaryStage, clientPrincipal);
 	            	primaryStage.setScene(ea.getSceneEcranAccueil());
-	            	//TODO envoyer au serveur que j'ai refusé 
 	            }
 	        });
         });
 
         
-        // Bouton refuser (rouge)
+        // Refuse button (red)
         Button btnRefuser = new Button();
         String styleRefuser = "-fx-background-color: #d9534f;" +
 	            "-fx-text-fill: white;" +
@@ -444,7 +458,7 @@ public class ConsulterEchange {
                     .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
         );
 
-        // HBox pour les boutons
+        // HBox for the buttons
         boutons = new HBox(100, btnAccepter, btnRefuser);
         boutons.setAlignment(Pos.CENTER);
         
@@ -458,6 +472,10 @@ public class ConsulterEchange {
 	}
 	
 	
+	/**
+	 * Retrieves the scene for consulting the exchange.
+	 * @return The JavaFX Scene object for the exchange consultation.
+	 */
 	public Scene getSceneConsulterEchange()
 	{
 		return echange;

@@ -57,6 +57,14 @@ public class MenuEchange {
     
     IntegerProperty etatCenter = new SimpleIntegerProperty();
 	
+	/**
+	 * Constructor for MenuEchange.
+	 * Initializes the exchange menu scene, sets up the layout, and configures the bottom navigation bar.
+	 * It also sets up a listener to switch between the main exchange buttons and the player selection view based on the state.
+	 * @param pm The primary stage of the application.
+	 * @param cp The main client instance.
+	 * @param siNotificationOuPas Integer flag indicating the initial state (0 for buttons, 1 for notifications/player selection).
+	 */
 	public MenuEchange(Stage pm,Client cp, int siNotificationOuPas)
 	{
 		etatCenter.set(siNotificationOuPas);
@@ -77,11 +85,11 @@ public class MenuEchange {
 		
 		echangeVraiJoueur = true;
 		
-		// Dans le constructeur, après avoir créé contener et menuCombat
+		// In the constructor, after creating contener and menuCombat
 		boutonsEchange();
 		choisirUnJoueurPourEchanger();
 
-		// Définir le centre en fonction de si notifications ou pas
+		// Define the center depending on whether notifications are active or not
 		if (siNotificationOuPas == 0) {
 			contener.setCenter(vboxBoutonsEchange);
 		} else if (siNotificationOuPas == 1) {
@@ -89,9 +97,9 @@ public class MenuEchange {
 			notificationsEnCours();
 		}
 		
-		// --- listener sur la propriété etatCenter ---
+		// --- listener on the etatCenter property ---
 		etatCenter.addListener((observable, oldValue, newValue) -> {
-		    contener.setCenter(null); // clear le center
+		    contener.setCenter(null); // clear the center
 
 		    if (newValue.intValue() == 0) {
 				boutonsEchange();
@@ -109,6 +117,11 @@ public class MenuEchange {
 	}
 
 	
+	/**
+	 * Creates the main buttons for the exchange menu.
+	 * Sets up buttons to choose between exchanging with a real player or a bot.
+	 * Updates the `vboxBoutonsEchange` field with the created layout.
+	 */
 	public void boutonsEchange()
 	{
 		Button echangeAvecUnJoueur = new Button("Échanger avec un joueur");
@@ -167,6 +180,11 @@ public class MenuEchange {
 	
 	
 	
+	/**
+	 * Builds the view for selecting a player to exchange with.
+	 * Fetches the list of active clients or bots from the server and displays them.
+	 * Updates the `hboxChoisirJoueur` field with the player selection interface.
+	 */
 	public void choisirUnJoueurPourEchanger()
 	{
 		container.getChildren().clear();
@@ -218,12 +236,12 @@ public class MenuEchange {
 						+ " -fx-underline: true;"));
 		container.getChildren().add(labelJoueursConnectes);
         
-        // Pour chaque client connecté, créer une ligne
+        // For each connected client, create a row
         for (Client client : listeClients) {
-            HBox ligne = new HBox(20); // 20 px d'espacement entre nom et boutons
+            HBox ligne = new HBox(20); // 20 px spacing between name and buttons
             ligne.setAlignment(Pos.CENTER_LEFT);
 
-            // Nom du client
+            // Client name
             Label nomClient = new Label(client.getNomUtilisateur());
             nomClient.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
             nomClient.setMinWidth(150);
@@ -269,9 +287,9 @@ public class MenuEchange {
             container.getChildren().add(ligne);
         }
 
-        // ScrollPane qui contient le VBox
+        // ScrollPane containing the VBox
         ScrollPane scrollPane = new ScrollPane(container);
-        scrollPane.setFitToWidth(true); // le VBox prend toute la largeur
+        scrollPane.setFitToWidth(true); // the VBox takes full width
         scrollPane.setFitToHeight(true);
         scrollPane.setPannable(true);
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
@@ -288,6 +306,10 @@ public class MenuEchange {
 	}
 	
 	
+	/**
+	 * Updates the current notifications panel with active exchange proposals.
+	 * Dynamically refreshes the list of incoming exchange requests in the UI.
+	 */
 	public void notificationsEnCours()
 	{
 	    VBox zoneDeTexte = new VBox(10);
@@ -338,17 +360,17 @@ public class MenuEchange {
 	    	final int index =k;
 	        String nom = clientPrincipal.getPropositionEchange().get(k).getClientDemandeur().getNomUtilisateur();
 
-	        // VBox pour 1 notification
+	        // VBox for 1 notification
 	        VBox boxNotif = new VBox(5);
 	        boxNotif.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 10;");
 	        boxNotif.setPadding(new Insets(10));
 	        boxNotif.setEffect(Historique.creerOmbre());
 
-	        // Label du nom de l'utilisateur
+	        // Label of the username
 	        Label nomLabel = new Label(nom + " veut échanger !");
 	        nomLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
-	        // Bouton refuser (rouge)
+	        // Refuse button (red) - Note: Variable name is 'btnConsulter' but comment mentioned refuse, logic is consult.
 	        Button btnConsulter = new Button("   Consulter   ");
 	        String styleConsulter = "-fx-background-color: #FFB552;" +
 		            "-fx-text-fill: white;" +
@@ -363,7 +385,7 @@ public class MenuEchange {
     	    });
 	        btnConsulter.setEffect(Historique.creerOmbre());
 
-	        // HBox pour les boutons
+	        // HBox for buttons
 	        HBox boutons = new HBox(10, btnConsulter);
 	        boutons.setAlignment(Pos.CENTER_RIGHT);
 
@@ -381,19 +403,13 @@ public class MenuEchange {
 	}
 	
 	
+	/**
+	 * Retrieves the exchange menu scene.
+	 * @return The JavaFX Scene object for the exchange menu.
+	 */
 	public Scene getSceneMenuEchange()
 	{
 		return this.menuEchange;
 	}
 
 }
-
-
-
-
-
-
-
-
-
-

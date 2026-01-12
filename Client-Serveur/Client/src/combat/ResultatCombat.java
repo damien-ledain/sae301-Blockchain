@@ -48,6 +48,15 @@ public class ResultatCombat {
 	private String rouge = "#FF868E";
 	private String hoverRouge = "#D06970";
 	
+	/**
+	 * Constructor for the ResultatCombat class.
+	 * Initializes the result scene, determines the styling based on the match outcome, and loads the transferred card.
+	 * * @param pm The primary stage of the application.
+	 * @param cp The main client (user).
+	 * @param carteTransfert The ID of the card being transferred (won or lost).
+	 * @param combatGagne Boolean indicating if the player won the combat.
+	 * @param clientDeconnecte Boolean indicating if the opponent disconnected.
+	 */
 	public ResultatCombat(Stage pm, Client cp,int carteTransfert, boolean combatGagne,boolean clientDeconnecte)
 	{
 		primaryStage = pm;
@@ -141,6 +150,10 @@ public class ResultatCombat {
 
 	}
 	
+	/**
+	 * Configures the user interface for a victorious combat result.
+	 * Displays the won card, adds a button to return to the home screen, and starts a background animation.
+	 */
 	public void resultatCombatGagne() 
 	{
 	    	Label carteGagnee = new Label("  Carte gagnée ");
@@ -209,8 +222,8 @@ public class ResultatCombat {
             	primaryStage.setScene(ea.getSceneEcranAccueil());
 		});
 	    	
-	    Label retour = new Label("Retourner à l'accueil");
-	    retour.styleProperty().bind(
+	    	Label retour = new Label("Retourner à l'accueil");
+	    	retour.styleProperty().bind(
 	            combat.widthProperty()
 	                     .multiply(20).divide(900)
 	                     .asString("-fx-font-size: %.2fpx; -fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #145A32; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
@@ -225,12 +238,12 @@ public class ResultatCombat {
 	    	contener.setCenter(cartePlusRetourAccueil);
 	    	
 	    	
-	    	// Rectangle qui couvre tout l'écran
+	    	// Rectangle covering the whole screen
 	    	Rectangle bg = new Rectangle();
 	    	bg.widthProperty().bind(contener.widthProperty());
 	    	bg.heightProperty().bind(contener.heightProperty());
 
-	    	// Gradient de base
+	    	// Base gradient
 	    	bg.setFill(new LinearGradient(
 	    	        0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
 	    	        new Stop(0.00, Color.web("#6BFDAA")), 
@@ -240,12 +253,12 @@ public class ResultatCombat {
     	            new Stop(1.00, Color.web("#6BFDAA"))
 	    	));
 
-	    	// On place ce rectangle derrière TOUT
+	    	// Place this rectangle behind EVERYTHING
 	    	contener.getChildren().add(0, bg);
 	    	
 	    	SimpleDoubleProperty pos = new SimpleDoubleProperty(0);
 
-	    	// Chaque fois que "pos" change, on reconstruit le gradient
+	    	// Whenever "pos" changes, rebuild the gradient
 	    	pos.addListener((obs, oldV, newV) -> {
 	    	    double p = newV.doubleValue();
 
@@ -261,7 +274,7 @@ public class ResultatCombat {
 	    	    ));
 	    	});
 
-	    	// Timeline : pos augmente lentement de 0 → 1 en boucle
+	    	// Timeline: pos increases slowly from 0 -> 1 in a loop
 	    	Timeline t = new Timeline(
 	    	        new KeyFrame(Duration.ZERO, new KeyValue(pos, 0)),
 	    	        new KeyFrame(Duration.seconds(2), new KeyValue(pos, 1))
@@ -272,6 +285,10 @@ public class ResultatCombat {
 	    	
 	}
 	
+	/**
+	 * Configures the user interface for a lost combat result.
+	 * Displays the lost card and adds a button to return to the home screen.
+	 */
 	public void resultatCombatPerdu()
 	{
 	
@@ -345,6 +362,10 @@ public class ResultatCombat {
 	    	contener.setCenter(cartePlusRetourAccueil);
 	}
 	
+	/**
+	 * Retrieves the Scene object for the combat result.
+	 * * @return The JavaFX Scene containing the result view.
+	 */
 	public Scene getSceneResCombat()
 	{
 		return combat;

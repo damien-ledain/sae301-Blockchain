@@ -39,10 +39,21 @@ public class ProposerEchange {
 	private HBox top; 
 
 	
+	/**
+	 * Default constructor for ProposerEchange.
+	 * Creates an instance without initializing the UI components.
+	 */
 	public ProposerEchange(){
 	}
 	
 	
+	/**
+	 * Constructor initializing the exchange proposal interface.
+	 * Sets up the stage, loads necessary resources, and configures the layout including collections and navigation.
+	 * @param pm The primary stage of the application.
+	 * @param client1 The principal client (user).
+	 * @param client2 The secondary client (opponent/partner).
+	 */
 	public ProposerEchange(Stage pm, Client client1, Client client2)
 	{
 		primaryStage = pm;
@@ -126,6 +137,10 @@ public class ProposerEchange {
 		
 	}
 	
+	/**
+	 * Updates the visual display of the cards selected for exchange.
+	 * Configures styling and placement of the card images in the UI.
+	 */
 	public void carteAEchanger() 
 	{
 		Image echangeI = new Image(getClass().getResourceAsStream("logos/echange.png"));
@@ -154,6 +169,10 @@ public class ProposerEchange {
 	}
 	
 	
+	/**
+	 * Displays the proposal controls or status messages in the right panel.
+	 * Shows the "Propose Exchange" button if cards are valid, or prompt text otherwise.
+	 */
 	public void notificationsEnCours()
 	{
 		contener.getLeft().setDisable(true);
@@ -234,6 +253,11 @@ public class ProposerEchange {
         
 	}
 	
+	/**
+	 * Sets the UI to a waiting state while expecting a response from the other player.
+	 * Displays a loading animation and a cancellation button.
+	 * @param attente The status message to display.
+	 */
 	public void attendreReponseJoueur(String attente)
 	{
 		clientPrincipal.setEnAttenteEchange(true);
@@ -317,6 +341,11 @@ public class ProposerEchange {
 	
 	
 	
+	/**
+	 * Sets the card selected by the principal client for the exchange.
+	 * Updates the UI and notifications.
+	 * @param c The card selected by the user.
+	 */
 	public void setCarteAEchangerClient1(Carte c)
 	{
 		carteAEchangerClient1 = c;
@@ -327,6 +356,11 @@ public class ProposerEchange {
 		notificationsEnCours();
 	}
 	
+	/**
+	 * Sets the card selected from the secondary client's collection.
+	 * Updates the UI and notifications.
+	 * @param c The card selected from the opponent's deck.
+	 */
 	public void setCarteAEchangerClient2(Carte c)
 	{
 		carteAEchangerClient2 = c;
@@ -339,40 +373,57 @@ public class ProposerEchange {
 	
 	
 	
+	/**
+	 * Updates the interface to reflect that the second player is currently consulting the exchange.
+	 * Triggers the waiting screen with an appropriate message.
+	 */
 	public void joueur2ConsulteEchange()
 	{
 		attendreReponseJoueur(clientSecondaire.getNomUtilisateur()+" consulte l'échange");
 	}
 	
+	/**
+	 * Gets the ID of the secondary client.
+	 * @return The ID of the second client.
+	 */
 	public int getIdClient2()
 	{
 		return clientSecondaire.getId();
 	}
 	
+	/**
+	 * Gets the primary stage of the application.
+	 * @return The JavaFX Stage object.
+	 */
 	public Stage getPrimaryStage()
 	{
 		return primaryStage;
 	}
 	
+	/**
+	 * Gets the ID of the card offered by the principal client.
+	 * @return The ID of the user's card.
+	 */
 	public int getIdCarteClient1()
 	{
 		return carteAEchangerClient1.getId();
 	}
 	
+	/**
+	 * Gets the ID of the card requested from the secondary client.
+	 * @return The ID of the opponent's card.
+	 */
 	public int getIdCarteClient2()
 	{
 		return carteAEchangerClient2.getId();
 	}
 	
+	/**
+	 * Gets the scene object for the exchange proposal view.
+	 * @return The JavaFX Scene object.
+	 */
 	public Scene getSceneEchange()
 	{
 		return this.echange;
 	}
 }
-
-
-
-
-
-
-

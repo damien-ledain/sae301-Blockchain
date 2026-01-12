@@ -17,12 +17,23 @@ import javafx.scene.shape.Circle;
 public class Animation {
 	private Combat combat;
 	
+	/**
+	 * Constructor for the Animation class.
+	 * Initializes the animation controller with a reference to the main Combat logic.
+	 * @param c The Combat instance associated with these animations.
+	 */
 	public Animation(Combat c)
 	{
 		combat = c;
 	}
 	
 	
+	/**
+	 * Retrieves the color corresponding to a specific rarity.
+	 * Returns a JavaFX Color object based on the string representation of the rarity.
+	 * @param rarete The rarity name (e.g., "commune", "legendaire").
+	 * @return The Color associated with the rarity, or White by default.
+	 */
 	private Color getCouleurRarete(String rarete) {
 	    return switch (rarete.toLowerCase()) {
 	        case "commune" -> Color.GREEN;
@@ -35,6 +46,14 @@ public class Animation {
 	    };
 	}
 
+	/**
+	 * Triggers a stylized laser animation between two cards.
+	 * Creates a laser line effect traveling from the source card to the target card, followed by an explosion.
+	 * @param carteMain The node representing the attacking card.
+	 * @param carteCible The node representing the target card.
+	 * @param rarete The rarity of the attacking card (determines laser color).
+	 * @param ajouterLabel The VBox container used for damage labels.
+	 */
 	public void tirerLaserStylé(Node carteMain, Node carteCible, String rarete, VBox ajouterLabel) {
 
 		Color couleur = getCouleurRarete(rarete);
@@ -58,10 +77,10 @@ public class Animation {
 
 		Line laser = new Line(startX, startY, startX, startY);
 		laser.setStroke(couleur);
-		laser.setStrokeWidth(4);     // ↓ plus fin
+		laser.setStrokeWidth(4);     // ↓ thinner
 		laser.setOpacity(0.9);
 
-		// Glow allégé (TRÈS important)
+		// Lightened glow (VERY important)
 		DropShadow glow = new DropShadow();
 		glow.setColor(couleur);
 		glow.setRadius(15);          // ↓ 40 → 15
@@ -72,7 +91,7 @@ public class Animation {
 
 		Timeline tl = new Timeline(
 
-			// Apparition rapide
+			// Quick appearance
 			new KeyFrame(Duration.ZERO,
 					new KeyValue(laser.opacityProperty(), 0)
 			),
@@ -80,7 +99,7 @@ public class Animation {
 					new KeyValue(laser.opacityProperty(), 1)
 			),
 
-			// Tir du laser (mouvement principal)
+			// Laser shot (main movement)
 			new KeyFrame(Duration.seconds(0.2),
 					new KeyValue(laser.endXProperty(), startX),
 					new KeyValue(laser.endYProperty(), startY)
@@ -90,7 +109,7 @@ public class Animation {
 					new KeyValue(laser.endYProperty(), endY)
 			),
 
-			// Disparition clean
+			// Clean disappearance
 			new KeyFrame(Duration.seconds(1.6),
 					new KeyValue(laser.opacityProperty(), 0)
 			)
@@ -104,6 +123,13 @@ public class Animation {
 		tl.play();
 	}
 
+	/**
+	 * Creates an explosion visual effect on a card.
+	 * Generates a central explosion and light particles around the target card.
+	 * @param carte The node where the explosion occurs.
+	 * @param couleur The color of the explosion.
+	 * @param ajouterLabel The VBox container used for updating game state after animation.
+	 */
 	public void explosionUltimate(Node carte, Color couleur, VBox ajouterLabel) {
 
 		var bounds = carte.localToScene(carte.getBoundsInLocal());
@@ -113,14 +139,14 @@ public class Animation {
 		double centerX = bounds.getMinX() + bounds.getWidth() / 2 - rootBounds.getMinX();
 		double centerY = bounds.getMinY() + bounds.getHeight() / 2 - rootBounds.getMinY();
 
-		// Glow allégé (TRÈS important)
+		// Lightened glow (VERY important)
 		DropShadow glow = new DropShadow();
 		glow.setColor(couleur);
 		glow.setRadius(25);     // ↓ 80 → 25
 		glow.setSpread(0.3);    // ↓ 0.9 → 0.3
 
 		/* =========================
-		💥 EXPLOSION CENTRALE
+		💥 CENTRAL EXPLOSION
 		========================= */
 		for (int i = 0; i < 2; i++) {   // ↓ 3 → 2
 			final int index = i;
@@ -131,7 +157,7 @@ public class Animation {
 
 			combat.getcontener().getChildren().add(cercle);
 
-			double targetRadius = 35 + Math.random() * 30; // ↓ plus petit
+			double targetRadius = 35 + Math.random() * 30; // ↓ smaller
 			double randomX = (Math.random() - 0.5) * 250; // ↓ 600 → 250
 			double randomY = (Math.random() - 0.5) * 250;
 
@@ -151,7 +177,7 @@ public class Animation {
 			tl.setOnFinished(ev -> {
 				combat.getcontener().getChildren().remove(cercle);
 
-				// Une seule fois à la fin
+				// Only once at the end
 				if (index == 1) {
 					animationDegatsEtPV(ajouterLabel);
 
@@ -167,7 +193,7 @@ public class Animation {
 		}
 
 		/* =========================
-		✨ PARTICULES LÉGÈRES
+		✨ LIGHT PARTICLES
 		========================= */
 		for (int i = 0; i < 4; i++) {   // ↓ 5 → 4
 			Circle particle = new Circle(centerX, centerY, 4, couleur.brighter());
@@ -199,6 +225,11 @@ public class Animation {
 		}
 	}
 	
+	/**
+	 * Animates the damage and health points labels.
+	 * Displays floating text indicating damage taken and updates the health display.
+	 * @param vboxCarte The VBox container holding the card and its labels.
+	 */
 	private void animationDegatsEtPV(VBox vboxCarte) {
 
 	    int quelJoueurAttaque = combat.getQuelJoueurAttaque();
@@ -206,18 +237,18 @@ public class Animation {
 	    Label labelDegats;
 	    Label labelPV;
 
-	    // Sélection des bons labels selon la carte
+	    // Selecting the right labels depending on the card
 	    if (quelJoueurAttaque == 1) {
-	        // Tu attaques → labels dans positions [1] et [2]
+	        // You attack -> labels in positions [1] and [2]
 	        labelDegats = (Label) vboxCarte.getChildren().get(1);
 	        labelPV     = (Label) vboxCarte.getChildren().get(2);
 	    } else {
-	        // Tu es attaqué → labels dans positions [0] et [1]
+	        // You are attacked -> labels in positions [0] and [1]
 	        labelDegats = (Label) vboxCarte.getChildren().get(0);
 	        labelPV     = (Label) vboxCarte.getChildren().get(1);
 	    }
 
-	    // Les labels commencent comme avant
+	    // Labels start as before
 	    labelDegats.setVisible(true);
 	    labelDegats.setOpacity(0);
 	    labelPV.setVisible(false);
@@ -227,11 +258,11 @@ public class Animation {
 	    double baseYPV     = labelPV.getTranslateY();
 	    
 	    int direction = (quelJoueurAttaque == 1) ? +1 : -1;
-	    // +1 = descend, -1 = monte
+	    // +1 = goes down, -1 = goes up
 
 	    Timeline tl = new Timeline();
 
-	    // Animation dégâts
+	    // Damage animation
 	    tl.getKeyFrames().addAll(
 	        new KeyFrame(Duration.seconds(0),
 	            new KeyValue(labelDegats.opacityProperty(), 0),
@@ -251,7 +282,7 @@ public class Animation {
 	        new KeyFrame(Duration.seconds(1.5), e -> labelDegats.setVisible(false))
 	    );
 
-	    // Animation PV
+	    // HP animation
 	    tl.getKeyFrames().addAll(
 	        new KeyFrame(Duration.seconds(1.5), e -> labelPV.setVisible(true)),
 
@@ -268,7 +299,7 @@ public class Animation {
 	        new KeyFrame(Duration.seconds(3.0), e -> labelPV.setVisible(false))
 	    );
 
-	    // Fin
+	    // End
 	    tl.setOnFinished(e -> {
 	        vboxCarte.getChildren().remove(labelDegats);
 	        vboxCarte.getChildren().remove(labelPV);
@@ -280,16 +311,21 @@ public class Animation {
 	}
 
 	
+	/**
+	 * Triggers the death explosion animation for a card.
+	 * Creates a red flash and particle effects to signify the destruction of a card.
+	 * @param carte The StackPane representing the dying card.
+	 */
 	public void explosionMort(StackPane carte) {
 
-	    // --- Centre de la carte (coordonnées relatives au container) ---
+	    // --- Center of the card (coordinates relative to the container) ---
 	    var bounds = carte.localToScene(carte.getBoundsInLocal());
 	    var root = combat.getcontener().localToScene(combat.getcontener().getBoundsInLocal());
 
 	    double centerX = bounds.getMinX() + bounds.getWidth() / 2 - root.getMinX();
 	    double centerY = bounds.getMinY() + bounds.getHeight() / 2 - root.getMinY();
 
-	    // --- EXPLOSION PRINCIPALE (grand flash rouge) ---
+	    // --- MAIN EXPLOSION (big red flash) ---
 	    javafx.scene.shape.Circle flash = new javafx.scene.shape.Circle(centerX, centerY, 10, Color.RED);
 	    flash.setOpacity(0.8);
 
@@ -309,7 +345,7 @@ public class Animation {
 	    animFlash.play();
 
 
-	    // --- PARTICULES ---
+	    // --- PARTICLES ---
 	    for (int i = 0; i < 40; i++) {
 	    	final int index = i;
 

@@ -14,6 +14,13 @@ public class BlockSuppressionCarte extends Block {
 	private String nomCarte;
     private int idCarte;
 
+    /**
+     * Constructor for the BlockSuppressionCarte class.
+     * Initializes a block representing the deletion of a card, displaying details like card name, ID, and deletion time.
+     * @param timestampString The timestamp of the deletion event.
+     * @param nomCarte The name of the deleted card.
+     * @param idCarte The unique identifier of the deleted card.
+     */
 	public BlockSuppressionCarte(String timestampString, String nomCarte,int idCarte) 
     {
 
@@ -84,6 +91,15 @@ public class BlockSuppressionCarte extends Block {
    		contener.getChildren().addAll(titre,separateur,infosCarte,labelDateEtHeure);
 	    }
 
+    /**
+     * Retrieves the name of the deleted card.
+     * @return The name of the card as a String.
+     */
 	public String getNomCarte() { return nomCarte; }
+	
+    /**
+     * Retrieves the unique identifier of the deleted card.
+     * @return The ID of the card.
+     */
     public int getIdCarte() { return idCarte; }
 }

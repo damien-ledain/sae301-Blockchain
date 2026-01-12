@@ -57,8 +57,8 @@ public class ClientTest {
         // Initialize Hand with 5 empty cards (ID -1)
         ObservableList<Carte> main = FXCollections.observableArrayList();
         for(int i=0; i<5; i++) {
-            // Attention : Ce constructeur doit supporter un client null ou le gérer en interne
-            // Si jamais ça plante ici aussi, il faudra utiliser le constructeur long.
+            // Warning: This constructor must support a null client or handle it internally
+            // If it crashes here too, use the long constructor.
             main.add(new Carte(50, true)); 
         }
         client.setMainJoueur(main);
@@ -67,25 +67,28 @@ public class ClientTest {
     /**
      * Helper method to create a valid card with all necessary fields.
      * Avoids NPE on image path and ensures correct ID.
+     * @param id The ID to assign to the mock card.
+     * @return A valid Carte object initialized for testing.
      */
     private Carte createMockCard(int id) {
         return new Carte(
-            "Test Card",    // Titre
-            10,             // PV
-            10,             // ATQ
+            "Test Card",    // Title
+            10,             // HP
+            10,             // ATK
             "test.png",     // Image Path (Non-null to avoid NPE)
-            Rarete.COMMUNE, // Rarete
+            Rarete.COMMUNE, // Rarity
             "Description",  // Description
-            50,             // Taille
-            false,          // estRetournee
-            false,          // estDansMain
-            id,             // ID CORRECT
-            this.client     // <--- CORRECTION ICI : On passe le vrai client, pas null !
+            50,             // Size
+            false,          // isFaceDown
+            false,          // isInHand
+            id,             // CORRECT ID
+            this.client     // <--- CORRECTION HERE: Passing the real client, not null!
         );
     }
 
     /**
      * Tests basic getters and setters for client properties.
+     * Verifies that values set via setters are correctly retrieved via getters.
      */
     @Test
     public void testGettersSetters() {
@@ -166,6 +169,7 @@ public class ClientTest {
 
     /**
      * Tests adding a card that is not yet in the collection structure.
+     * Ensures the card is added to the list and the server is notified.
      */
     @Test
     public void testObtientUneCarteHorsCollection() {
@@ -197,29 +201,52 @@ public class ClientTest {
         public boolean removeMainCalled = false;
         public String lastCardId = "";
 
+        /**
+         * Constructor for the StubServeur.
+         * Calls the super constructor with null values to avoid real network initialization.
+         */
         public StubServeur() {
             super(null, null, null);
         }
 
+        /**
+         * Overrides the disconnection method to prevent application exit during tests.
+         */
         @Override
         public void seDeconnecter() {
-            // On ne fait RIEN.
-            // Surtout pas System.exit(0) car cela tuerait le test JUnit.
+            // We do NOTHING.
+            // Especially no System.exit(0) because that would kill the JUnit test.
             System.out.println("StubServeur: seDeconnecter appelé (ignoré pour le test)");
         }
 
+        /**
+         * Mocks the adding of a card to the hand.
+         * Records the call for verification.
+         * @param idCarte The ID of the card being added.
+         */
         @Override
         public void ajouterMain(String idCarte) {
             this.addMainCalled = true;
             this.lastCardId = idCarte;
         }
 
+        /**
+         * Mocks the removal of a card from the hand.
+         * Records the call for verification.
+         * @param idCarte The ID of the card being removed.
+         */
         @Override
         public void retirerMain(String idCarte) {
             this.removeMainCalled = true;
             this.lastCardId = idCarte;
         }
         
+        /**
+         * Mocks the retrieval of a client object.
+         * Returns a basic client object with the requested ID.
+         * @param id The client ID to retrieve.
+         * @return A new Client object with the specified ID.
+         */
         @Override
         public Client getClient(String id) {
             // Return a dummy client for combat/exchange lists

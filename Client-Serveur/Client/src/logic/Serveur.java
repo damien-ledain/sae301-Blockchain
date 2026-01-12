@@ -24,7 +24,7 @@ public class Serveur {
     public boolean connectedToAccount = false;
     public boolean lostConnexionToServeur = false;
 
-    // Info Utilisateur
+    // User Info
     public int Id = 0;
     public String nom = "none";
     public String identifiant = "none";
@@ -33,13 +33,13 @@ public class Serveur {
     public int cartePref = 0;
     public int imageProfil = 0;
 
-    // Info Image
+    // Image Info
     private String cheminImagesOriginales;
     private String cheminImagesPersonnalisees;
     
-    private RetourServeur retourServeur; // Message des retours du serveur pour le programme principal
+    private RetourServeur retourServeur; // Server return messages for the main program
 
-    // Communication socket
+    // Socket communication
     private Socket socket;
     private InputStream socketIn;
     private OutputStream socketOut;
@@ -51,23 +51,37 @@ public class Serveur {
     private Thread deconnexionServeurThread;
     private Thread appelleFonctionProgrammePrincipalThread;
 
-    // Instance du programme principal
+    // Instance of the main program
     private Client client;
 
-    //Instance de javafx (fenetre principale)
+    // Instance of javafx (main window)
     private Stage primaryStage;
     
-    // Constructeur
+    /**
+     * Constructor for the Serveur class.
+     * Initializes the server handler with the necessary view and logic components.
+     * * @param retourServeur Object handling server return messages.
+     * @param pm The primary stage of the JavaFX application.
+     * @param cp The client logic instance.
+     */
     public Serveur(RetourServeur retourServeur,Stage pm,Client cp) {
         this.retourServeur = retourServeur;
         this.primaryStage = pm;
         this.client = cp;
     }
 
-    // --- Méthode public utilisait par le programme principal ---
+    // --- Public methods used by the main program ---
     
+    /**
+     * Connects to the server using the specified host and port.
+     * Establishes the socket connection and starts the listener threads.
+     * * @param host The IP address or hostname of the server.
+     * @param port The port number to connect to.
+     * @param bloquant If true, the method waits for the server return thread to join.
+     * @return True if the connection is successful, false otherwise.
+     */
     public boolean seConnecter(String host, int port, boolean bloquant) {
-        // Empêcher double connexion
+        // Prevent double connection
         if (connectedToServeur) {
             ////System.out.println("Déjà connecté !");
             return true;
@@ -82,7 +96,7 @@ public class Serveur {
             }
 
             socket = new Socket();
-            // Timeout de connexion : 1000 ms (1 seconde)
+            // Connection timeout: 1000 ms (1 second)
             socket.connect(new InetSocketAddress(host, port), 500);
 
             //System.out.println("Connecté au serveur " + host + ":" + port);
@@ -91,11 +105,11 @@ public class Serveur {
             creerThreads();
 
             if(Id == 0){
-                getId(); // Récupérer un Id initiale
+                getId(); // Retrieve an initial Id
             }
             
             if (bloquant) {
-                afficherRetourServeurThread.join(); // attend la fin
+                afficherRetourServeurThread.join(); // waits for the end
             }
             return true;
         
@@ -107,8 +121,12 @@ public class Serveur {
         
     }
     
+    /**
+     * Disconnects the client from the server.
+     * Closes the socket and interrupts all running communication threads.
+     */
     public void seDeconnecter() {
-        // Si déjà déconnecté, on ne fait rien
+        // If already disconnected, do nothing
         if (!connectedToServeur && (socket == null || socket.isClosed())) {
             return;
         }
@@ -118,17 +136,17 @@ public class Serveur {
         connectedToServeur = false;
         lostConnexionToServeur = true;
 
-        // Fermeture socket
+        // Close socket
         try {
             if (socket != null && !socket.isClosed()) {
-                socket.close(); // Ferme aussi socketIn et socketOut
+                socket.close(); // Also closes socketIn and socketOut
                 System.out.println("[OK] Socket fermé.");
             }
         } catch (IOException e) {
             //System.out.println("[Erreur] Fermeture socket : " + e.getMessage());
         }
 
-        // Interrompt les threads
+        // Interrupt threads
         if (listenerThread != null && listenerThread.isAlive()) {
             listenerThread.interrupt();
         }
@@ -136,14 +154,14 @@ public class Serveur {
             afficherRetourServeurThread.interrupt();
         }
 
-        // Attend la fin de la fermeture des threads
+        // Wait for threads to close
         try {
             if (listenerThread != null) {
-                listenerThread.join(1000); // Attend max 1 seconde
+                listenerThread.join(1000); // Wait max 1 second
                 if (!listenerThread.isAlive()) System.out.println("[OK] Thread Listener arrêté.");
             }
             if (afficherRetourServeurThread != null) {
-                afficherRetourServeurThread.join(1000); // Attend max 1 seconde
+                afficherRetourServeurThread.join(1000); // Wait max 1 second
                 if (!afficherRetourServeurThread.isAlive()) System.out.println("[OK] Thread Affichage arrêté.");
             }
         } catch (InterruptedException e) {
@@ -157,13 +175,17 @@ public class Serveur {
         System.exit(0);
     }
 
+    /**
+     * Resets local connection and user information.
+     * Used after disconnection to clear state.
+     */
     private void resetInfosLocales() {
         this.host = "127.0.0.1"; // LOCALHOST
         this.port = 65432;
         this.connectedToServeur = false;
         this.connectedToAccount = false;
 
-        // Info Utilisateur
+        // User Info
         this.Id = 0;
         this.nom = "none";
         this.identifiant = "none";
@@ -173,6 +195,10 @@ public class Serveur {
         this.imageProfil = 0;
     }
 
+    /**
+     * Creates and starts the necessary threads for server communication.
+     * Starts the listener, display, and disconnection monitoring threads.
+     */
     private void creerThreads(){
         try{
           socketIn = socket.getInputStream();
@@ -194,6 +220,12 @@ public class Serveur {
 
     }
 
+    /**
+     * Sends a command with arguments to the server.
+     * Formats the command and arguments into a string and writes it to the socket output stream.
+     * * @param commande The command keyword.
+     * @param args Array of arguments to accompany the command.
+     */
     private void envoyerCommandeArguments(String commande, String[] args){
         String request = commande + "\n";
 
@@ -212,6 +244,9 @@ public class Serveur {
         }
     }
 
+    /**
+     * Requests an ID from the server and updates the local ID.
+     */
     private void getId(){
         String cmd = "GET ID";
         String[] args = {};
@@ -220,6 +255,11 @@ public class Serveur {
         this.Id = Integer.parseInt(getArgServ());
     }
 
+    /**
+     * Initiates the process to retrieve image IDs and paths from the server.
+     * * @param cheminImagesOriginales Path to the directory for original images.
+     * @param cheminImagesPersonnalisees Path to the directory for custom images.
+     */
     public void recupererImages(String cheminImagesOriginales, String cheminImagesPersonnalisees){
         String cmd = "GET ID IMAGE";
         this.cheminImagesOriginales = cheminImagesOriginales;
@@ -228,59 +268,121 @@ public class Serveur {
         envoyerCommandeArguments(cmd, args);
     }
 
+    /**
+     * Sends a request to create a new card.
+     * Optionally sends the image file if it's a new custom image.
+     * * @param idCarte The ID of the card.
+     * @param titreCarte The title of the card.
+     * @param pvCarte The HP of the card.
+     * @param atqCarte The attack power of the card.
+     * @param idImage The ID of the image associated with the card.
+     * @param cheminImage The file path to the image.
+     * @param rareteCarte The rarity of the card.
+     * @param descriptionCarte The description of the card.
+     */
     public void creerCarte(String idCarte, String titreCarte, String pvCarte, String atqCarte, String idImage, String cheminImage, String rareteCarte, String descriptionCarte){
-        // Si c'est une nouvelle image est utilisé que celles du jeu (id > 50)
-        // Et que le nom de l'image n'est pas None (pour les Test)
+        // If it is a new image used only by the game (id > 50)
+        // And if the image name is not None (for Tests)
         if(Integer.parseInt(idImage) > 50 && !cheminImage.equalsIgnoreCase("none")){
-            envoyerImageVersServeur(Integer.parseInt(idImage), cheminImage); // Envoyer l'image à la BDD
+            envoyerImageVersServeur(Integer.parseInt(idImage), cheminImage); // Send the image to the DB
         }
 
         String cmd = "CREER_CARTE";
         String[] args = {idCarte, titreCarte, pvCarte, atqCarte, idImage, rareteCarte, descriptionCarte};
         envoyerCommandeArguments(cmd, args);
     }
+    
+    /**
+     * Sends a request to unlock a specific card.
+     * * @param idCarte The ID of the card to unlock.
+     */
     public void debloquerCarte(String idCarte){
         String cmd = "DEBLOQUER_CARTE";
         String[] args = {idCarte};
         envoyerCommandeArguments(cmd, args);
     }
-    /// Echanger Carte ///
-    public void envoyerDemandeEchangerCarte(String idCarte1, String idClient2, String idCarte2){  //Fait 
+    
+    /// Exchange Card ///
+    
+    /**
+     * Sends a request to propose a card exchange with another client.
+     * * @param idCarte1 The ID of the local client's card.
+     * @param idClient2 The ID of the distant client.
+     * @param idCarte2 The ID of the distant client's card.
+     */
+    public void envoyerDemandeEchangerCarte(String idCarte1, String idClient2, String idCarte2){  // Done 
         String cmd = "DEMANDE ECHANGER_CARTE";
         String[] args = {idCarte1, idClient2, idCarte2};
         envoyerCommandeArguments(cmd, args);
     }
-    private void recevoirDemandeEchangerCarte(){  // Fait 
+    
+    /**
+     * Receives a card exchange request from the server.
+     * Updates the client's exchange list.
+     */
+    private void recevoirDemandeEchangerCarte(){  // Done 
         int idClientDistant = Integer.parseInt(getArgServ());
         int idCarteDonnee = Integer.parseInt(getArgServ());
         int idCarteDemandee = Integer.parseInt(getArgServ());
 
         client.ajouterDansListeEchange(idClientDistant, idCarteDemandee, idCarteDonnee);
     }
-    public void envoyerAnnulerDemandeEchangerCarte(String idClient2){ // Fait
+    
+    /**
+     * Sends a request to cancel a card exchange proposal.
+     * * @param idClient2 The ID of the distant client.
+     */
+    public void envoyerAnnulerDemandeEchangerCarte(String idClient2){ // Done
         String cmd = "ANNULER DEMANDE ECHANGER_CARTE";
         String[] args = {idClient2};
         envoyerCommandeArguments(cmd, args);
     }
-    private void recevoirAnnulerDemandeEchangerCarte(){ // Fait
+    
+    /**
+     * Receives a cancellation of a card exchange request.
+     * Removes the request from the client's exchange list.
+     */
+    private void recevoirAnnulerDemandeEchangerCarte(){ // Done
         int idClientDistant = Integer.parseInt(getArgServ());
 
         client.supprimerDansListeEchange(idClientDistant);
     }
 
+    /**
+     * Sends a notification that the client is consulting an exchange.
+     * * @param idClient2 The ID of the distant client.
+     */
     public void envoyerConsulteEchangerCarte(String idClient2){
         String cmd = "CONSULTE ECHANGER_CARTE";
         String[] args = {idClient2};
         envoyerCommandeArguments(cmd, args);
     }
+    
+    /**
+     * Receives notification that the distant client is consulting the exchange.
+     */
     private void recevoirConsulteEchangerCarte(){
         client.client2ConsulteEchange();
     }
+    
+    /**
+     * Sends the response to a card exchange proposal (accept or refuse).
+     * * @param idCarte1 The ID of the first card.
+     * @param idClient2 The ID of the second client.
+     * @param idCarte2 The ID of the second card.
+     * @param isEchangeAccepted "true" if accepted, "false" otherwise.
+     * @param isSurCarteInexistante "true" if based on non-existent card logic.
+     */
     public void reponseEchangerCarte(String idCarte1, String idClient2, String idCarte2, String isEchangeAccepted, String isSurCarteInexistante){
         String cmd = "REPONSE ECHANGER_CARTE";
         String[] args = {idCarte1, idClient2, idCarte2, isEchangeAccepted, isSurCarteInexistante};
         envoyerCommandeArguments(cmd, args);
     }
+    
+    /**
+     * Receives the final result of a card exchange transaction.
+     * Updates the client with the outcome.
+     */
     private void recevoirResultatEchangerCarte(){
         boolean echangeAccepte = Boolean.parseBoolean(getArgServ());
         boolean erreurCarteInexistante = Boolean.parseBoolean(getArgServ());
@@ -290,15 +392,25 @@ public class Serveur {
 
         client.resultatEchange(echangeAccepte, erreurCarteInexistante, clientDeconnecte);
     }
-    /// Fin Echanger Carte ///
+    /// End Exchange Card ///
 
-    /// Combattre Carte ///
-    public void envoyerDemandeCombattreCarte(String idClient2){ // Fait
+    /// Card Battle ///
+    
+    /**
+     * Sends a request to challenge another client to a card battle.
+     * * @param idClient2 The ID of the distant client.
+     */
+    public void envoyerDemandeCombattreCarte(String idClient2){ // Done
         String cmd = "DEMANDE COMBATTRE_CARTE";
         String[] args = {idClient2};
         envoyerCommandeArguments(cmd, args);
     }
-    private void recevoirDemandeCombattreCarte(){  // Fait
+    
+    /**
+     * Receives a battle request from the server.
+     * Adds the request to the client's combat list.
+     */
+    private void recevoirDemandeCombattreCarte(){  // Done
 
         //System.out.println("avant");
         String tmp = getArgServ();
@@ -309,55 +421,92 @@ public class Serveur {
     }
 
 
-    public void envoyerAnnulerDemandeCombattreCarte(String idClient2){ // Fait
+    /**
+     * Sends a request to cancel a battle proposal.
+     * * @param idClient2 The ID of the distant client.
+     */
+    public void envoyerAnnulerDemandeCombattreCarte(String idClient2){ // Done
         String cmd = "ANNULER DEMANDE COMBATTRE_CARTE";
         String[] args = {idClient2};
         envoyerCommandeArguments(cmd, args);
     }
-    private void recevoirAnnulerDemandeCombattreCarte(){ // Fait
+    
+    /**
+     * Receives a cancellation of a battle request.
+     * Removes the request from the client's combat list.
+     */
+    private void recevoirAnnulerDemandeCombattreCarte(){ // Done
         int idClientDistant = Integer.parseInt(getArgServ());
 
         client.supprimerDansListeCombat(idClientDistant);
     }
 
 
-    public void envoyerRefuserCombattreCarte(String idClient2){ // Fait
+    /**
+     * Sends a refusal for a battle request.
+     * * @param idClient2 The ID of the distant client.
+     */
+    public void envoyerRefuserCombattreCarte(String idClient2){ // Done
         //System.out.println("1");
         String cmd = "REFUSER COMBATTRE_CARTE";
         String[] args = {idClient2};
         envoyerCommandeArguments(cmd, args);
     }
-    private void recevoirRefuserCombattreCarte(){ // Fait
+    
+    /**
+     * Receives notification that the distant client refused the battle.
+     */
+    private void recevoirRefuserCombattreCarte(){ // Done
         //System.out.println("2");
         client.client2RefusePropositionCombat();
     }
 
+    /**
+     * Sends a request to launch a battle with another client.
+     * * @param idClient2 The ID of the distant client.
+     */
     public void envoyerLancerCombattreCarte(String idClient2){ //Fait
         String cmd = "LANCER COMBATTRE_CARTE";
         String[] args = {idClient2};
         //System.out.println("Test numéro 3");
         envoyerCommandeArguments(cmd, args);
     }
+    
+    /**
+     * Receives a signal to launch the battle interface.
+     */
     private void recevoirLancerCombattreCarte(){   //Fait
         int idClientDistant = Integer.parseInt(getArgServ());
 
         client.lancerCombat(idClientDistant, 2);
     }
 
-    public void envoyerAttaqueCombattreCarte(String idClient2, String idCarte1, String idCarte2, String degats){ // Fait
+    /**
+     * Sends an attack action during a battle.
+     * * @param idClient2 The ID of the opponent client.
+     * @param idCarte1 The ID of the attacker's card.
+     * @param idCarte2 The ID of the defender's card.
+     * @param degats The amount of damage dealt.
+     */
+    public void envoyerAttaqueCombattreCarte(String idClient2, String idCarte1, String idCarte2, String degats){ // Done
         String cmd = "ATTAQUE COMBATTRE_CARTE";
         String[] args = {idClient2, idCarte1, idCarte2, degats};
         envoyerCommandeArguments(cmd, args);
     }
+    
+    /**
+     * Receives an attack action from the opponent.
+     * Updates the client's game state with the attack details.
+     */
     private void recevoirAttaqueCombattreCarte() { //Fait
 
-        // Récupération brute (SANS parse)
+        // Raw retrieval (WITHOUT parse)
         String idCarteDistantStr = getArgServ();
         String idCarteLocalStr   = getArgServ();
         String degatsStr         = getArgServ();
 
 
-        // Parsing APRES vérification visuelle
+        // Parsing AFTER visual verification
         int idCarteDistant = Integer.parseInt(idCarteDistantStr);
         int idCarteLocal   = Integer.parseInt(idCarteLocalStr);
         int degats         = Integer.parseInt(degatsStr);
@@ -366,7 +515,14 @@ public class Serveur {
     }
 
 
-    public void envoyerResultatCombattreCarte(String idClientDemandeur, String idClientAccepteur, String isClientDemandeurAGagnee, String idCartePassee){ // Fait
+    /**
+     * Sends the final result of a battle to the server.
+     * * @param idClientDemandeur The ID of the challenger.
+     * @param idClientAccepteur The ID of the acceptor.
+     * @param isClientDemandeurAGagnee "true" if the challenger won.
+     * @param idCartePassee The ID of the card transferred (if any).
+     */
+    public void envoyerResultatCombattreCarte(String idClientDemandeur, String idClientAccepteur, String isClientDemandeurAGagnee, String idCartePassee){ // Done
          String cmd = "RESULTAT COMBATTRE_CARTE";
 
         String[] args = {
@@ -379,7 +535,10 @@ public class Serveur {
         envoyerCommandeArguments(cmd, args);
     }
 
-    private void recevoirResultatCombattreCarte(){   // Fait
+    /**
+     * Receives the result of a battle and handles the card reward.
+     */
+    private void recevoirResultatCombattreCarte(){   // Done
         
         int idCarteGagnee = Integer.parseInt(getArgServ());
 
@@ -387,25 +546,45 @@ public class Serveur {
     }
 
 
-    /// Fin Combattre Carte ///
+    /// End Card Battle ///
     
+    /**
+     * Sends a request to delete a card.
+     * * @param idCarte The ID of the card to delete.
+     */
     public void supprimerCarte(String idCarte){
         String cmd = "SUPPRIMER_CARTE";
         String[] args = {idCarte};
         envoyerCommandeArguments(cmd, args);
     }
 
+    /**
+     * Sends a request to add a card to the player's hand (deck).
+     * * @param idCarte The ID of the card to add.
+     */
     public void ajouterMain(String idCarte){
         String cmd = "AJOUTER_MAIN";
         String[] args = {idCarte};
         envoyerCommandeArguments(cmd, args);
     }
+    
+    /**
+     * Sends a request to remove a card from the player's hand (deck).
+     * * @param idCarte The ID of the card to remove.
+     */
     public void retirerMain(String idCarte){
         String cmd = "RETIRER_MAIN";
         String[] args = {idCarte};
         envoyerCommandeArguments(cmd, args);
     }
 
+    /**
+     * Sends a request to register a new client account.
+     * * @param nomClient The user's name.
+     * @param idClient The desired identifier.
+     * @param mdpClient The password.
+     * @return The result code of the registration.
+     */
     public int inscriptionClient(String nomClient, String idClient, String mdpClient){
         String cmd = "INSCRIPTION_CLIENT";
         String[] args = {nomClient, idClient, mdpClient};
@@ -415,6 +594,10 @@ public class Serveur {
         return resultInscription;
     }
 
+    /**
+     * Sends a request to update the user's name.
+     * * @param nom The new name.
+     */
     public void modifierNom(String nom){
         String cmd = "NOM_CLIENT";
         String[] args = {nom};
@@ -422,6 +605,11 @@ public class Serveur {
 
         this.nom = getArgServ();
     }
+    
+    /**
+     * Sends a request to update the user's preferred card.
+     * * @param idCarte The ID of the new preferred card.
+     */
     public void modifierCartePref(String idCarte){
         String cmd = "CARTE_PREF";
         String[] args = {idCarte};
@@ -429,6 +617,11 @@ public class Serveur {
 
         this.cartePref = Integer.parseInt(getArgServ());
     }
+    
+    /**
+     * Sends a request to update the user's profile image.
+     * * @param idImage The ID of the new profile image.
+     */
     public void modifierImageProfil(String idImage){
         String cmd = "IMAGE_PROFIL";
         String[] args = {idImage};
@@ -437,6 +630,14 @@ public class Serveur {
         this.imageProfil = Integer.parseInt(getArgServ());
     }
     
+    /**
+     * Authenticates the client with the server using an ID and password.
+     * Updates local user information upon success.
+     * * @param idClient The client identifier.
+     * @param mdpClient The client password.
+     * @param client1 Boolean flag for the client instance type.
+     * @return A new Client object populated with the authenticated user's data.
+     */
     public Client connexionClient(String idClient, String mdpClient,boolean client1){
         String cmd = "CONNEXION_CLIENT";
         String[] args = {idClient, mdpClient};
@@ -456,6 +657,10 @@ public class Serveur {
         return cp;
     }
 
+    /**
+     * Logs the client out of the account.
+     * Resets local account information.
+     */
     public void deconnexionClient(){
         String cmd = "DECONNEXION_CLIENT";
         String[] args = {};
@@ -471,6 +676,11 @@ public class Serveur {
         this.connectedToAccount = false;
     }
 
+    /**
+     * Requests a free card ID from the server.
+     * * @return An integer representing a free card ID.
+     * @throws IOException If an I/O error occurs.
+     */
     public int getFreeIdCarte() throws IOException{
         String cmd = "GET_FREE_ID_CARTE";
         String[] args = {};
@@ -480,12 +690,18 @@ public class Serveur {
 
         return idFreeCarte;
     }
+    
+    /**
+     * Retrieves client details from the server by ID.
+     * * @param idClient The ID of the client to retrieve.
+     * @return A Client object containing the retrieved details.
+     */
     public Client getClient(String idClient) {
         String cmd = "GET_CLIENT";
         String[] args = { idClient };
         envoyerCommandeArguments(cmd, args);
 
-        // Stockage dans des variables
+        // Storage in variables
         String idStr = getArgServ();
         ////System.out.println(idStr);
         String nomUtilisateur = getArgServ();
@@ -498,7 +714,7 @@ public class Serveur {
         ////System.out.println(imagePdpStr);
         
 
-        // Création du client
+        // Creation of the client
         Client clientRec = new Client();
         clientRec.setId(Integer.parseInt(idStr));
         clientRec.setNomUtilisateur(nomUtilisateur);
@@ -508,6 +724,16 @@ public class Serveur {
 
         return clientRec;
     }
+    
+    /**
+     * Retrieves card details from the server and creates a Carte object.
+     * * @param idCarte The ID of the card.
+     * @param taille The size of the card.
+     * @param estRetournee True if the card is face down.
+     * @param estDansMain True if the card is in the player's hand.
+     * @param cp The associated Client object.
+     * @return A Carte object populated with data from the server.
+     */
     public Carte getCarte(String idCarte, int taille, boolean estRetournee, boolean estDansMain, Client cp) {
         String cmd = "GET_CARTE";
         String[] args = {idCarte};
@@ -548,13 +774,19 @@ public class Serveur {
 
         return carte;
     }
+    
+    /**
+     * Retrieves a list of active clients, excluding the self.
+     * * @param selfId The ID of the current client to exclude.
+     * @return An ArrayList of active Client objects.
+     */
     public ArrayList<Client> getActiveClient(int selfId) {
         String cmd = "GET_ID_ACTIVE_CLIENT";
         envoyerCommandeArguments(cmd, new String[]{});
 
         int nbrActiveClient = Integer.parseInt(getArgServ());
 
-        // On récupère d'abord tous les IDs dans un tableau
+        // First, retrieve all IDs into an array
         int[] ids = new int[nbrActiveClient];
         for (int i = 0; i < nbrActiveClient; i++) {
             ids[i] = Integer.parseInt(getArgServ());
@@ -562,9 +794,9 @@ public class Serveur {
 
         ArrayList<Client> listActiveClient = new ArrayList<>();
 
-        // Puis on crée les clients
+        // Then create the clients
         for (int id : ids) {
-            if (id != selfId) { // On ignore soi-même
+            if (id != selfId) { // Ignore self
                 Client newClient = getClient(String.valueOf(id));
                 if (newClient != null) {
                     listActiveClient.add(newClient);
@@ -574,19 +806,25 @@ public class Serveur {
 
         return listActiveClient;
     }
+    
+    /**
+     * Retrieves the list of card IDs in a client's hand (deck).
+     * * @param idClient The ID of the client.
+     * @return An ArrayList of Integers representing card IDs.
+     */
     public ArrayList<Integer> recupererMain(String idClient){
         String cmd = "GET_ID_MAIN_CLIENT";
         String[] args = {idClient};
         envoyerCommandeArguments(cmd, args);
 
-        // Récupération du nombre et des id des client connectés au serveur
+        // Retrieval of the number and IDs of clients connected to the server
         int nbrCarteDansMain = Integer.parseInt(getArgServ());
         String[] listIdCarteDansMain = new String[nbrCarteDansMain];
         for(int i = 0; i < nbrCarteDansMain; i++){
             listIdCarteDansMain[i] = getArgServ();
         }
 
-        // Récupération de leurs infos
+        // Retrieval of their info
         ArrayList<Integer> mainClient = new ArrayList<Integer>();
         for(int i = 0; i<nbrCarteDansMain; i++){
             mainClient.add(Integer.parseInt(listIdCarteDansMain[i]));
@@ -598,12 +836,19 @@ public class Serveur {
 
         return mainClient;
     }
+    
+    /**
+     * Retrieves the history of actions performed by a client.
+     * Parses different action types (Create, Combat, Unlock, Exchange, Delete) into Block objects.
+     * * @param idClient The ID of the client.
+     * @return An ArrayList of Block objects representing the client's actions.
+     */
     public ArrayList<Block> recupererActionClient(String idClient){
         String cmd = "RECUP_ACTION_CLIENT";
         String[] args = {idClient};
         envoyerCommandeArguments(cmd, args);
 
-        // Récupération du nombre d'actions en lien avec le client
+        // Retrieval of the number of actions linked to the client
         int nbrActionClient = Integer.parseInt(getArgServ());
         ArrayList<Block> historiqueActionClient = new ArrayList<Block>();
 
@@ -653,6 +898,13 @@ public class Serveur {
 
         return historiqueActionClient;
     }
+    
+    /**
+     * Reconstructs a client's card collection based on their action history.
+     * Processes actions to add or remove cards from the collection.
+     * * @param idClient The ID of the client.
+     * @return An ArrayList of Integers representing the current collection.
+     */
     public ArrayList<Integer> recupererCollectionClient(String idClient){
         ArrayList<Integer> collection = new ArrayList<>();
         for (int i = 0; i < 50; i++) {
@@ -687,6 +939,12 @@ public class Serveur {
 
         return collection;
     }
+    
+    /**
+     * Helper method to add a card to the collection list.
+     * * @param collection The collection list to modify.
+     * @param idCarte The ID of the card to add.
+     */
     private void ajouterCarteDansCollection(ArrayList<Integer> collection, int idCarte) {
         if (idCarte <= 50) {
             collection.set(idCarte - 1, idCarte);
@@ -694,6 +952,12 @@ public class Serveur {
             collection.add(idCarte);
         }
     }
+    
+    /**
+     * Helper method to remove a card from the collection list.
+     * * @param collection The collection list to modify.
+     * @param idCarte The ID of the card to remove.
+     */
     private void retirerCarteDansCollection(ArrayList<Integer> collection, int idCarte) {
         if (idCarte <= 50) {
             collection.set(idCarte - 1, 0);
@@ -702,6 +966,10 @@ public class Serveur {
         }
     }
 
+    /**
+     * Retrieves a list of available (free) bots from the server.
+     * * @return An ArrayList of Client objects representing available bots.
+     */
     public ArrayList<Client> getFreeBot(){
         String cmd = "GET_ID_FREE_BOT";
         String[] args = {};
@@ -713,7 +981,7 @@ public class Serveur {
             listIdFreeBot[i] = getArgServ();
         }
 
-        // Récupération de leurs infos
+        // Retrieval of their info
         ArrayList<Client> listFreeBot = new ArrayList<Client>();
         for(int i = 0; i<nbrFreeBot; i++){
             Client newClient = getClient(listIdFreeBot[i]);
@@ -726,6 +994,10 @@ public class Serveur {
     
 
 
+    /**
+     * Sends a raw custom command to the server.
+     * * @param message The command string to send.
+     */
     public void autreCommande(String message){
         String cmd = message;
         String[] args = {};
@@ -733,7 +1005,11 @@ public class Serveur {
     }
     
 
-    // Lecture d'une ligne depuis InputStream
+    /**
+     * Reads a line from the socket input stream.
+     * * @return The line read as a String, or null if the stream is closed.
+     * @throws IOException If an I/O error occurs.
+     */
     private String readLine() throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         int b;
@@ -743,12 +1019,17 @@ public class Serveur {
         }
         if (baos.size() == 0 && b == -1) return null;
         String line = baos.toString("UTF-8");
-        return line.replace("\r", ""); // <- enlève le \r s’il existe
+        return line.replace("\r", ""); // <- removes \r if it exists
     }
 
     // -------------------------
-    // Thread d'écoute
+    // Listener Thread
     // -------------------------
+    
+    /**
+     * Main loop for listening to incoming server messages.
+     * Dispatches messages to appropriate handlers based on the response type.
+     */
     private void serveurListener() {
         try {
             String response = "";
@@ -759,7 +1040,7 @@ public class Serveur {
                     throw new IOException("Flux fermé");
                 }
                 
-                // Dispatcher vers les handlers spécialisés
+                // Dispatch to specialized handlers
                 if (handleImageCommands(response)){
                     retourServeur.typeMessage = response;
                     continue;
@@ -785,7 +1066,7 @@ public class Serveur {
                     continue;
                 }
                 
-                // Affichage final
+                // Final display
                 retourServeur.typeMessage = response;
                 
                 if (response.contains("Connexion refusée")) {
@@ -802,8 +1083,15 @@ public class Serveur {
     }
 
     // -------------------------
-    // Handler pour les commandes d'images
+    // Handler for image commands
     // -------------------------
+    
+    /**
+     * Handles server responses related to image processing.
+     * * @param response The server response string.
+     * @return True if the response was handled, false otherwise.
+     * @throws IOException If an I/O error occurs.
+     */
     private boolean handleImageCommands(String response) throws IOException {
         if (response.equalsIgnoreCase("RETURN ID")) {
             setArgServ(readLine());
@@ -828,8 +1116,15 @@ public class Serveur {
     }
     
     // -------------------------
-    // Handler pour les commandes d'échange de cartes
+    // Handler for card exchange commands
     // -------------------------
+    
+    /**
+     * Handles server responses related to card exchange operations.
+     * * @param response The server response string.
+     * @return True if the response was handled, false otherwise.
+     * @throws IOException If an I/O error occurs.
+     */
     private boolean handleEchangerCarteCommands(String response) throws IOException {
         if (response.equalsIgnoreCase("DEMANDE ECHANGER_CARTE")) {
             appelleFonctionProgrammePrincipalThread = new Thread(() -> recevoirDemandeEchangerCarte());
@@ -863,8 +1158,15 @@ public class Serveur {
     }
 
     // -------------------------
-    // Handler pour les commandes de combat de cartes
+    // Handler for card battle commands
     // -------------------------
+    
+    /**
+     * Handles server responses related to card battle operations.
+     * * @param response The server response string.
+     * @return True if the response was handled, false otherwise.
+     * @throws IOException If an I/O error occurs.
+     */
     private boolean handleCombattreCarteCommands(String response) throws IOException {
         if (response.equalsIgnoreCase("DEMANDE COMBATTRE_CARTE")) {
             appelleFonctionProgrammePrincipalThread = new Thread(() -> recevoirDemandeCombattreCarte());
@@ -907,8 +1209,15 @@ public class Serveur {
     }
 
     // -------------------------
-    // Handler pour les commandes du joueur
+    // Handler for player commands
     // -------------------------
+    
+    /**
+     * Handles server responses related to client account and status updates.
+     * * @param response The server response string.
+     * @return True if the response was handled, false otherwise.
+     * @throws IOException If an I/O error occurs.
+     */
     private boolean handleClientCommands(String response) throws IOException {
         if (response.equalsIgnoreCase("OK NOM_CLIENT")) {
             setArgServ(readLine());
@@ -965,8 +1274,15 @@ public class Serveur {
     }
 
     // -------------------------
-    // Handler pour les commandes GET (récupération de données)
+    // Handler for GET commands (data retrieval)
     // -------------------------
+    
+    /**
+     * Handles server responses related to data retrieval (GET requests).
+     * * @param response The server response string.
+     * @return True if the response was handled, false otherwise.
+     * @throws IOException If an I/O error occurs.
+     */
     private boolean handleGetCommands(String response) throws IOException {
         if (response.equalsIgnoreCase("RETURN GET_FREE_ID_CARTE")) {
             setArgServ(readLine());
@@ -997,7 +1313,7 @@ public class Serveur {
         }
         if (response.equalsIgnoreCase("ERREUR GET_CARTE")) {
             for(int i = 0; i < 7; i++){
-                if(i == 5){ // La rareté
+                if(i == 5){ // The rarity
                     setArgServ("AUCUNE");
                 }else{
                     setArgServ("0");
@@ -1033,8 +1349,15 @@ public class Serveur {
     }
 
     // -------------------------
-    // Handler pour les commandes générales (actions)
+    // Handler for general commands (actions)
     // -------------------------
+    
+    /**
+     * Handles server responses related to general actions and statistics.
+     * * @param response The server response string.
+     * @return True if the response was handled, false otherwise.
+     * @throws IOException If an I/O error occurs.
+     */
     private boolean handleActionsCommands(String response) throws IOException {
         if (response.equalsIgnoreCase("RETURN NBR_ACTION_CLIENT")) {
             setArgServ(readLine());
@@ -1065,17 +1388,29 @@ public class Serveur {
         return false;
     }
 
-    // Fonction pour définir et récupérer les arguments du serveur 
-    // dans les fonctions de retour vers le programme principal
+    // Function to set and retrieve server arguments
+    // in return functions to the main program
+    
+    /**
+     * Sets the server argument string safely.
+     * Waits until the previous argument is cleared before setting the new one.
+     * * @param argument The string argument to store.
+     */
     void setArgServ(String argument){
-        while(!argumentServeur.equals("")){ // Attend que argumentServeur soit vide
+        while(!argumentServeur.equals("")){ // Wait until argumentServeur is empty
             try { Thread.sleep(1); } catch (InterruptedException e) { break; }
         }
 
         argumentServeur = argument;
     }
+    
+    /**
+     * Retrieves and clears the server argument string.
+     * Waits until an argument is available.
+     * * @return The retrieved argument string.
+     */
     String getArgServ(){
-        while(argumentServeur.equals("")){ // Attend tant que argumentServeur est vide
+        while(argumentServeur.equals("")){ // Wait as long as argumentServeur is empty
             try { Thread.sleep(1); } catch (InterruptedException e) { break; }
         }
         
@@ -1086,13 +1421,18 @@ public class Serveur {
     }
 
     // -------------------------
-    // Thread Affiche Retour Serveur
+    // Thread Display Server Return
     // -------------------------
+    
+    /**
+     * Runs the thread loop to display server messages.
+     * Monitors the `retourServeur` object for new messages.
+     */
     private void afficherRetourServeur() {
         while (connectedToServeur) {
-            // Pause pour éviter que le processus boucle trop vite
-            // Affichage test du retour serveur
-            // Si le serveur à fait un retour
+            // Pause to avoid the process looping too fast
+            // Test display of server return
+            // If the server made a return
             if(!retourServeur.typeMessage.equals("") || !retourServeur.message.equals("")){
                 //System.out.println("[Serveur] " + retourServeur.typeMessage + " : " + retourServeur.message);
                 retourServeur.typeMessage = "";
@@ -1105,19 +1445,31 @@ public class Serveur {
     }
 
     // -------------------------
-    // Thread De Déconnexion Du Serveur Quand Il Se Ferme
+    // Thread For Server Disconnection When It Closes
     // -------------------------
+    
+    /**
+     * Runs the thread loop that monitors the server connection status.
+     * Triggers disconnection cleanup if the connection is lost.
+     */
     private void deconnexionServeur() {
         while (lostConnexionToServeur == false) {
-            // Attend 1 seconde
+            // Wait 1 second (approx)
             try { Thread.sleep(100); } catch (InterruptedException e) { break; }
         }
         seDeconnecter();
     }
     
     // -------------------------
-    // Envoie une image au serveur
+    // Sends an image to the server
     // -------------------------
+    
+    /**
+     * Sends an image file to the server.
+     * Transmits metadata (headers) followed by binary content.
+     * * @param idImage The ID associated with the image.
+     * @param pathImage The file path of the image.
+     */
     private void envoyerImageVersServeur(int idImage, String pathImage) {
         try {
             //System.out.println("Image à envoyée : ID: " + idImage + " path : " + pathImage);
@@ -1130,12 +1482,12 @@ public class Serveur {
 
             FileInputStream fis = new FileInputStream(file);
 
-            // Envoi des entêtes
+            // Send headers
             String header = "IMAGE\n" + idImage + "\n" + file.getName() + "\n" + file.length() + "\n";
             socketOut.write(header.getBytes("UTF-8"));
             socketOut.flush();
 
-            // Envoi du contenu binaire
+            // Send binary content
             byte[] buffer = new byte[8192];
             int read;
             while ((read = fis.read(buffer)) != -1) {
@@ -1151,44 +1503,49 @@ public class Serveur {
         }
     }
 
+    /**
+     * Identifies and retrieves images missing on the client side.
+     * Compares local files with the server's database and requests missing ones.
+     * * @throws IOException If an I/O error occurs.
+     */
     private void recupererImagesManquantes() throws IOException{
-        // -- Récupérer tous les id image du client --
-        File dossier = new File(this.cheminImagesOriginales); // Dossier Originale
+        // -- Retrieve all client image IDs --
+        File dossier = new File(this.cheminImagesOriginales); // Original Folder
         String[] fichiers;
 
-        String[] idImageClient = new String[101]; // Tous les id image du client
+        String[] idImageClient = new String[101]; // All client image IDs
         int indIdImageClient = 0;
 
-        for(int temp = 0; temp < 2; temp++){ // Boucle pour ouvrir les deux dossiers Originale et Personnalisee
+        for(int temp = 0; temp < 2; temp++){ // Loop to open both Original and Custom folders
             fichiers = dossier.list();
 
             if (fichiers != null) {
                 for (String nom : fichiers) {
-                    // Récupération id
-                    idImageClient[indIdImageClient] = nom.substring(0, nom.indexOf('.')); // Garde l'id (enlève l'extension ex :.png)
+                    // Retrieval of id
+                    idImageClient[indIdImageClient] = nom.substring(0, nom.indexOf('.')); // Keeps the id (removes extension ex: .png)
                     indIdImageClient++;
                 }
             } else {
                 //System.out.println("Le dossier " + dossier.getName() + " n'existe pas ou une erreur est survenue.");
             }
 
-            dossier = new File(this.cheminImagesPersonnalisees); // Dossier Personnalisee
+            dossier = new File(this.cheminImagesPersonnalisees); // Custom Folder
         }
         indIdImageClient = 0;
 
-        // -- Récupérer tous les id image de la BDD --
+        // -- Retrieve all DB image IDs --
         int nbrIdImageBDD = Integer.parseInt(readLine());
-        String[] idImageBDD = new String[nbrIdImageBDD]; // Nombre d'id de la table
+        String[] idImageBDD = new String[nbrIdImageBDD]; // Number of ids in the table
 
         for(int i = 0; i<nbrIdImageBDD; i++){
             idImageBDD[i] = readLine();
         }
 
-        // -- Comparaison des id et récupération de ceux manquants --
-        String[] idImageManquant = new String[nbrIdImageBDD]; // Nombre d'id Image manquant possible
+        // -- Comparison of IDs and retrieval of missing ones --
+        String[] idImageManquant = new String[nbrIdImageBDD]; // Number of possible missing Image IDs
         int indIdImageManquant = 0;
 
-        // Algorithme pour ne récupérer que les id manquants
+        // Algorithm to only retrieve missing IDs
         boolean clientHaveImage = false;
 
         for(String idBDD : idImageBDD){
@@ -1200,7 +1557,7 @@ public class Serveur {
                     break;
                 }
             }
-            if(clientHaveImage == false){ // Le client a une image manquante
+            if(clientHaveImage == false){ // The client has a missing image
                 idImageManquant[indIdImageManquant] = idBDD;
                 indIdImageManquant++;
             }
@@ -1208,7 +1565,7 @@ public class Serveur {
             clientHaveImage = false;
         }
 
-        // -- Demande de recupération de chaque image manquant --
+        // -- Request recovery of each missing image --
         //System.out.print("Image récupérée : ");
         for(String idManquant : idImageManquant){
             if(idManquant != null){
@@ -1220,8 +1577,14 @@ public class Serveur {
     }
 
     // -------------------------
-    // Envoie la commande de récupération
+    // Sends the recovery command
     // -------------------------
+    
+    /**
+     * Sends a request to the server to recover a specific image.
+     * * @param idImage The ID of the image to recover.
+     * @throws IOException If an I/O error occurs.
+     */
     private void envoyerDemandeRecupererImage(int idImage) throws IOException {
         String request = "RECUP IMAGE\n" + idImage + "\n";
         socketOut.write(request.getBytes("UTF-8"));
@@ -1230,8 +1593,13 @@ public class Serveur {
     }
 
     // -------------------------
-    // Réception de l'image
+    // Image Reception
     // -------------------------
+    
+    /**
+     * Receives an image file from the server and saves it locally.
+     * * @param isImageOriginale True to save in the original folder, False for the custom folder.
+     */
     private void recevoirImage(boolean isImageOriginale) {
         try {
             int idRecu = Integer.parseInt(readLine());
@@ -1243,15 +1611,15 @@ public class Serveur {
             
             String folder;
             if(isImageOriginale == true){
-                folder = this.cheminImagesOriginales; // Vers Dossier Originale
+                folder = this.cheminImagesOriginales; // To Original Folder
             }
-            else{folder = this.cheminImagesPersonnalisees;} // Vers Dossier Personnalisee
+            else{folder = this.cheminImagesPersonnalisees;} // To Custom Folder
             
             
             if (folder == null || folder.isEmpty()) {
                 //System.out.println("Erreur Nom du dossier null ou vide : " + folder);
                 //System.out.println("Ecriture dans le dossier : ./images_recues_erreur");
-                folder = "./images_recues_erreur"; // dossier par défaut
+                folder = "./images_recues_erreur"; // default folder
             }
             File dir = new File(folder);
             if (!dir.exists()) dir.mkdirs();
@@ -1283,9 +1651,12 @@ public class Serveur {
         }
     }
 
+    /**
+     * Sets the main client instance.
+     * * @param cp The Client object to set.
+     */
     public void setClientPrincipal(Client cp)
     {
         client = cp;
     }
 }
-

@@ -66,7 +66,21 @@ public class Client {
 
     private Serveur serveur;
 
-    // --- Constructeur Paramétré ---
+    // --- Parameterized Constructor ---
+	/**
+	 * Constructor for the Client class with parameters.
+	 * Initializes the client with user details, connects to the database to retrieve the collection,
+	 * and starts the background music.
+	 * @param id The unique identifier for the client.
+	 * @param identifiant The username/login ID.
+	 * @param motDePasse The password.
+	 * @param nomUtilisateur The display name of the user.
+	 * @param estBot Boolean indicating if the client is a bot.
+	 * @param pdp The profile picture ID.
+	 * @param carteP The preferred card ID.
+	 * @param client1 Boolean flag for client distinction (primary vs secondary).
+	 * @param s The server instance associated with this client.
+	 */
 	public Client(int id, String identifiant, String motDePasse, String nomUtilisateur,boolean estBot,int pdp,int carteP,boolean client1,Serveur s)
 	{
 		serveur = s;
@@ -85,8 +99,8 @@ public class Client {
 			mediaPlayer.play();
 
 			mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-			mediaPlayer.setVolume(0.5);   // volume de base 50%
-			mediaPlayer.play();           // démarre automatiquement
+			mediaPlayer.setVolume(0.5);   // base volume 50%
+			mediaPlayer.play();           // starts automatically
 		}
 
 		this.collection = bdd.reconstituerCollectionJoueur(this,id);
@@ -101,7 +115,11 @@ public class Client {
 
 	}
 	
-    // --- Constructeur Vide ---
+    // --- Empty Constructor ---
+	/**
+	 * Default constructor for the Client class.
+	 * Initializes a client with default values (ID 0, empty name, not a bot).
+	 */
     public Client() {
         this.id = 0;
         this.nomUtilisateur = "";
@@ -110,6 +128,12 @@ public class Client {
 		this.photoDeProfil = -1;
     }
     
+	/**
+	 * Adds a card to the client's collection and updates the hand if applicable.
+	 * If a card with the same ID already exists, the method returns.
+	 * It also updates the server about the new hand composition.
+	 * @param c The card to be added.
+	 */
     public void obtientUneCarte(Carte c) {
 
 		if(currentNavBarre != null) {
@@ -153,6 +177,12 @@ public class Client {
 		}
     }
     
+	/**
+	 * Adds a card to the collection when it falls outside the standard collection range.
+	 * Used for cards that are added dynamically to the end of the list.
+	 * Updates the player's hand and notifies the server.
+	 * @param c The card to be added.
+	 */
     public void obtientUneCarteHorsCollection(Carte c) {
 
 		if(currentNavBarre != null) {
@@ -190,6 +220,12 @@ public class Client {
 		}
     }
     
+	/**
+	 * Removes a card that is outside the standard collection logic.
+	 * Updates the hand by removing the card and potentially filling the slot with another available card.
+	 * Updates the UI buttons based on hand validity.
+	 * @param cc The card to be removed.
+	 */
     public void suppresionCarteHorsCollection(Carte cc) {
 		collection.removeIf(carte -> carte.getId() == cc.getId());
 
@@ -232,6 +268,12 @@ public class Client {
 		}
     }
     
+	/**
+	 * Removes a card from the main collection by ID.
+	 * Replaces the card in the collection with a placeholder and updates the player's hand.
+	 * Manages the activation state of combat and exchange buttons.
+	 * @param carteId The ID of the card to remove.
+	 */
     public void suppressionCarteCollection(int carteId) {
 		serveur.retirerMain(""+carteId);
 		for(int k = 0; k<collection.size();k++)
@@ -283,6 +325,11 @@ public class Client {
 		}
     }
     
+	/**
+	 * Reorganizes the player's hand based on a specific visual order.
+	 * Static utility method to sort cards into the correct slots (e.g., center, left, right).
+	 * @param listeAreorganiser The observable list of cards representing the hand to be reorganized.
+	 */
     public static void reorganiserLaMainDuJoueur(ObservableList<Carte> listeAreorganiser){
     		ArrayList<Carte> tmpListe = new ArrayList<Carte>();
     		for(int k=0;k<5;k++)
@@ -304,6 +351,12 @@ public class Client {
     		listeAreorganiser.setAll(tmpListe);
     }
     
+	/**
+	 * Initiates a combat session with another client.
+	 * Sets up the combat scene and transitions the UI.
+	 * @param idClientAffronter The ID of the opponent client.
+	 * @param quiCommence Integer indicating which player starts the turn.
+	 */
     public void lancerCombat(int idClientAffronter,int quiCommence){
 		Client clientAffronter = serveur.getClient(""+idClientAffronter);
 	    	Combat c = new Combat(menuCombat.getPrimaryStage(), this,clientAffronter,quiCommence);
@@ -314,6 +367,12 @@ public class Client {
 	    enCombat = true;
     }
 	
+	/**
+	 * Handles the end of a combat where the player won.
+	 * Transitions the UI to the result screen.
+	 * @param carteGagnee The ID of the card won in the combat.
+	 * @param clientDeconnecte Boolean indicating if the opponent disconnected.
+	 */
     public void resultatCombatGagne(int carteGagnee,boolean clientDeconnecte){
     		ResultatCombat rc = new ResultatCombat(combat.getPrimaryStage(),this,carteGagnee,true,clientDeconnecte);
 		Platform.runLater(() -> {
@@ -323,16 +382,34 @@ public class Client {
 	}
     
     
+	/**
+	 * Opens the exchange proposal interface.
+	 * @param primaryStage The main stage of the application.
+	 * @param clientPourEchanger The client with whom to propose an exchange.
+	 */
     public void lancerPropositionEchange(Stage primaryStage,Client clientPourEchanger){
     		ProposerEchange enEchange = new ProposerEchange(primaryStage,this,clientPourEchanger);
     		primaryStage.setScene(enEchange.getSceneEchange());
     }
     
+	/**
+	 * Opens the interface to consult a received exchange proposal.
+	 * @param primaryStage The main stage of the application.
+	 * @param clientPrincipal The current client instance.
+	 * @param me The message object containing exchange details.
+	 */
     public void consulterEchange(Stage primaryStage,Client clientPrincipal,MessageEchange me){
     		ConsulterEchange ce = new ConsulterEchange(primaryStage,clientPrincipal,me);
     		primaryStage.setScene(ce.getSceneConsulterEchange());
     }
     
+	/**
+	 * Displays the result of an exchange transaction.
+	 * Updates the UI state to reflect the outcome.
+	 * @param echangeAccepte True if the exchange was accepted.
+	 * @param erreurCarteInexistante True if an error occurred due to missing cards.
+	 * @param clientDeconnecte True if the other client disconnected.
+	 */
     public void resultatEchange( boolean echangeAccepte,boolean erreurCarteInexistante,boolean clientDeconnecte){
     	enAttenteEchange = false;
     	ResultatEchange re = new ResultatEchange(enEchange.getPrimaryStage(),this,enEchange.getIdCarteClient1(),
@@ -343,6 +420,11 @@ public class Client {
     }
     
     
+	/**
+	 * Handles logic when the other player disconnects while in an exchange context.
+	 * Updates lists and redirects the UI based on the current state (menu or active exchange).
+	 * @param idClientDeconnecte The ID of the disconnected client.
+	 */
     public void enAttenteEchangeJoueurQuiSeDeconnecte(int idClientDeconnecte){
 		supprimerDansListeEchange(idClientDeconnecte);
 		if(isInMenuEchange)
@@ -374,11 +456,19 @@ public class Client {
 		
     }
     
+	/**
+	 * Notifies the exchange object that the second player is currently consulting the offer.
+	 */
     public void client2ConsulteEchange(){
     	enEchange.joueur2ConsulteEchange();
     }
     
     
+	/**
+	 * Handles logic when the other player disconnects while in a combat context.
+	 * Manages state cleanup and determines the winner if the match was active.
+	 * @param idClientDeconnecte The ID of the disconnected client.
+	 */
     public void enAttenteCombatJoueurQuiSeDeconnecte(int idClientDeconnecte){
 		supprimerDansListeCombat(idClientDeconnecte);
 		if(isInMenuCombat && !enAttenteCombat)
@@ -450,6 +540,9 @@ public class Client {
 		}
     }
     
+	/**
+	 * Updates the UI when the second client refuses the combat proposal.
+	 */
     public void client2RefusePropositionCombat() {
 		if(enAttenteCombat)
 		{
@@ -460,6 +553,13 @@ public class Client {
 		}
     }
     
+	/**
+	 * Executes an attack action initiated by the second client (opponent).
+	 * Delegates the action to the active Combat instance.
+	 * @param idCarteClient2 The ID of the opponent's card attacking.
+	 * @param idCarteClient1 The ID of the player's card being attacked.
+	 * @param degats The amount of damage dealt.
+	 */
     public void client2LanceAttaque(int idCarteClient2, int idCarteClient1,int degats)
     {	
 
@@ -471,6 +571,10 @@ public class Client {
     }
 
 
+	/**
+	 * Refresh lists when a new distant client connects.
+	 * Updates the combat or exchange selection menus if they are active.
+	 */
 	public void nouvelleConnexionClientDistant()
 	{
 		if(isInMenuCombat)
@@ -496,96 +600,184 @@ public class Client {
     
     
 
-    // --- Guetteurs (Getters) ---
+    // --- Getters ---
 
+	/**
+	 * Gets the client's ID.
+	 * @return The ID of the client.
+	 */
     public int getId() {
         return id;
     }
 
+	/**
+	 * Gets the client's identifier (username/login).
+	 * @return The identifier string.
+	 */
     public String getIdentifiant() {
         return identifiant;
     }
 
+	/**
+	 * Gets the client's password.
+	 * @return The password string.
+	 */
     public String getMotDePasse(){
         return motDePasse;
     }
 
+	/**
+	 * Gets the client's display name.
+	 * @return The user name.
+	 */
     public String getNomUtilisateur() {
         return nomUtilisateur;
     }
     
+	/**
+	 * Checks if the client is a bot.
+	 * @return True if bot, false otherwise.
+	 */
     public boolean getEstBot()
     {
     		return estBot;
     }
 
+	/**
+	 * Gets the client's card collection.
+	 * @return An ObservableList of cards.
+	 */
     public ObservableList<Carte> getCollection() {
         return collection;
     }
     
+	/**
+	 * Gets the ID of the received daily card.
+	 * @return The card ID.
+	 */
     public int getCarteDuJourRecu(){
     	return this.carteDuJourRecu;
     }
     
+	/**
+	 * Gets the daily card object.
+	 * @return The Carte object.
+	 */
     public Carte getCarteDuJour(){
     	return this.CarteDuJour;
     }
     
+	/**
+	 * Gets the client's current hand.
+	 * @return An ObservableList of cards in hand.
+	 */
     public ObservableList<Carte> getMainJoueur()
     {
     	return this.mainDuJoueur;
     }
     
+	/**
+	 * Gets the cache of images.
+	 * @return A HashMap linking strings to Image objects.
+	 */
     public HashMap<String,Image> getListeImages() {
     		return this.cache;
     }
     
+	/**
+	 * Gets the profile picture ID.
+	 * @return The profile picture ID.
+	 */
     public int getPdp(){
     	return photoDeProfil;
     }
+	/**
+	 * Gets the preferred card ID.
+	 * @return The preferred card ID.
+	 */
     public int getCartePrefere(){
         return cartePrefere;
     }
 
+	/**
+	 * Gets the media player instance.
+	 * @return The MediaPlayer object.
+	 */
 	public MediaPlayer getMediaPlayer()
 	{
 		return mediaPlayer;
 	}
 
+	/**
+	 * Checks if music is currently active.
+	 * @return True if music is on, false otherwise.
+	 */
 	public boolean isMusiqueActive() {
    		return musiqueActive;
 	}
 
+	/**
+	 * Sets the music active state.
+	 * @param active Boolean to turn music on or off.
+	 */
 	public void setMusiqueActive(boolean active) {
 		this.musiqueActive = active;
 	}
 
+	/**
+	 * Gets the current music volume.
+	 * @return The volume level (0.0 to 1.0).
+	 */
 	public double getMusiqueVolume() {
 		return musiqueVolume;
 	}
 
+	/**
+	 * Sets the music volume.
+	 * @param volume The new volume level.
+	 */
 	public void setMusiqueVolume(double volume) {
 		this.musiqueVolume = volume;
 	}
 
+	/**
+	 * Checks if the client is currently in combat.
+	 * @return True if in combat, false otherwise.
+	 */
 	public boolean getEnCombat()
 	{
 		return enCombat;
 	}
 
+	/**
+	 * Gets the list of combat propositions.
+	 * @return An ObservableList of clients proposing combat.
+	 */
     public ObservableList<Client> getPropositionCombat() {
         return propositionCombat;
     }
 
+	/**
+	 * Gets the list of exchange propositions.
+	 * @return An ObservableList of exchange messages.
+	 */
     public ObservableList<MessageEchange> getPropositionEchange() {
         return propositionEchange;
     }
 
+	/**
+	 * Gets the server instance connected to this client.
+	 * @return The Serveur object.
+	 */
 	public Serveur getServeur()
 	{
 		return serveur;
 	}
 
+	/**
+	 * Gets the current bottom navigation bar instance.
+	 * @return The BottomNavBarre object.
+	 */
 	public BottomNavBarre getCurrentNavBarre()
 	{
 		return currentNavBarre;
@@ -595,7 +787,7 @@ public class Client {
     
     
     
-    // --- Setteurs (Setters) ---
+    // --- Setters ---
 
 	/**
      * Sets the Server instance. 
@@ -606,53 +798,106 @@ public class Client {
         this.serveur = s;
     }
 
+	/**
+	 * Sets the client ID.
+	 * @param id The new ID.
+	 */
     public void setId(int id) {
     	this.id = id;
     }
 
+	/**
+	 * Sets the client identifier.
+	 * @param identifiant The new identifier.
+	 */
     public void setIdentifiant(String identifiant) {
         this.identifiant = identifiant;
     }
 
+	/**
+	 * Sets the client password.
+	 * @param motDePasse The new password.
+	 */
     public void setMotDePasse(String motDePasse) {
         this.motDePasse = motDePasse;
     }
 
+	/**
+	 * Sets the client user name.
+	 * @param nomUtilisateur The new user name.
+	 */
     public void setNomUtilisateur(String nomUtilisateur) {
         this.nomUtilisateur = nomUtilisateur;
     }
 
+	/**
+	 * Sets the card collection.
+	 * @param collection The new list of cards.
+	 */
     public void setCollection(ObservableList<Carte> collection) {
         this.collection = collection;
     }
 
+	/**
+	 * Adds a single card to the collection.
+	 * @param carte The card to add.
+	 */
     public void ajouterCollection(Carte carte){
     		this.collection.add(carte);
     }
     
+	/**
+	 * Sets the received daily card ID.
+	 * @param i The card ID.
+	 */
     public void setCarteDuJourRecu(int i){
     		this.carteDuJourRecu = i;
     }
     
+	/**
+	 * Sets the daily card object.
+	 * @param c The card object.
+	 */
     public void setCarteDuJour(Carte c){
     		this.CarteDuJour = c;
     }
     
+	/**
+	 * Sets the player's hand.
+	 * @param nouvelleMain The new list of cards for the hand.
+	 */
     public void setMainJoueur(ObservableList<Carte> nouvelleMain){
     		this.mainDuJoueur = nouvelleMain;
     }
     
+	/**
+	 * Sets the profile picture ID.
+	 * @param newIm The new image ID.
+	 */
     public void setImagePdp(int newIm){
     		photoDeProfil=newIm;
     }
+	/**
+	 * Sets the preferred card ID.
+	 * @param cartePrefere The new preferred card ID.
+	 */
     public void setCartePrefere(int cartePrefere) {
         this.cartePrefere = cartePrefere;
     }
 
+	/**
+	 * Sets the bot status using a boolean.
+	 * @param estBot True if bot, false otherwise.
+	 */
 	public void setEstBot(boolean estBot) {
     this.estBot = estBot;
 	}
 
+	/**
+	 * Sets the bot status using a string value.
+	 * Parses "1" as true, others as false.
+	 * @param val The string value to parse.
+	 */
 	public void setEstBot(String val) {
 		if (val == null) {
 			this.estBot = false;
@@ -663,6 +908,11 @@ public class Client {
 		}
 	}
     
+	/**
+	 * Adds a client to the combat proposition list.
+	 * Prevents duplicates and updates the UI notifications.
+	 * @param idC The ID of the client proposing combat.
+	 */
     public void ajouterDansListeCombat(int idC) {
 
 		Client c = serveur.getClient(""+idC);
@@ -688,6 +938,13 @@ public class Client {
 		});
     }
 
+	/**
+	 * Adds a request to the exchange proposition list.
+	 * Prevents duplicates and updates the UI notifications.
+	 * @param idC The ID of the client proposing the exchange.
+	 * @param carteDemandee The ID of the requested card.
+	 * @param carteClient2 The ID of the offered card.
+	 */
     public void ajouterDansListeEchange(int idC,int carteDemandee,int carteClient2) {
 
 		Client c = serveur.getClient(""+idC);
@@ -712,6 +969,11 @@ public class Client {
 
     }
 
+	/**
+	 * Removes a client from the combat proposition list.
+	 * Updates the UI notifications.
+	 * @param idClient The ID of the client to remove.
+	 */
     public void supprimerDansListeCombat(int idClient) {
 		Platform.runLater(() -> {
 			propositionCombat.removeIf(c -> c.getId() == idClient);
@@ -730,6 +992,11 @@ public class Client {
 		});
     }
 
+	/**
+	 * Removes a request from the exchange proposition list.
+	 * Updates the UI notifications.
+	 * @param idClient The ID of the client whose request should be removed.
+	 */
     public void supprimerDansListeEchange(int idClient) {
         propositionEchange.removeIf(m -> m.getClientDemandeur().getId() == idClient);
         Platform.runLater(() -> {
@@ -746,68 +1013,109 @@ public class Client {
 		}
     }
     
+	/**
+	 * Sets the current bottom navigation bar.
+	 * @param newN The new BottomNavBarre object.
+	 */
     public void setNewNavBarre(BottomNavBarre newN){
     		currentNavBarre = newN;
     }
     
+	/**
+	 * Sets the active exchange proposal.
+	 * @param newEchange The new ProposerEchange object.
+	 */
     public void setEnPropositionDEchange(ProposerEchange newEchange){
     		enEchange = newEchange;
     }
     
+	/**
+	 * Sets the waiting status for an exchange.
+	 * @param b True if waiting, false otherwise.
+	 */
     public void setEnAttenteEchange(boolean b){
     		enAttenteEchange = b;
     }
     
+	/**
+	 * Sets the waiting status for a combat.
+	 * @param b True if waiting, false otherwise.
+	 */
     public void setEnAttenteCombat(boolean b){
 		enAttenteCombat = b;
     }
     
+	/**
+	 * Sets the in-combat status.
+	 * @param b True if in combat, false otherwise.
+	 */
     public void setEnCombat(boolean b) {
     	enCombat = b;
     }
     
+	/**
+	 * Sets the combat menu controller.
+	 * @param menuCombat The MenuCombat object.
+	 */
     public void setMenuCombat(MenuCombat menuCombat) {
         this.menuCombat = menuCombat;
     }
 
+	/**
+	 * Sets the exchange menu controller.
+	 * @param menuEchange The MenuEchange object.
+	 */
 	public void setMenuEchange(MenuEchange menuEchange) {
 		this.menuEchange = menuEchange;
 	}
     
+	/**
+	 * Sets the active combat instance.
+	 * @param Combat The Combat object.
+	 */
     public void setCombat(Combat Combat) {
         this.combat = Combat;
     }
 
+	/**
+	 * Sets the flag indicating if the user is in the combat menu.
+	 * @param isInMenuCombat Boolean status.
+	 */
 	public void setInMenuCombat(boolean isInMenuCombat) {
 		this.isInMenuCombat = isInMenuCombat;
 	}
 
+	/**
+	 * Sets the flag indicating if the user is in the exchange menu.
+	 * @param isInMenuEchange Boolean status.
+	 */
 	public void setInMenuEchange(boolean isInMenuEchange) {
 		this.isInMenuEchange = isInMenuEchange;
 	}
 
+	/**
+	 * Changes the background music.
+	 * Stops the current music, loads the new file, and plays it if music is active.
+	 * @param cheminFichier The file path to the new music file.
+	 */
 	public void changerMusique(String cheminFichier) {
-		// Arrêter l'ancienne musique
+		// Stop old music
 		if (mediaPlayer != null) {
 			mediaPlayer.stop();
 		}
 
-		// Charger le nouveau média
+		// Load new media
 		Media media = new Media(new File(cheminFichier).toURI().toString());
 		mediaPlayer = new MediaPlayer(media);
 
-		// Réappliquer les paramètres existants
+		// Reapply existing settings
 		mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-		mediaPlayer.setVolume(musiqueVolume); // reprend le volume actuel
+		mediaPlayer.setVolume(musiqueVolume); // resumes current volume
 
 		if (musiqueActive) {
-			mediaPlayer.play(); // reprend l'état On/Off
+			mediaPlayer.play(); // resumes On/Off state
 		} else {
 			mediaPlayer.pause();
 		}
 	}
 }
-
-
-
-

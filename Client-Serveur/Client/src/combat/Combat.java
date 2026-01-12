@@ -65,7 +65,14 @@ public class Combat {
 	
 	private Animation animation;
 
-	
+	/**
+	 * Constructor for the Combat class.
+	 * Initializes the combat scene, sets up the UI components, and starts the combat logic based on who begins.
+	 * * @param pm The primary stage of the application.
+	 * @param cp The main client (the user).
+	 * @param c2 The secondary client (the opponent).
+	 * @param quiCommence An integer indicating who starts the turn (1 for main client, otherwise secondary).
+	 */
 	public Combat(Stage pm,Client cp, Client c2, int quiCommence)
 	{
 		primaryStage = pm;
@@ -132,7 +139,7 @@ public class Combat {
 	    	quitterCombatV.fitWidthProperty().bind(combat.widthProperty().multiply(20).divide(900)); 
 	    	quitterCombatV.fitHeightProperty().bind(quitterCombatV.fitWidthProperty());
 	
-	    	// Carré autour de la croix
+	    	// Square around the cross
 	    	StackPane carreCroix = new StackPane(quitterCombatV);
 	    	carreCroix.setPadding(new Insets(10));
 	    	carreCroix.setStyle(
@@ -185,7 +192,6 @@ public class Combat {
 	            	int cartePerdue = quelleCartePerdu(false,true);
 					clientPrincipal.getServeur().envoyerResultatCombattreCarte(idClientDemandeur,idClientAccepteur,demandeurAGagnee,""+cartePerdue);
 
-	            	//TODO envoi serveur combat stoppé perdu pour ce client 
 					ResultatCombat rc = new ResultatCombat(primaryStage,clientPrincipal,cartePerdue,false,false);
 					primaryStage.setScene(rc.getSceneResCombat());
 
@@ -193,7 +199,7 @@ public class Combat {
 	        });
         });
 	
-	    	// Centre verticalement à gauche
+	    	// Center vertically to the left
 	    	VBox boiteCroix = new VBox(carreCroix);
 	    	boiteCroix.setAlignment(Pos.CENTER);
 	    	boiteCroix.setPadding(new Insets(20));
@@ -222,6 +228,10 @@ public class Combat {
 	    	}
 	}
 	
+	/**
+	 * Sets up the visual elements of the scene.
+	 * Loads the cards for both players and configures their display properties and event listeners.
+	 */
 	public void misEnPlaceScene()
 	{
 		for(Carte c : clientPrincipal.getMainJoueur())
@@ -234,7 +244,7 @@ public class Combat {
 		
 		ArrayList<Integer> mainInt = clientPrincipal.getServeur().recupererMain(""+clientSecondaire.getId());
 
-		ArrayList<Carte> mainJoueur2Temp = new ArrayList<Carte>(); // Nouveau nom !
+		ArrayList<Carte> mainJoueur2Temp = new ArrayList<Carte>(); // New name !
 
 		for(Integer i : mainInt)
 		{
@@ -292,13 +302,13 @@ public class Combat {
 			    bordure.styleProperty().bind(
 		    	    Bindings.createStringBinding(() -> {
 		    	        boolean estSelectionnee = mainJoueur1Selectionne.get(index);
-		    	        boolean estActive = !bordure.isMouseTransparent(); // vrai si la carte est activée
+		    	        boolean estActive = !bordure.isMouseTransparent(); // true if the card is activated
 		    	        String couleur;
 
 		    	        if (!estActive) {
-		    	            couleur = "transparent"; // désactivée -> bordure transparente
+		    	            couleur = "transparent"; // disabled -> transparent border
 		    	        } else {
-		    	            couleur = estSelectionnee ? "red" : "blue"; // sinon couleur normale
+		    	            couleur = estSelectionnee ? "red" : "blue"; // otherwise normal color
 		    	        }
 
 		    	        return "-fx-background-color: " + couleur + ";" +
@@ -309,8 +319,8 @@ public class Combat {
 		    	    }, mainJoueur1Selectionne, bordure.mouseTransparentProperty())
 		    	);
 			    bordure.setOnMouseClicked(event -> {
-			    	resetArraySelectionMainJoueur1();      // tout à false
-			        mainJoueur1Selectionne.set(index, true); // sélection courante
+			    	resetArraySelectionMainJoueur1();      // all set to false
+			        mainJoueur1Selectionne.set(index, true); // current selection
 			    });
 			}else
 			{
@@ -355,13 +365,13 @@ public class Combat {
 			    bordure.styleProperty().bind(
 		    	    Bindings.createStringBinding(() -> {
 		    	        boolean estSelectionnee = mainJoueur2Selectionne.get(index);
-		    	        boolean estActive = !bordure.isMouseTransparent(); // vrai si la carte est activée
+		    	        boolean estActive = !bordure.isMouseTransparent(); // true if the card is activated
 		    	        String couleur;
 
 		    	        if (!estActive) {
-		    	            couleur = "transparent"; // désactivée -> bordure transparente
+		    	            couleur = "transparent"; // disabled -> transparent border
 		    	        } else {
-		    	            couleur = estSelectionnee ? "red" : "blue"; // sinon couleur normale
+		    	            couleur = estSelectionnee ? "red" : "blue"; // otherwise normal color
 		    	        }
 
 		    	        return "-fx-background-color: " + couleur + ";" +
@@ -372,8 +382,8 @@ public class Combat {
 		    	    }, mainJoueur2Selectionne, bordure.mouseTransparentProperty())
 		    	);
 			    bordure.setOnMouseClicked(event -> {
-			    	resetArraySelectionMainJoueur2();      // tout à false
-			        mainJoueur2Selectionne.set(index, true); // sélection courante
+			    	resetArraySelectionMainJoueur2();      // all set to false
+			        mainJoueur2Selectionne.set(index, true); // current selection
 			    });
 			}else
 			{
@@ -398,6 +408,10 @@ public class Combat {
 		
 	}
 	
+	/**
+	 * Handles the phase where Client 1 (the user) chooses their action.
+	 * Enables card interaction and displays the attack interface.
+	 */
 	void phaseDeChoixClient1()
 	{
 		reactiverToutesLesCartes();
@@ -437,7 +451,6 @@ public class Combat {
         		attaqueClient1VersClient2.add(selectionneMainJoueur1);
         		attaqueClient1VersClient2.add(selectionneMainJoueur2);
         	
-	        	//TODO envoyer au serveur l'attaque et faire des trucs mdr
 	        	enleverListenersChoixClient1();
 	        	phaseClient1Attaque();
         });
@@ -486,6 +499,11 @@ public class Combat {
 
 		
 	}
+	
+	/**
+	 * Handles the phase where Client 2 (the opponent) is choosing their action.
+	 * Displays a waiting message and animation for the main user.
+	 */
 	void phaseDeChoixClient2()
 	{
 		resetArraySelectionMainJoueur1();
@@ -506,7 +524,7 @@ public class Combat {
 		zoneDeTexte.setEffect(Historique.creerOmbre());
 		zoneDeTexte.setStyle(STYLE + "-fx-border-width: 2");
 
-		// Texte 1
+		// Text 1
 		Label enAttente1 = new Label("En Attente de : " + clientSecondaire.getNomUtilisateur());
 		enAttente1.styleProperty().bind(
 		    combat.widthProperty()
@@ -515,7 +533,7 @@ public class Combat {
 		                  "-fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
 		);
 
-		// Texte 2
+		// Text 2
 		Label enAttente2 = new Label(
 		    "L'adversaire est en train de décider\n" +
 		    "             quelle carte attaquer        "
@@ -527,7 +545,7 @@ public class Combat {
 		                  "-fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
 		);
 
-		// Logo animé
+		// Animated logo
 		ImageView logo = new ImageView(
 		    new Image(getClass().getResourceAsStream("logos/telechargement.png"))
 		);
@@ -540,13 +558,18 @@ public class Combat {
 		rotate.play();	
 		
 
-		// Ajout des éléments
+		// Adding elements
 		zoneDeTexte.getChildren().addAll(enAttente1, enAttente2, logo);
 
-		// Injection dans le BorderPane
+		// Injection into the BorderPane
 		contener.setCenter(zoneDeTexte);
 
 	}
+	
+	/**
+	 * Executes the attack logic for Client 1.
+	 * Triggers the laser animation and updates the UI to reflect damage.
+	 */
 	void phaseClient1Attaque() {
 		quelJoueurAttaque = 1;
 		
@@ -560,8 +583,8 @@ public class Combat {
 	    VBox vboxDef = (VBox) topCartes.getChildren().get(indexDef);
 	    VBox vboxAtk = (VBox) bottomCartes.getChildren().get(indexAtk);
 
-	    StackPane origineLaser = (StackPane) vboxAtk.getChildren().get(0);  // la copie placée devant l’adversaire
-	    StackPane cibleLaser   = (StackPane) vboxDef.getChildren().get(0); // la vraie carte adverse
+	    StackPane origineLaser = (StackPane) vboxAtk.getChildren().get(0);  // the copy placed in front of the opponent
+	    StackPane cibleLaser   = (StackPane) vboxDef.getChildren().get(0); // the real opponent card
 	    
 	    Carte carteAtk = attaqueClient1VersClient2.get(0);
 	    Carte carteDef = attaqueClient1VersClient2.get(1);
@@ -606,12 +629,17 @@ public class Combat {
 		
 
 	    animation.tirerLaserStylé(origineLaser, cibleLaser, mainJoueur1.get(indexAtk).getRarete().toString(),vboxDef);
-
-	    // TODO après animation → mise à jour PV, envoi serveur, etc.
 	}
 
 	
 	
+	/**
+	 * Executes the attack logic for Client 2.
+	 * Updates selections based on parameters and triggers the laser animation.
+	 * * @param idCarteQuiAttaqueClient2 ID of the card used by client 2 to attack.
+	 * @param idCarteQuiDefendClient1 ID of the card of client 1 being attacked.
+	 * @param degats Damage value (unused in current logic, implied by card stats).
+	 */
 	public void phaseClient2Attaque(int idCarteQuiAttaqueClient2,int idCarteQuiDefendClient1,int degats)
 	{
 		Platform.runLater(() -> {
@@ -644,8 +672,8 @@ public class Combat {
 			VBox vboxAtk = (VBox) topCartes.getChildren().get(indexAtk);
 			VBox vboxDef = (VBox) bottomCartes.getChildren().get(indexDef);
 
-			StackPane origineLaser = (StackPane) vboxAtk.getChildren().get(0);  // la copie placée devant l’adversaire
-			StackPane cibleLaser   = (StackPane) vboxDef.getChildren().get(0); // la vraie carte adverse
+			StackPane origineLaser = (StackPane) vboxAtk.getChildren().get(0);  // the copy placed in front of the opponent
+			StackPane cibleLaser   = (StackPane) vboxDef.getChildren().get(0); // the real opponent card
 			
 			Carte carteAtk = attaqueClient2VersClient1.get(0);
 			Carte carteDef = attaqueClient2VersClient1.get(1);
@@ -695,26 +723,36 @@ public class Combat {
 	
 	
 	
+	/**
+	 * Resets all selection flags for Player 1's hand to false.
+	 */
 	private void resetArraySelectionMainJoueur1() {
 	    for (int i = 0; i < mainJoueur1Selectionne.size(); i++) {
 	    	mainJoueur1Selectionne.set(i, false);
 	    }	
 	}
+	
+	/**
+	 * Resets all selection flags for Player 2's hand to false.
+	 */
 	private void resetArraySelectionMainJoueur2() {
 	    for (int i = 0; i < mainJoueur2Selectionne.size(); i++) {
 	    	mainJoueur2Selectionne.set(i, false);
 	    }
 	}
 	
+	/**
+	 * Disables mouse interaction for all cards on the board.
+	 */
 	public void desactiverToutesLesCartes() {
-	    // Désactiver les cartes du joueur 1 (bottomCartes)
+	    // Disable player 1 cards (bottomCartes)
 	    for (Node n : bottomCartes.getChildren()) {
 	        if (n instanceof VBox vb && !vb.getChildren().isEmpty()) {
 	            vb.getChildren().get(0).setMouseTransparent(true);	       
 	        }
 	    }
 
-	    // Désactiver les cartes du joueur 2 (topCartes)
+	    // Disable player 2 cards (topCartes)
 	    for (Node n : topCartes.getChildren()) {
 	        if (n instanceof VBox vb && !vb.getChildren().isEmpty()) {
 	            vb.getChildren().get(0).setMouseTransparent(true);
@@ -723,15 +761,18 @@ public class Combat {
 	}
 	
 	
+	/**
+	 * Re-enables mouse interaction for all cards on the board.
+	 */
 	public void reactiverToutesLesCartes() {
-	    // Réactiver les cartes du joueur 1
+	    // Re-enable player 1 cards
 	    for (Node n : bottomCartes.getChildren()) {
 	        if (n instanceof VBox vb && !vb.getChildren().isEmpty()) {
 	            vb.getChildren().get(0).setMouseTransparent(false);
 	        }
 	    }
 
-	    // Réactiver les cartes du joueur 2
+	    // Re-enable player 2 cards
 	    for (Node n : topCartes.getChildren()) {
 	        if (n instanceof VBox vb && !vb.getChildren().isEmpty()) {
 	            vb.getChildren().get(0).setMouseTransparent(false);
@@ -739,6 +780,10 @@ public class Combat {
 	    }
 	}
 	
+	/**
+	 * Retrieves the card currently selected by Player 1.
+	 * * @return The selected Card object, or null if none is selected.
+	 */
 	public Carte getCarteSelectionneeJoueur1() {
 	    for (int i = 0; i < mainJoueur1Selectionne.size(); i++) {
 	        if (mainJoueur1Selectionne.get(i)) {
@@ -748,6 +793,10 @@ public class Combat {
 	    return null; 
 	}
 	
+	/**
+	 * Retrieves the card currently selected by Player 2.
+	 * * @return The selected Card object, or null if none is selected.
+	 */
 	public Carte getCarteSelectionneeJoueur2() {
 	    for (int i = 0; i < mainJoueur2Selectionne.size(); i++) {
 	        if (mainJoueur2Selectionne.get(i)) {
@@ -757,7 +806,10 @@ public class Combat {
 	    return null; 
 	}
 	
-	// Retourne l'indice de la carte sélectionnée du joueur 1
+	/**
+	 * Retrieves the index of the card currently selected by Player 1.
+	 * * @return The index of the selected card, or -1 if none is selected.
+	 */
 	public int getIndiceCarteSelectionneeJoueur1() {
 	    for (int i = 0; i < mainJoueur1Selectionne.size(); i++) {
 	        if (mainJoueur1Selectionne.get(i)) {
@@ -767,7 +819,10 @@ public class Combat {
 	    return -1; 
 	}
 
-	// Retourne l'indice de la carte sélectionnée du joueur 2
+	/**
+	 * Retrieves the index of the card currently selected by Player 2.
+	 * * @return The index of the selected card, or -1 if none is selected.
+	 */
 	public int getIndiceCarteSelectionneeJoueur2() {
 	    for (int i = 0; i < mainJoueur2Selectionne.size(); i++) {
 	        if (mainJoueur2Selectionne.get(i)) {
@@ -778,17 +833,21 @@ public class Combat {
 	}
 	
 	
+	/**
+	 * Activates the listeners for the card selection phase of Client 1.
+	 * Updates the UI whenever a selection changes.
+	 */
 	private void activerListenersChoixClient1() {
-	    enleverListenersChoixClient1(); // sécurité pour éviter les doublons
+	    enleverListenersChoixClient1(); // safety to avoid duplicates
 
-	    // Listener joueur 1
+	    // Listener player 1
 	    javafx.beans.InvalidationListener l1 = obs -> {
 	        phaseDeChoixClient1();
 	    };
 	    mainJoueur1Selectionne.addListener(l1);
 	    listenersClient1.add(l1);
 
-	    // Listener joueur 2
+	    // Listener player 2
 	    javafx.beans.InvalidationListener l2 = obs -> {
 	        phaseDeChoixClient1();
 	    };
@@ -796,6 +855,9 @@ public class Combat {
 	    listenersClient2.add(l2);
 	}
 	
+	/**
+	 * Removes the listeners for the card selection phase to prevent unwanted updates.
+	 */
 	private void enleverListenersChoixClient1() {
 	    for (var l : listenersClient1) {
 	        mainJoueur1Selectionne.removeListener(l);
@@ -810,6 +872,9 @@ public class Combat {
 	
 
 	
+	/**
+	 * Updates the visual representation of Player 2's card after taking damage.
+	 */
 	public void mettreAJourCarteJoueur2()
 	{
 		int degats = attaqueClient1VersClient2.get(0).getAtk();
@@ -834,6 +899,9 @@ public class Combat {
 		}
 	}
 	
+	/**
+	 * Updates the visual representation of Player 1's card after taking damage.
+	 */
 	public void mettreAJourCarteJoueur1()
 	{
 		int degats = attaqueClient2VersClient1.get(0).getAtk();
@@ -864,6 +932,11 @@ public class Combat {
 		}
 	}
 	
+	/**
+	 * Checks if the attacked card is dead (HP <= 0).
+	 * If dead, triggers the death animation and replaces the card visually. Otherwise, relaunches the attack phase.
+	 * * @param bordure The StackPane container of the card being checked.
+	 */
 	public void verifierCarteMorteClient(StackPane bordure)
 	{
 	    Carte attaquee;
@@ -881,7 +954,7 @@ public class Combat {
 	    }
 
 
-	    // --- CARTE MORTE ---
+	    // --- DEAD CARD ---
 	    if (attaquee.getPv() == 0) {
 			if(clientPrincipal.getEnCombat())
 			{
@@ -890,7 +963,7 @@ public class Combat {
 				animation.explosionMort(bordure);
 				
 
-				// Remplacer la carte morte
+				// Replace the dead card
 				for (int k = 0; k < 5; k++) {
 					if (currentArray.get(k).getId() == attaquee.getId()) {
 
@@ -914,6 +987,10 @@ public class Combat {
 	    }
 	}
 	
+	/**
+	 * Relaunches the appropriate turn phase if the combat is not yet finished.
+	 * Switches turns between players.
+	 */
 	public void relancerAttaque()
 	{
 		if (!verifierCombatTermine()) {
@@ -936,6 +1013,10 @@ public class Combat {
 	    }
 	}
 	
+	/**
+	 * Logic for the Bot to select a random attack.
+	 * Chooses a random card from the bot's hand and a random target from the player's hand.
+	 */
 	public void recupererAttaqueBotAleatoirement()
 	{
 		int nbrCartesRestantesBot = 0;
@@ -1004,6 +1085,11 @@ public class Combat {
 		
 	}
 	
+	/**
+	 * Checks if the combat has ended (i.e., if one player has lost all their cards).
+	 * Handles the end-of-game logic, including UI updates and server communication.
+	 * * @return true if the combat is finished, false otherwise.
+	 */
 	public boolean verifierCombatTermine()
 	{
 	
@@ -1041,7 +1127,7 @@ public class Combat {
 				zoneDeTexte.setEffect(Historique.creerOmbre()); 
 				zoneDeTexte.setStyle(STYLE + "-fx-border-width: 2");
 				
-				// Texte 1
+				// Text 1
 				Label enAttente = new Label("  Le combat est terminé,  "
 										+"\nen attente d'une réponse.");
 				enAttente.styleProperty().bind(
@@ -1051,7 +1137,7 @@ public class Combat {
 								"-fx-text-fill: #36454F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 3, 0.0, 1, 1);")
 				);
 				
-				// Logo animé
+				// Animated logo
 				ImageView logo = new ImageView(
 					new Image(getClass().getResourceAsStream("logos/telechargement.png"))
 				);
@@ -1110,6 +1196,13 @@ public class Combat {
 		return true;
 	}
 	
+	/**
+	 * Determines which card is lost (or won) based on the game state.
+	 * Randomly selects a card ID from the losing side.
+	 * * @param deconnecteDuCombat Boolean indicating if the opponent disconnected.
+	 * @param jeRageQuit Boolean indicating if the main player quit the match.
+	 * @return The ID of the card selected to be lost or won.
+	 */
 	public int quelleCartePerdu(boolean deconnecteDuCombat,boolean jeRageQuit)
 	{
 		ObservableList<Carte> currentArray;
@@ -1160,41 +1253,57 @@ public class Combat {
 	}
 	
 	
+	/**
+	 * Gets the player who is currently attacking.
+	 * * @return Integer representing the attacking player (1 or 2).
+	 */
 	public int getQuelJoueurAttaque()
 	{
 		return quelJoueurAttaque;
 	}
 	
+	/**
+	 * Gets the current combat scene.
+	 * * @return The JavaFX Scene object for the combat.
+	 */
 	public Scene getSceneCombat()
 	{
 		return this.combat;
 	}
 	
+	/**
+	 * Gets the primary stage.
+	 * * @return The main Stage object.
+	 */
 	public Stage getPrimaryStage()
 	{
 		return primaryStage;
 	}
 	
+	/**
+	 * Gets the main container of the scene.
+	 * * @return The BorderPane acting as the root layout.
+	 */
 	public BorderPane getcontener() {
 		return contener;
 	}
 
+	/**
+	 * Gets the player who started the combat.
+	 * * @return Integer representing the starting player.
+	 */
 	public int getQuiCommence()
 	{
 		return quiCommence;
 	}
 
+	/**
+	 * Gets the secondary client (opponent).
+	 * * @return The Client object for the opponent.
+	 */
 	public Client getClientSecondaire()
 	{
 		return clientSecondaire;
 	}
 	
 }
-
-
-
-
-
-
-
-

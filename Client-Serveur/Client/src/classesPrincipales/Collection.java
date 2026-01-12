@@ -42,6 +42,12 @@ public class Collection {
 	private Stage primaryStage;
 	private Client clientPrincipal;
 	
+	/**
+	 * Constructor for the Collection class.
+	 * Initializes the user interface, sets up the layout, navigation bar, and event listeners.
+	 * * @param pm The primary stage of the application.
+	 * @param cp The main client (user) associated with this collection.
+	 */
 	public Collection (Stage pm, Client cp)
 	{
 		primaryStage = pm;
@@ -103,6 +109,19 @@ public class Collection {
     	
 	}
 	
+	/**
+	 * Generates a VBox containing the visual representation of the collection.
+	 * This method handles different contexts such as viewing, exchanging, or modifying the player's hand.
+	 * * @param quelleScene The identifier for the current scene context (e.g., "echange1", "collection").
+	 * @param scene The current scene.
+	 * @param pm The primary stage.
+	 * @param cp The main client.
+	 * @param luiMeme The object handling the player changing their hand.
+	 * @param contenerAChanger The parent container that might need updates.
+	 * @param pe The exchange proposal object.
+	 * @param client2 The second client involved in an exchange (if applicable).
+	 * @return A VBox containing the generated collection UI.
+	 */
 	public static VBox genererCollection(String quelleScene, Scene scene, Stage pm,Client cp, JoueurChangeSaMain luiMeme, BorderPane contenerAChanger,ProposerEchange pe,Client client2) {
 	    VBox collectionVBox = new VBox();
 	    collectionVBox.setStyle("-fx-border-radius: 10; -fx-border-width: 3; -fx-border-color: #37966F; "
@@ -308,7 +327,15 @@ public class Collection {
 	}
 	
 
-
+	/**
+	 * Creates a popup menu for cards that are outside the collection.
+	 * Allows deleting the card with a confirmation dialog.
+	 * * @param carte The visual StackPane representation of the card.
+	 * @param c The card object itself.
+	 * @param cp The main client.
+	 * @param collection The GridPane containing the collection of cards.
+	 * @param i The index of the card.
+	 */
 	private static void creerPopUpCarteHorsCollection(StackPane carte, Carte c, Client cp, GridPane collection,int i) {
 
 		Popup popup = new Popup();
@@ -342,7 +369,7 @@ public class Collection {
 		shadow.setColor(Color.rgb(0,0,0,0.35));
 		popupContent.setEffect(shadow);
 
-		// --- Gestion suppression avec confirmation ---
+		// --- Deletion management with confirmation ---
 		btnSupprimer.setOnAction(ev -> {
 			Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
 			alert.setTitle("Confirmation de suppression");
@@ -374,7 +401,7 @@ public class Collection {
 		popupContent.getChildren().add(btnSupprimer);
 		popup.getContent().add(popupContent);
 
-		// --- Gestion apparition/disparition avec délai ---
+		// --- Appearance/disappearance management with delay ---
 		PauseTransition hideDelay = new PauseTransition(Duration.millis(100));
 		hideDelay.setOnFinished(ev -> {
 			if (!carte.isHover() && !popupContent.isHover()) {
@@ -394,19 +421,26 @@ public class Collection {
 		popupContent.setOnMouseExited(ev -> hideDelay.playFromStart());
 	}
 
+	/**
+	 * Rearranges the grid elements after a node is removed.
+	 * Sorts the remaining nodes by visual order and recalculates their positions.
+	 * * @param grille The GridPane to be rearranged.
+	 * @param supprime The node that is being removed.
+	 * @param nbColonnes The number of columns in the grid.
+	 */
 	private static void decalerGrille(GridPane grille, Node supprime, int nbColonnes) {
 
-	    // 1) Supprimer la carte
+	    // 1) Remove the card
 	    grille.getChildren().remove(supprime);
 
-	    // 2) Récupérer une liste triée selon l'ordre visuel
+	    // 2) Retrieve a list sorted by visual order
 	    List<Node> cartes = new ArrayList<>(grille.getChildren());
 	    cartes.sort(Comparator.comparingInt(n ->
 	        GridPane.getRowIndex(n) * nbColonnes +
 	        GridPane.getColumnIndex(n)
 	    ));
 
-	    // 3) Recalculer les positions
+	    // 3) Recalculate positions
 	    for (int i = 0; i < cartes.size(); i++) {
 	        Node n = cartes.get(i);
 
@@ -419,6 +453,10 @@ public class Collection {
 	}
 
 	
+	/**
+	 * Retrieves the main scene of the collection.
+	 * * @return The Scene object representing the collection view.
+	 */
 	public Scene getSceneCollection()
 	{
 		return this.collection;

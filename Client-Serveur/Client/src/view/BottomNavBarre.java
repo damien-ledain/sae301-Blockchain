@@ -41,6 +41,15 @@ public class BottomNavBarre {
     private Button echangeB;
 
 	
+	/**
+	 * Constructor for the BottomNavBarre class.
+	 * Initializes the bottom navigation bar with buttons for Home, Combat, Exchange, History, and Settings.
+	 * Binds notification properties and sets up event handlers for navigation.
+	 * @param scene The current scene where the bar is displayed.
+	 * @param primaryStage The main stage of the application.
+	 * @param cp The main client instance.
+	 * @param numeroPage The integer index of the active page (1: Home, 2: Combat, 3: Exchange, 4: History, 5: Settings).
+	 */
 	public BottomNavBarre(Scene scene,Stage primaryStage,Client cp,int numeroPage)
 	{
 		notificationCombat.bind(compteurCombat.greaterThan(0));
@@ -274,11 +283,18 @@ public class BottomNavBarre {
 		bottomNavBarre.getChildren().addAll(accueilB,createButtonWithBadge(combatB,"combat"),createButtonWithBadge(echangeB,"echange"),historiqueB,parametreB);
 	}
 	
+	/**
+	 * Creates a button wrapper with a notification badge.
+	 * Adds a red notification dot with a counter if needed.
+	 * @param button The JavaFX button to wrap.
+	 * @param quelBouton String identifier for the button type ("combat" or "echange").
+	 * @return A StackPane containing the button and its badge.
+	 */
 	private StackPane createButtonWithBadge(Button button,String quelBouton) 
 	{
 	    StackPane container = new StackPane();
 
-	    // bouton
+	    // button
 	    container.getChildren().add(button);
 
 	    // badge
@@ -320,6 +336,10 @@ public class BottomNavBarre {
 	    return container;
 	}
 
+	/**
+	 * Updates the notification counters for combat and exchange proposals.
+	 * Uses Platform.runLater to ensure UI thread safety.
+	 */
 	public void mettreAJourNotification() {
 		Platform.runLater(() -> {
 			compteurCombat.set(clientPrincipal.getPropositionCombat().size());
@@ -328,6 +348,10 @@ public class BottomNavBarre {
 	}
 	
 
+	/**
+	 * Checks if the player has any valid cards to participate in combat or exchange.
+	 * @return True if the player has at least one card with a rarity other than AUCUNE, false otherwise.
+	 */
 	public boolean verifierSiJoueurPossedeCartePourDisableCombatEchange ()
 	{
 		for(Carte c : clientPrincipal.getMainJoueur())
@@ -342,27 +366,43 @@ public class BottomNavBarre {
 
 
 
-	// --- Réactiver le bouton combat ---
+	// --- Reactivate the combat button ---
+	/**
+	 * Enables the combat button in the navigation bar.
+	 */
 	public void activerBoutonCombat() {
 		combatB.setDisable(false);
 	}
 
-	// --- Réactiver le bouton échange ---
+	// --- Reactivate the exchange button ---
+	/**
+	 * Enables the exchange button in the navigation bar.
+	 */
 	public void activerBoutonEchange() {
 			echangeB.setDisable(false);
 	}
 
-	// --- Désactiver manuellement si nécessaire ---
+	// --- Manually deactivate if necessary ---
+	/**
+	 * Disables the combat button in the navigation bar.
+	 */
 	public void desactiverBoutonCombat() {
 		combatB.setDisable(true);
 	}
 
+	/**
+	 * Disables the exchange button in the navigation bar.
+	 */
 	public void desactiverBoutonEchange() {
 		echangeB.setDisable(true);
 	}
 	
 	
 	// --- Getters ---
+	/**
+	 * Retrieves the container HBox of the bottom navigation bar.
+	 * @return The HBox containing the navigation buttons.
+	 */
 	public HBox getBottomNavBarre() {
 		return bottomNavBarre;
 	}

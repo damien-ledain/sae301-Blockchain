@@ -54,6 +54,18 @@ public class ResultatEchange {
 	private String styleEchangeRes = "-fx-background-radius: 10; -fx-padding: 10 10; " //"-fx-background-color: #D4F7E6; 
             + "-fx-font-size: 16px; -fx-text-fill: #37966F;";
 	
+	/**
+	 * Constructor for the ResultatEchange class.
+	 * Initializes the exchange result scene, setting up the stage, loading the involved cards, 
+	 * and determining the background style based on the exchange outcome.
+	 * @param pm The primary stage of the application.
+	 * @param cp The main client instance.
+	 * @param carteClientPrincipal The ID of the card provided by the main client.
+	 * @param carteClient2 The ID of the card provided by the second client.
+	 * @param echangeAccepte True if the exchange was accepted, false otherwise.
+	 * @param erreurCarteInexistante True if the exchange failed due to a missing card.
+	 * @param clientDeconnecte True if the exchange failed due to client disconnection.
+	 */
 	public ResultatEchange(Stage pm, Client cp,int carteClientPrincipal,int carteClient2, boolean echangeAccepte,boolean erreurCarteInexistante,boolean clientDeconnecte)
 	{
 		primaryStage = pm;
@@ -128,6 +140,10 @@ public class ResultatEchange {
 
 	}
 	
+	/**
+	 * Configures the user interface for an accepted exchange.
+	 * Displays the exchanged cards, a success message, and a dynamic background animation.
+	 */
 	public void resultatEchangeAccepte() 
 	{
 		Image echangeI = new Image(getClass().getResourceAsStream("logos/echange.png"));
@@ -232,12 +248,12 @@ public class ResultatEchange {
 	    	contener.setCenter(cartesPlusRetourAccueil);
 	    	
 	    	
-	    	// Rectangle qui couvre tout l'écran
+	    	// Rectangle covering the entire screen
 	    	Rectangle bg = new Rectangle();
 	    	bg.widthProperty().bind(contener.widthProperty());
 	    	bg.heightProperty().bind(contener.heightProperty());
 
-	    	// Gradient de base
+	    	// Base gradient
 	    	bg.setFill(new LinearGradient(
 	    	        0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
 	    	        new Stop(0.00, Color.web("#6BFDAA")), 
@@ -247,12 +263,12 @@ public class ResultatEchange {
     	            new Stop(1.00, Color.web("#6BFDAA"))
 	    	));
 
-	    	// On place ce rectangle derrière TOUT
+	    	// Place this rectangle behind EVERYTHING
 	    	contener.getChildren().add(0, bg);
 	    	
 	    	SimpleDoubleProperty pos = new SimpleDoubleProperty(0);
 
-	    	// Chaque fois que "pos" change, on reconstruit le gradient
+	    	// Whenever "pos" changes, rebuild the gradient
 	    	pos.addListener((obs, oldV, newV) -> {
 	    	    double p = newV.doubleValue();
 
@@ -268,7 +284,7 @@ public class ResultatEchange {
 	    	    ));
 	    	});
 
-	    	// Timeline : pos augmente lentement de 0 → 1 en boucle
+	    	// Timeline: pos increases slowly from 0 -> 1 in a loop
 	    	Timeline t = new Timeline(
 	    	        new KeyFrame(Duration.ZERO, new KeyValue(pos, 0)),
 	    	        new KeyFrame(Duration.seconds(2), new KeyValue(pos, 1))
@@ -279,6 +295,10 @@ public class ResultatEchange {
 	    	
 	}
 	
+	/**
+	 * Configures the user interface for a refused exchange.
+	 * Displays the reason for the refusal (automatic, disconnection, or manual) and the cards involved.
+	 */
 	public void resultatEchangeRefuse()
 	{
 		
@@ -431,6 +451,10 @@ public class ResultatEchange {
 	    contener.setCenter(center);
 	}
 	
+	/**
+	 * Retrieves the scene displaying the result of the exchange.
+	 * @return The JavaFX Scene object.
+	 */
 	public Scene getSceneResEchange()
 	{
 		return echange;

@@ -65,6 +65,13 @@ public class MenuCombat {
     
     IntegerProperty etatCenter = new SimpleIntegerProperty();
 	
+    /**
+     * Constructor for the MenuCombat class.
+     * Initializes the combat menu scene, layout, and event listeners.
+     * * @param pm The primary stage of the application.
+     * @param cp The main client instance.
+     * @param siNotificationOuPas Initial state indicator (0 for buttons, 1 for player selection/notifications).
+     */
 	public MenuCombat(Stage pm,Client cp, int siNotificationOuPas)
 	{
 		etatCenter.set(siNotificationOuPas);
@@ -86,11 +93,11 @@ public class MenuCombat {
 		combatVraiJoueur = true;
 		idClientProposition = -1;
 		
-		// Dans le constructeur, après avoir créé contener et menuCombat
+		// In the constructor, after creating contener and menuCombat
 		boutonsCombattre();
 		choisirUnJoueurACombattre();
 
-		// Définir le centre en fonction de si notifications ou pas
+		// Define the center based on whether there are notifications or not
 		if (siNotificationOuPas == 0) {
 			contener.setCenter(vboxBoutonsCombattre);
 		} else if (siNotificationOuPas == 1) {
@@ -98,9 +105,9 @@ public class MenuCombat {
 			notificationsEnCours();
 		}
 		
-		// --- listener sur la propriété etatCenter ---
+		// --- listener on the etatCenter property ---
 		etatCenter.addListener((observable, oldValue, newValue) -> {
-		    contener.setCenter(null); // clear le center
+		    contener.setCenter(null); // clear the center
 
 		    if (newValue.intValue() == 0) {
 				boutonsCombattre();
@@ -118,6 +125,13 @@ public class MenuCombat {
 	}
 	
 	
+    /**
+     * Creates a decorative banner for the top of the scene.
+     * Generates a stylized VBox containing the title with shadow effects.
+     * * @param nomTitre The title text to display.
+     * @param s The scene to bind dimensions to.
+     * @return A VBox containing the styled banner.
+     */
 	public static VBox creerBanderole(String nomTitre,Scene s)
 	{
 		VBox titreDeOuf = new VBox();
@@ -138,12 +152,12 @@ public class MenuCombat {
 	    	    -fx-border-width: 1 0 0 0;
 	    	""");
 	    
-	    // Ombre du haut (plus légère, plus douce)
+	    // Top shadow (lighter, softer)
 	    DropShadow shadowTitreHaut = new DropShadow();
 	    shadowTitreHaut.setRadius(20);
 	    shadowTitreHaut.setSpread(0.05);
 	    shadowTitreHaut.setOffsetX(0);
-	    shadowTitreHaut.setOffsetY(-8); // vers le haut
+	    shadowTitreHaut.setOffsetY(-8); // upwards
 	    shadowTitreHaut.setColor(Color.rgb(0, 0, 0, 0.25));
 	    titreDeOufHaut.setEffect(shadowTitreHaut);
 	    
@@ -162,7 +176,7 @@ public class MenuCombat {
 	    	    -fx-border-width: 1 0 1 0;
 	    	""");
 
-	 // Ombre du bas (classique, effet de relief)
+	 // Bottom shadow (classic, relief effect)
 	    DropShadow shadowBas = new DropShadow();
 	    shadowBas.setRadius(25);
 	    shadowBas.setSpread(0.1);
@@ -170,18 +184,18 @@ public class MenuCombat {
 	    shadowBas.setOffsetY(8);
 	    shadowBas.setColor(Color.rgb(0, 0, 0, 0.4));
 
-	    // Ombre du haut (plus légère, plus douce)
+	    // Top shadow (lighter, softer)
 	    DropShadow shadowHaut = new DropShadow();
 	    shadowHaut.setRadius(20);
 	    shadowHaut.setSpread(0.05);
 	    shadowHaut.setOffsetX(0);
-	    shadowHaut.setOffsetY(-8); // vers le haut
+	    shadowHaut.setOffsetY(-8); // upwards
 	    shadowHaut.setColor(Color.rgb(0, 0, 0, 0.25));
 
-	    // On combine les deux : le haut s'applique "au-dessus" du bas
+	    // Combine both: the top applies "over" the bottom
 	    shadowHaut.setInput(shadowBas);
 
-	    // Application de l’effet combiné
+	    // Applying the combined effect
 	    titreDeOufMilieu.setEffect(shadowHaut);
 
 	    Label labelTitre = new Label(nomTitre);
@@ -208,7 +222,7 @@ public class MenuCombat {
 	    	    -fx-border-width: 0 0 1 0;
 	    	""");
 
-	    // Ajout d'une ombre portée
+	    // Adding a drop shadow
 	    DropShadow shadow = new DropShadow();
 	    shadow.setRadius(25);
 	    shadow.setSpread(0.1);
@@ -229,6 +243,10 @@ public class MenuCombat {
 	}
 
 	
+    /**
+     * Initializes the buttons for choosing the combat mode.
+     * Creates "Fight with a player" and "Fight with a bot" buttons and adds them to a VBox.
+     */
 	public void boutonsCombattre()
 	{
 		Button combattreAvecUnJoueur = new Button("Combattre avec un joueur");
@@ -287,6 +305,10 @@ public class MenuCombat {
 	
 	
 	
+    /**
+     * Displays the list of available players or bots to fight.
+     * Populates the container with the list of connected clients or bots and setup interaction buttons.
+     */
 	public void choisirUnJoueurACombattre()
 	{
 		container.getChildren().clear();
@@ -339,12 +361,12 @@ public class MenuCombat {
 						+ " -fx-underline: true;"));
 		container.getChildren().add(labelJoueursConnectes);
 		
-		// Pour chaque client connecté, créer une ligne
+		// For each connected client, create a line
 		for (Client client : listeClients) {
-			HBox ligne = new HBox(20); // 20 px d'espacement entre nom et boutons
+			HBox ligne = new HBox(20); // 20 px spacing between name and buttons
 			ligne.setAlignment(Pos.CENTER_LEFT);
 
-			// Nom du client
+			// Client name
 			Label nomClient = new Label(client.getNomUtilisateur());
 			nomClient.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
 			nomClient.setMinWidth(50);
@@ -456,12 +478,12 @@ public class MenuCombat {
 
 		
 
-		// ScrollPane qui contient le VBox
+		// ScrollPane containing the VBox
 		ScrollPane scrollPane = new ScrollPane(container);
-		scrollPane.setFitToWidth(true); // le VBox prend toute la largeur
+		scrollPane.setFitToWidth(true); // the VBox takes the full width
 		scrollPane.setFitToHeight(true);
 		scrollPane.setPannable(true);
-		scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); // pas de scroll horizontal
+		scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); // no horizontal scroll
 		scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 		scrollPane.setStyle(BUTTON_STYLE);
 		scrollPane.setEffect(Historique.creerOmbre()); 
@@ -476,6 +498,10 @@ public class MenuCombat {
 	}
 	
 	
+    /**
+     * Updates and displays current combat notifications.
+     * Manages the UI list of players who have proposed a combat.
+     */
 	public void notificationsEnCours()
 	{
 	    VBox zoneDeTexte = new VBox(10);
@@ -525,17 +551,17 @@ public class MenuCombat {
 	    	final int index =k;
 	        String nom = clientPrincipal.getPropositionCombat().get(k).getNomUtilisateur();
 
-	        // VBox pour 1 notification
+	        // VBox for 1 notification
 	        VBox boxNotif = new VBox(5);
 	        boxNotif.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 10;");
 	        boxNotif.setPadding(new Insets(10));
 	        boxNotif.setEffect(Historique.creerOmbre());
 
-	        // Label du nom de l'utilisateur
+	        // Label for the user name
 	        Label nomLabel = new Label(nom + " veut combattre !");
 	        nomLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
-	        // Bouton accepter (vert)
+	        // Accept button (green)
 	        Button btnAccepter = new Button("Accepter");
 	        String styleAccepter ="-fx-background-color: #37c172;" +
 		    	            "-fx-text-fill: white;" +
@@ -552,7 +578,7 @@ public class MenuCombat {
 	        
 	        
 
-	        // Bouton refuser (rouge)
+	        // Refuse button (red)
 	        Button btnRefuser = new Button("Refuser");
 	        String styleRefuser = "-fx-background-color: #d9534f;" +
 		            "-fx-text-fill: white;" +
@@ -567,7 +593,7 @@ public class MenuCombat {
     	    });
 	        btnRefuser.setEffect(Historique.creerOmbre());
 
-	        // HBox pour les boutons
+	        // HBox for the buttons
 	        HBox boutons = new HBox(10, btnAccepter, btnRefuser);
 	        boutons.setAlignment(Pos.CENTER_RIGHT);
 
@@ -591,6 +617,12 @@ public class MenuCombat {
 	    }
 	}
 	
+    /**
+     * Displays a waiting screen when a combat proposal is pending.
+     * Shows a loading animation and a button to cancel the proposal.
+     * * @param nomJoueur The name of the player being challenged.
+     * @return The cancel button, allowing the controller to attach an action.
+     */
 	public Button proposerCombatJoueurAttente(String nomJoueur)
 	{
 		VBox zoneDeTexte = new VBox(20);
@@ -642,6 +674,11 @@ public class MenuCombat {
 	
 	
 	
+    /**
+     * Displays the cards (hand) of a specific player.
+     * Fetches the player's deck and displays it in the center of the screen.
+     * * @param secondClient The client whose hand is to be viewed.
+     */
 	public void voirMainJoueur(Client secondClient)
 	{
 		clientPrincipal.setInMenuCombat(false);
@@ -723,6 +760,11 @@ public class MenuCombat {
 	}
 	
 	
+    /**
+     * Handles the scenario where the opponent refuses the combat proposal.
+     * Displays an alert informing the user of the refusal or disconnection.
+     * * @param refusAutomatique True if the refusal was due to disconnection, false if manual.
+     */
 	public void leClient2ARefuseCombat(boolean refusAutomatique)
 	{
 		
@@ -774,23 +816,31 @@ public class MenuCombat {
 		
 	}
 	
+    /**
+     * Gets the ID of the client currently being proposed a combat.
+     * * @return The ID of the pending client proposition.
+     */
 	public int getIdClientenAttente() {
 	    return idClientProposition;
 	}
 	
+    /**
+     * Gets the primary stage of the application.
+     * * @return The primary Stage object.
+     */
 	public Stage getPrimaryStage()
 	{
 		return primaryStage;
 	}
 	
 	
+    /**
+     * Gets the scene object for the combat menu.
+     * * @return The MenuCombat Scene.
+     */
 	public Scene getSceneMenuCombat()
 	{
 		return this.menuCombat;
 	}
 
 }
-
-
-
-
